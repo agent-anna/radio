@@ -129,7 +129,7 @@ function renderVideos(){
 }
 async function init(){
  const files=["core-catalog.json","radio-controls.json","radio-youtube-intake.json","radio-allowlist.json"];
- const responses=await Promise.all(files.map(f=>fetch("./"+f+"?"+Date.now(),{cache:"no-store"})));
+ const responses=await Promise.all(files.map(f=>fetch("https://raw.githubusercontent.com/agent-anna/home/main/strayd/"+f+"?"+Date.now(),{cache:"no-store"})));
  if(responses.some(r=>!r.ok))throw Error("The radio data files could not be loaded.");
  const [c,k,i,a]=await Promise.all(responses.map(r=>r.json()));
  catalog=c;controls=k;intake=i;allow=a;published=clone(k);
