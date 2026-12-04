@@ -225,7 +225,7 @@ html{scrollbar-color:#76536a #09080d;scrollbar-width:thin}
 /* RADIO QA LOCK: fixed geometry prevents long country names or voice labels moving the hero. */
 .gate-layout{align-items:start!important}.gate-single,.gate-controls{align-self:start!important;min-width:0}.gate-controls select{min-width:0;max-width:100%;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}.country-readout{box-sizing:border-box;width:100%;max-width:430px;height:24px;min-height:24px;max-height:24px;line-height:24px;margin:9px auto 5px;padding:0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal;word-break:normal;font-size:clamp(11px,1.1vw,14px);letter-spacing:.035em;contain:layout paint}
 
-/* DVS RADIO COMMAND-CONSOLE SPACING — compact frame; retain the voice engine without exposing voice controls to listeners. */
+/* DVS RADIO COMMAND-CONSOLE SPACING — compact public listener controls. */
 html,body{min-height:100%;}
 body{min-height:100svh;}
 .shell{min-height:100svh;width:min(100% - 30px,1380px);max-width:1380px;margin:0 auto;padding:15px 0 10px;display:flex;flex-direction:column;}
@@ -233,7 +233,6 @@ header{flex:0 0 auto;padding:0 2px 10px;margin:0 0 12px;}
 #welcome{flex:0 0 auto;margin-top:0;margin-bottom:12px;}
 #deck{flex:0 0 auto;margin-top:0;}
 .foot{flex:0 0 auto;margin-top:auto;padding:10px 2px 0;}
-#voiceName,[for="voiceName"]{display:none!important;}
 .dial-caption{display:none!important;}
 @media(max-width:760px){.shell{width:calc(100% - 24px);padding:15px 0 10px;}header{padding-bottom:9px;margin-bottom:10px}.foot{padding-top:9px}}
 
@@ -317,7 +316,7 @@ STEREO HIFI EXPERIENCE</div></div><div class="header-actions"><div class="header
 <section class="panel welcome welcome-gate" id="welcome">
 <div class="gate-layout">
 <div class="gate-single"><div class="eyebrow">SINGLE OF THE DAY</div><img class="gate-art" id="welcomeArt" alt="DVS Radio Single of the Day"><div class="songtitle" id="welcomeTitle">Loading today's single…</div><div class="muted" id="welcomeMeta">Martin Strayd</div></div>
-<div class="gate-controls"><div class="preset-row"><button type="button" data-region="EU">EUROPE</button><button type="button" data-region="AU">AUSTRALIA</button><button type="button" data-region="US">USA</button><button type="button" data-region="ASIA">ASIA</button></div><select id="countryPicker" aria-label="Choose a country"><option value="">Select country…</option></select><label class="country-label" for="voiceName" hidden>CHOOSE PRESENTER VOICE</label><select id="voiceName" aria-label="Choose presenter voice" hidden disabled><option value="">Loading presenter voices…</option></select><div class="country-dial" id="countryDialShell" role="slider" tabindex="0" aria-label="Choose a country on the radio dial" aria-valuemin="0" aria-valuemax="248" aria-valuenow="0"><div class="dial-face" id="dialFace"><span class="dial-center" id="dialCenter">DVS<br>RADIO</span></div><input id="countryDial" type="range" min="0" max="248" step="1" value="0" aria-label="Turn the radio dial to choose your country"></div><button id="tune" class="tune red-tune" disabled>TUNE IN</button><div class="packstate" id="packState" role="status" aria-live="polite">Loading the station…</div></div></div>
+<div class="gate-controls"><div class="preset-row"><button type="button" data-region="EU">EUROPE</button><button type="button" data-region="AU">AUSTRALIA</button><button type="button" data-region="US">USA</button><button type="button" data-region="ASIA">ASIA</button></div><select id="countryPicker" aria-label="Choose a country"><option value="">Select country…</option></select><label class="country-label" for="voiceName">CHOOSE PRESENTER VOICE</label><select id="voiceName" aria-label="Choose presenter voice" disabled><option value="">Loading presenter voices…</option></select><div class="country-dial" id="countryDialShell" role="slider" tabindex="0" aria-label="Choose a country on the radio dial" aria-valuemin="0" aria-valuemax="248" aria-valuenow="0"><div class="dial-face" id="dialFace"><span class="dial-center" id="dialCenter">DVS<br>RADIO</span></div><input id="countryDial" type="range" min="0" max="248" step="1" value="0" aria-label="Turn the radio dial to choose your country"></div><button id="tune" class="tune red-tune" disabled>TUNE IN</button><div class="packstate" id="packState" role="status" aria-live="polite">Loading the station…</div></div></div>
 
 <select id="country" aria-hidden="true" tabindex="-1" hidden><option value="">Choose country</option></select>
 <select id="voiceGender" aria-hidden="true" tabindex="-1" hidden><option value="Female">Female</option><option value="Male">Male</option></select>
