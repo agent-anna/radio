@@ -1,0 +1,167 @@
+{
+  "manifestVersion": 1,
+  "project": "DVS Radio",
+  "stage": "PRE-MIGRATION PLAN — NOT A LIVE REPOSITORY MOVE",
+  "sourceRepository": "agent-anna/home",
+  "sourceBranch": "main",
+  "proposedTargetRepository": "agent-anna/radio",
+  "targetHosting": "GitHub Pages",
+  "targetCustomDomain": "radio.strayd.com",
+  "principles": [
+    "Keep the existing agent-anna/home repository and its existing files in place.",
+    "Move only the runtime files required for Radio 2/10.",
+    "Do not duplicate or take ownership of the master catalogue or the 1/10 Social Campaign output.",
+    "Do not switch the live domain until the new repository passes the handshake and Martin signs off.",
+    "Do not change the broadcast sequence, schedule, song approvals, or campaign logic as part of extraction.",
+    "Keep the existing shared JSON files in agent-anna/home because the 1/10 dahl-dispatch workflow reads and writes them. The new Radio repository must read those canonical files and must not fork them."
+  ],
+  "copyIntoTarget": [
+    {
+      "from": "strayd/radio.html",
+      "to": "index.html",
+      "reason": "Public Radio 2/10 player. The target root index serves https://radio.strayd.com/."
+    },
+    {
+      "from": "strayd/radio-review.html",
+      "to": "radio-review.html",
+      "reason": "Backstage review tool for YouTube intake and allowlist approval."
+    },
+    {
+      "from": "strayd/radio-schedule-admin.html",
+      "to": "radio-schedule-admin.html",
+      "reason": "Daily launch manager for Single of the Day and six supporting tracks."
+    },
+    {
+      "from": "strayd/radio-admin-advanced.html",
+      "to": "radio-admin-advanced.html",
+      "reason": "Radio song approval, enable/disable and playback controls."
+    },
+    {
+      "from": "strayd/radio-admin.html",
+      "to": "radio-admin.html",
+      "reason": "Operations entry point; forwards to the advanced controls page."
+    },
+    {
+      "from": "strayd/ads/2027-hit-songs-greatest hits-martin-strayd.jpg",
+      "to": "assets/ads/2027-hit-songs-greatest hits-martin-strayd.jpg",
+      "reason": "Radio sponsor artwork referenced by the player."
+    },
+    {
+      "from": "strayd/ads/2027-GOLD-songs-greatest hits-martin-strayd.png",
+      "to": "assets/ads/2027-GOLD-songs-greatest hits-martin-strayd.png",
+      "reason": "Radio sponsor artwork referenced by the player."
+    },
+    {
+      "from": "strayd/ads/2027-XMAS-greatest hits-martin-strayd.jpg",
+      "to": "assets/ads/2027-XMAS-greatest hits-martin-strayd.jpg",
+      "reason": "Radio sponsor artwork referenced by the player."
+    },
+    {
+      "from": "strayd/ads/2027-NYE-songs-greatest hits-martin-strayd.png",
+      "to": "assets/ads/2027-NYE-songs-greatest hits-martin-strayd.png",
+      "reason": "Radio sponsor artwork referenced by the player."
+    },
+    {
+      "from": "strayd/CNAME",
+      "to": "CNAME",
+      "reason": "Only after cutover approval; target custom domain is radio.strayd.com."
+    }
+  ],
+  "readFromExistingRepository": [
+    {
+      "sourceOfTruth": "Master STRAYD catalogue",
+      "url": "https://agent-anna.github.io/home/strayd/core-catalog.json",
+      "requiredInTarget": true,
+      "copy": false,
+      "reason": "The master catalogue remains in agent-anna/home. Radio reads it; Radio must not fork or maintain a duplicate."
+    },
+    {
+      "sourceOfTruth": "1/10 Social Campaign dispatch feed",
+      "url": "https://agent-anna.github.io/home/strayd/last-dahl-dispatch.json",
+      "requiredInTarget": true,
+      "copy": false,
+      "reason": "This is the upstream campaign output consumed by 2/10. The 1/10 system remains its owner."
+    },
+    {
+      "sourceOfTruth": "Shared Microsoft Neural voice catalogue",
+      "url": "https://agent-anna.github.io/home/social/voice-data/edge-tts-voices.json",
+      "requiredInTarget": true,
+      "copy": false,
+      "reason": "Shared voice catalogue remains with Social. Radio reads it by absolute URL."
+    },
+    {
+      "sourceOfTruth": "Radio controls",
+      "url": "https://raw.githubusercontent.com/agent-anna/home/main/strayd/radio-controls.json",
+      "requiredInTarget": true,
+      "copy": false,
+      "reason": "Shared Radio control state. The 1/10 dispatch workflow reads this file; keep one canonical copy in home."
+    },
+    {
+      "sourceOfTruth": "Radio allowlist",
+      "url": "https://raw.githubusercontent.com/agent-anna/home/main/strayd/radio-allowlist.json",
+      "requiredInTarget": true,
+      "copy": false,
+      "reason": "Shared approval state. The 1/10 dispatch workflow reads this file; keep one canonical copy in home."
+    },
+    {
+      "sourceOfTruth": "Radio daily schedule",
+      "url": "https://raw.githubusercontent.com/agent-anna/home/main/strayd/radio-schedule.json",
+      "requiredInTarget": true,
+      "copy": false,
+      "reason": "The dahl-dispatch workflow reads and writes this file. Moving it would break the shared daily schedule."
+    },
+    {
+      "sourceOfTruth": "Radio YouTube intake",
+      "url": "https://raw.githubusercontent.com/agent-anna/home/main/strayd/radio-youtube-intake.json",
+      "requiredInTarget": false,
+      "copy": false,
+      "reason": "Optional, non-blocking intake generated by the existing Radio discovery workflow. Keep its one canonical copy in home."
+    }
+  ],
+  "keepInSourceRepository": [
+    "strayd/core-catalog.json",
+    "strayd/last-dahl-dispatch.json",
+    "social/voice-data/edge-tts-voices.json",
+    "strayd/social.html",
+    "strayd/voice-code.html",
+    "strayd/studio.html",
+    "strayd/dispatch.html",
+    "strayd/radio-stream.html",
+    "strayd/promo-queue.json",
+    "strayd/songs-db.json",
+    "strayd/audio/",
+    "Keep the original source copies of radio-admin.html, radio-admin-advanced.html, radio-schedule-admin.html and radio-review.html as rollback copies; deploy separate target copies.",
+    "strayd/radio-controls.json",
+    "strayd/radio-allowlist.json",
+    "strayd/radio-schedule.json",
+    "strayd/radio-youtube-intake.json",
+    ".github/workflows/dahl-dispatch.yml",
+    ".github/workflows/strayd-radio-youtube-discovery.yml"
+  ],
+  "targetCodeChangesRequiredBeforeDeployment": [
+    "In the target copy of index.html, fetch core-catalog.json, radio-allowlist.json, radio-controls.json, last-dahl-dispatch.json and radio-schedule.json from their absolute raw.githubusercontent.com URLs in readFromExistingRepository.",
+    "In the target copy of index.html, fetch radio-youtube-intake.json from its existing home URL as an optional, non-blocking request.",
+    "In the target copy of index.html, fetch the shared voice catalogue from the existing Social URL in readFromExistingRepository.",
+    "Change the four sponsor artwork paths to assets/ads/ paths.",
+    "Update the target copy's canonical/schema page URL to https://radio.strayd.com/.",
+    "In the target copy of radio-admin-advanced.html, fetch core-catalog.json, radio-controls.json, radio-youtube-intake.json and radio-allowlist.json from the existing home repository. Keep its download/publish instruction pointing to strayd/radio-controls.json in agent-anna/home.",
+    "In the target copy of radio-schedule-admin.html, fetch core-catalog.json, radio-allowlist.json, radio-controls.json and radio-schedule.json from the existing home repository. Keep its download/publish instruction pointing to strayd/radio-schedule.json in agent-anna/home.",
+    "Keep radio-review.html reading core-catalog.json and radio-youtube-intake.json from the existing home repository; its downloaded allowlist/intake files must be uploaded back to the existing home paths.",
+    "Update the copied management pages' public-player links to https://radio.strayd.com/ after cutover.",
+    "Do not create local duplicate JSON files in the new Radio repository."
+  ],
+  "externalRuntimeServices": [
+    "YouTube IFrame Player API: https://www.youtube.com/iframe_api",
+    "Microsoft Neural TTS WebSocket: wss://api.msedgeservices.com/tts/cognitiveservices/websocket/v1",
+    "Browser SpeechSynthesis API as the installed-device voice path and fallback."
+  ],
+  "notIncludedInThisExtraction": [
+    "The 1/10 Social Campaign Studio or its code.",
+    "Unreferenced audio files and promo-queue.json.",
+    "The separate radio-stream.html page; it is not a dependency of the public player or the four Radio management pages.",
+    "All operational JSON source-of-truth files: core-catalog.json, last-dahl-dispatch.json, radio-controls.json, radio-allowlist.json, radio-schedule.json, radio-youtube-intake.json and edge-tts-voices.json. Radio reads these from agent-anna/home; it does not copy them."
+  ],
+  "cutoverRule": "Do not remove or change the existing strayd/CNAME or live route until the new repository passes every handshake item and Martin explicitly approves the domain cutover. Keep all shared JSON and the workflows that read/write them in agent-anna/home.",
+  "currentSourcePage": "https://radio.strayd.com/strayd/radio.html",
+  "targetPageAfterApprovedCutover": "https://radio.strayd.com/"
+}
