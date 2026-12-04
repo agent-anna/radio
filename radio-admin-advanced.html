@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#08080b">
+<title>STRAYD RADIO — OPERATIONS</title>
+<style>
+:root{--bg:#08080b;--panel:#15131a;--pink:#ff1e9c;--white:#f8f5fa;--muted:#aaa3b0;--line:#392638;--green:#70e0b0}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--white);font:16px/1.5 system-ui,Segoe UI,Arial,sans-serif}
+main{max-width:1000px;margin:auto;padding:16px}
+h1{margin:0;color:var(--pink);font-size:clamp(25px,4vw,36px)}
+h2{margin:0 0 10px;font-size:21px}
+p{color:var(--muted)}
+a{color:var(--pink)}
+button,input{font:inherit}
+button{cursor:pointer;border:1px solid var(--line);border-radius:9px;padding:11px 14px;background:#251a27;color:#fff;font-weight:850}
+button.primary{background:var(--pink);color:#190815;border-color:var(--pink)}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:16px;margin:14px 0}
+.top{display:flex;justify-content:space-between;gap:16px;align-items:center;flex-wrap:wrap}
+.master{display:flex;gap:12px;align-items:center;font-weight:850}
+.master input,.switch input{width:28px;height:28px;accent-color:var(--pink)}
+.search{width:100%;padding:13px;border-radius:9px;border:1px solid var(--line);background:#211a24;color:#fff;font-size:17px}
+.stats{color:var(--pink);font-weight:850;margin:12px 0}
+.song{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:12px 2px;border-bottom:1px solid var(--line)}
+.song:last-child{border-bottom:0}
+.songname{font-weight:850}
+.songid{font-size:12px;color:var(--muted)}
+.switch{display:flex;align-items:center;gap:9px;white-space:nowrap;font-weight:900}
+.switch span{min-width:28px}
+.video-title{font-weight:800}
+.video-link{font-size:13px;margin-left:8px}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+#feedback{min-height:24px;color:var(--green);font-weight:750}
+@media(max-width:560px){main{padding:10px}.panel{padding:12px}.song{align-items:flex-start}.switch{gap:6px}.songname{font-size:15px}}
+</style>
+</head>
+<body><main>
+<section class="panel">
+<div class="top">
+<div><h1>STRAYD RADIO // OPERATIONS</h1><p>One simple choice: use it in radio, or do not use it. Your master catalogue is unchanged.</p></div>
+<label class="master"><input id="radioEnabled" type="checkbox"> RADIO ON AIR</label>
+</div>
+<p><a href="./">Open DVS Radio</a> · <a href="https://github.com/agent-anna/home/blob/main/strayd/radio-controls.json" target="_blank" rel="noopener">Open the shared radio settings</a></p>
+</section>
+<section class="panel">
+<h2>1. SONGS</h2>
+<input id="songSearch" class="search" type="search" placeholder="Search song titles" aria-label="Search song titles">
+<div id="songStats" class="stats" role="status" aria-live="polite">Loading songs…</div>
+<div id="songs" aria-label="Song radio ON or OFF switches"></div>
+</section>
+<section class="panel">
+<h2>2. NEW YOUTUBE VIDEOS</h2>
+<p>Each video has the same simple ON or OFF choice. Turn ON the recording you want the station to use. Turn OFF the ones you do not want.</p>
+<input id="videoSearch" class="search" type="search" placeholder="Search YouTube video titles" aria-label="Search YouTube video titles">
+<div id="videoStats" class="stats" role="status" aria-live="polite">Loading videos…</div>
+<div id="videos" aria-label="YouTube video radio ON or OFF switches"></div>
+</section>
+<section class="panel">
+<h2>SAVE THE RADIO SETTINGS</h2>
+<p>Download the one shared <code>radio-controls.json</code> file after making your choices. Replace <code>strayd/radio-controls.json</code> in GitHub to publish them. The public radio reads this same file.</p>
+<div class="actions"><button id="download" class="primary">SAVE &amp; DOWNLOAD SETTINGS</button><button id="reset">DISCARD UNSAVED CHANGES</button></div>
+<p id="feedback" role="status" aria-live="polite"></p>
+</section>
+</main>
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+let catalog={},controls={},intake={},allow={},published={};
+const clone=x=>JSON.parse(JSON.stringify(x));
+const live=v=>v.isLive||v.wasLive||["is_live","is_upcoming","was_live","live","upcoming"].includes(String(v.liveStatus||"").toLowerCase());
+const songId=v=>v.matchedSongId||v.songId||"";
+const videoRows=()=>{
+ const seen=new Set(),allowed=new Set((allow.entries||[]).map(e=>e.youtubeVideoId));
+ return [...(intake.candidates||[]),...(intake.discoveredVideos||[])].filter(v=>{
+  const id=v.youtubeVideoId,sid=songId(v),duration=Number(v.durationSeconds);
+  if(!id||seen.has(id)||allowed.has(id)||!sid||!(catalog.songs||[]).some(s=>s.id===sid)||!(duration>60&&duration<480)||live(v))return false;
+  seen.add(id);return true;
+ });
+};
+function saveDraft(){$("feedback").textContent="Changes ready. Download the shared settings file and replace radio-controls.json in GitHub to publish them."}
+function makeSwitch(checked,label,onChange){
+ const l=document.createElement("label"),i=document.createElement("input"),t=document.createElement("span");
+ l.className="switch";i.type="checkbox";i.checked=checked;i.setAttribute("aria-label",label);
+ t.textContent=checked?"ON":"OFF";
+ i.addEventListener("change",()=>{t.textContent=i.checked?"ON":"OFF";onChange(i.checked)});
+ l.append(i,t);return l;
+}
+function renderSongs(){
+ const term=$("songSearch").value.trim().toLowerCase(),root=$("songs");root.replaceChildren();
+ const songs=(catalog.songs||[]).filter(s=>(s.title+" "+s.id).toLowerCase().includes(term));
+ const on=(catalog.songs||[]).filter(s=>controls.tracks?.[s.id]?.enabled===true).length;
+ $("songStats").textContent=on+" ON · "+((catalog.songs||[]).length-on)+" OFF · "+(catalog.songs||[]).length+" songs";
+ songs.forEach(s=>{
+  const c=controls.tracks[s.id]||(controls.tracks[s.id]={enabled:false});
+  const row=document.createElement("div");row.className="song";
+  const info=document.createElement("div"),name=document.createElement("div"),id=document.createElement("div");
+  name.className="songname";name.textContent=s.title;id.className="songid";id.textContent=s.id;info.append(name,id);
+  const sw=makeSwitch(c.enabled===true,"Use "+s.title+" in radio",v=>{
+   c.enabled=v;
+   if(!v)Object.values(controls.youtubeVideos||{}).forEach(x=>{if(x.songId===s.id)x.enabled=false;});
+   saveDraft();renderSongs();renderVideos();
+  });
+  row.append(info,sw);root.append(row);
+ });
+}
+function renderVideos(){
+ const term=$("videoSearch").value.trim().toLowerCase(),root=$("videos");root.replaceChildren();
+ const rows=videoRows().filter(v=>String(v.discoveredTitle||v.title||"").toLowerCase().includes(term));
+ const chosen=rows.filter(v=>controls.youtubeVideos?.[v.youtubeVideoId]?.enabled===true).length;
+ $("videoStats").textContent=chosen+" ON · "+(rows.length-chosen)+" OFF · "+rows.length+" videos shown";
+ rows.forEach(v=>{
+  const vid=v.youtubeVideoId,sid=songId(v),saved=controls.youtubeVideos[vid]||{enabled:false};
+  const row=document.createElement("div");row.className="song";
+  const info=document.createElement("div"),name=document.createElement("span"),link=document.createElement("a");
+  name.className="video-title";name.textContent=v.discoveredTitle||v.title||"Untitled video";
+  link.className="video-link";link.href=v.youtubeUrl||("https://www.youtube.com/watch?v="+vid);link.target="_blank";link.rel="noopener";link.textContent="Open video";
+  info.append(name,link);
+  const sw=makeSwitch(saved.enabled===true,"Use video "+(v.discoveredTitle||v.title||vid)+" in radio",value=>{
+   controls.youtubeVideos=controls.youtubeVideos||{};
+   controls.youtubeVideos[vid]={enabled:value,songId:sid,durationSeconds:Number(v.durationSeconds)};
+   controls.tracks=controls.tracks||{};controls.tracks[sid]=controls.tracks[sid]||{enabled:false};
+   if(value)controls.tracks[sid].enabled=true;
+   saveDraft();renderSongs();renderVideos();
+  });
+  row.append(info,sw);root.append(row);
+ });
+}
+async function init(){
+ const files=["core-catalog.json","radio-controls.json","radio-youtube-intake.json","radio-allowlist.json"];
+ const responses=await Promise.all(files.map(f=>fetch("./"+f+"?"+Date.now(),{cache:"no-store"})));
+ if(responses.some(r=>!r.ok))throw Error("The radio data files could not be loaded.");
+ const [c,k,i,a]=await Promise.all(responses.map(r=>r.json()));
+ catalog=c;controls=k;intake=i;allow=a;published=clone(k);
+ controls.tracks=controls.tracks||{};controls.youtubeVideos=controls.youtubeVideos||{};
+ $("radioEnabled").checked=controls.radioEnabled===true;
+ $("radioEnabled").addEventListener("change",()=>{controls.radioEnabled=$("radioEnabled").checked;saveDraft()});
+ $("songSearch").addEventListener("input",renderSongs);$("videoSearch").addEventListener("input",renderVideos);
+ $("download").addEventListener("click",()=>{
+  controls.updatedAt=new Date().toISOString();
+  const blob=new Blob([JSON.stringify(controls,null,2)+"\n"],{type:"application/json"});
+  const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="radio-controls.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1200);
+  $("feedback").textContent="Downloaded radio-controls.json. Replace strayd/radio-controls.json in GitHub to publish.";
+ });
+ $("reset").addEventListener("click",()=>{controls=clone(published);$("radioEnabled").checked=controls.radioEnabled===true;renderSongs();renderVideos();$("feedback").textContent="Unsaved changes discarded. Published settings reloaded."});
+ renderSongs();renderVideos();
+}
+init().catch(e=>{$("songStats").textContent="Could not load radio settings: "+e.message;$("videoStats").textContent="Video list unavailable."});
+})();
+</script>
+</body></html>
