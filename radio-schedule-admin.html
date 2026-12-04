@@ -19,7 +19,7 @@
 </main>
 <script>
 (function(){
-const $=id=>document.getElementById(id),ROOT="./";
+const $=id=>document.getElementById(id),ROOT="https://raw.githubusercontent.com/agent-anna/home/main/strayd/";
 let catalog=[],allow={},controls={},schedule={},eligible=[],original={};
 const clone=x=>JSON.parse(JSON.stringify(x));
 const todayKey=()=>new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Bangkok",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
