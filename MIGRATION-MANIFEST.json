@@ -1,7 +1,7 @@
 {
   "manifestVersion": 1,
   "project": "DVS Radio",
-  "stage": "STAGED IN agent-anna/radio — GITHUB PAGES NOT YET ENABLED; CUSTOM DOMAIN NOT CONNECTED",
+  "stage": "STAGED IN agent-anna/radio — GitHub Pages is enabled; root CNAME file is present; custom-domain serving and DNS verification remain pending.",
   "sourceRepository": "agent-anna/home",
   "sourceBranch": "main",
   "proposedTargetRepository": "agent-anna/radio",
@@ -42,9 +42,9 @@
       "reason": "Operations entry point; forwards to the advanced controls page."
     },
     {
-      "from": "strayd/CNAME",
+      "from": "Created in the target repository after release from the source repository",
       "to": "CNAME",
-      "reason": "Only after cutover approval; target custom domain is radio.strayd.com."
+      "reason": "The target root CNAME currently contains radio.strayd.com. Verify GitHub Pages custom-domain assignment, DNS and HTTPS serving before final sign-off."
     }
   ],
   "readFromExistingRepository": [
