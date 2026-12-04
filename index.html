@@ -372,7 +372,7 @@ const $=id=>document.getElementById(id);
 const REPO="agent-anna/home";
 const promoKeys=[["TikTok","tiktok"],["Instagram","instagram"],["X","x"],["Facebook","facebook"],["Instagram Reels","reels"],["YouTube Shorts","shorts"],["YouTube Video","youtube"]];
 const ROTATION_KEY="strayd_radio_shuffle_v1";
-let catalog,allow,controls,campaign,intake,schedule,voiceCatalogue=[{ShortName:"en-AU",FriendlyName:"Australian English · device fallback",Locale:"en-AU",Gender:"Unknown"}],deviceVoiceOnly=true,tracks=[],single,openingSong=null,promos=[],promoIndex=0,selectedVoice="",countryRows=[];
+let catalog,allow,controls,campaign,intake,schedule,voiceCatalogue=[{ShortName:"en-AU",FriendlyName:"Australian English · device fallback",Locale:"en-AU",Gender:"Unknown"}],deviceVoiceOnly=true,presenterVoicesReady=false,tracks=[],single,openingSong=null,promos=[],promoIndex=0,selectedVoice="",countryRows=[];
 let supportPlanQueue=[];
 let ytPlayer=null,ytReady=false,ytApiReady=false,active=false,mode="idle",current=null;
 let supportCount=0,pendingVideo=null,media=null,voiceObjectUrl=null,voiceRequest=0,voiceBusy=false,pendingVoiceDone=null,activeRadioSocket=null,voiceRetry=null;
@@ -680,7 +680,7 @@ function setCountry(){
  selectedVoice=countryChanged?(choices[0]?.ShortName||""):(choices.some(v=>v.ShortName===previous)?previous:(choices[0]?.ShortName||""));
  select.value=selectedVoice;select.disabled=!choices.length;
  const found=voiceCatalogue.find(v=>v.ShortName===selectedVoice);
- const ready=!!country&&!!found&&controls.radioEnabled===true&&!!single&&!!single.youtubeVideoId&&tracks.some(t=>t.id===single.id);
+ const ready=presenterVoicesReady&&!!country&&!!found&&controls.radioEnabled===true&&!!single&&!!single.youtubeVideoId&&tracks.some(t=>t.id===single.id);
  $("tune").disabled=!ready;
  if(controls.radioEnabled!==true)$("packState").textContent="STATION OFF AIR · Please try again later.";
  else if(!country)$("packState").textContent="Turn the dial to choose your country.";
@@ -940,7 +940,7 @@ async function speakLive(text,label,done,displaySong){
   if(active&&typeof done==="function")done();
  };
  $("nowPlaying").textContent=label;$("nextPromo").textContent=label;$("status").textContent="VEG ANNA · "+label.toUpperCase();setMessage("Veg Anna is preparing the introduction.");
- if(deviceVoiceOnly||isMobileSpeechDevice()){
+ if(deviceVoiceOnly){
   // Mobile browsers can reject delayed WebSocket-to-TTS fallback speech.
   // Start the installed device voice directly from the Tune In gesture.
   playDeviceSpeech(text,label,done,request);
@@ -971,7 +971,7 @@ async function deviceVoicesReady(){
  });
 }
 function playDeviceSpeech(text,label,done,request){
-  if(!("speechSynthesis" in window)){voiceBusy=false;pendingVoiceDone=null;setStatus("DVS RADIO · PRESENTER VOICE UNAVAILABLE");setMessage("This browser cannot speak Veg Anna’s introduction. The Single of the Day is waiting.");return;}
+  if(!("speechSynthesis" in window)){voiceBusy=false;pendingVoiceDone=null;setStatus("DVS RADIO · PRESENTER VOICE UNAVAILABLE");setMessage("This browser cannot speak Veg Anna’s introduction. Continuing with the music.");if(active&&typeof done==="function")done();return;}
   voiceBusy=true;pendingVoiceDone=done;
   // Do not wait for voiceschanged here. On mobile, that asynchronous wait can
   // lose the listener's TUNE IN activation and the browser then refuses speech.
@@ -1213,6 +1213,7 @@ async function loadVoices(){
   voiceCatalogue=[...byLocale.values()];
   if(!voiceCatalogue.length)voiceCatalogue=[{ShortName:"en-AU",FriendlyName:"Australian English · browser default",Locale:"en-AU",Gender:"Unknown"}];
  }
+ presenterVoicesReady=true;
 }
 function bindRadioControls(){
   const unlockReceiver=()=>{if(!active){const context=getRadioAudioContext();if(context&&context.state==="running")startDialStatic(Number($("countryDial").value||0));}};
