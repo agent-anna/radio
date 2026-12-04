@@ -925,6 +925,16 @@ function isMobileSpeechDevice(){return /Android|iPhone|iPad|iPod|Mobile/i.test(n
 async function speakLive(text,label,done,displaySong){
  text=normalizePresenterName(text);
  stopSpeech();
+ // Prime mobile speech synchronously inside the listener's Tune In gesture.
+ // Some iOS/Android speech engines stay silent until an utterance is first queued.
+ if(isMobileSpeechDevice()&&"speechSynthesis" in window){
+  try{
+   speechSynthesis.getVoices();
+   const primer=new SpeechSynthesisUtterance("");
+   primer.volume=0;
+   speechSynthesis.speak(primer);
+  }catch{}
+ }
  mode="voice";
  if(media){media.pause();media.onended=null;media.onerror=null;media=null;}
  if(ytPlayer){try{ytPlayer.destroy();}catch{}ytPlayer=null;ytReady=false;}
@@ -995,12 +1005,36 @@ function playDeviceSpeech(text,label,done,request){
    ||native[0]
    ||null;
   if(u.voice&&u.voice.lang)u.lang=u.voice.lang;
-  u.onstart=()=>{if(request!==voiceRequest)return;stopEntryStatic();setStatus("DVS RADIO · "+label.toUpperCase());setMessage("Veg Anna is speaking.");};
-  u.onend=()=>{if(request!==voiceRequest)return;voiceBusy=false;pendingVoiceDone=null;if(active)done();};
-  u.onerror=()=>{if(request!==voiceRequest)return;voiceBusy=false;pendingVoiceDone=null;setStatus("DVS RADIO · PRESENTER VOICE UNAVAILABLE");setMessage("The device did not start the presenter voice. Continuing with the music.");if(active)done();};
+  let speechStarted=false;
+  let speechWatchdog=null;
+  const finishDeviceSpeech=(message)=>{
+   if(request!==voiceRequest)return;
+   if(speechWatchdog)clearTimeout(speechWatchdog);
+   voiceBusy=false;pendingVoiceDone=null;
+   if(message){setStatus("DVS RADIO · PRESENTER VOICE UNAVAILABLE");setMessage(message);}
+   if(active&&typeof done==="function")done();
+  };
+  u.onstart=()=>{
+   if(request!==voiceRequest)return;
+   speechStarted=true;
+   if(speechWatchdog)clearTimeout(speechWatchdog);
+   stopEntryStatic();setStatus("DVS RADIO · "+label.toUpperCase());setMessage("Veg Anna is speaking.");
+  };
+  u.onend=()=>finishDeviceSpeech();
+  u.onerror=()=>finishDeviceSpeech("This device refused the presenter audio. Continuing with the music.");
   if(active){
-   try{speechSynthesis.speak(u);if(speechSynthesis.paused)speechSynthesis.resume();}
-   catch(error){voiceBusy=false;pendingVoiceDone=null;setMessage("The device could not start the presenter voice. Continuing with the music.");if(active)done();}
+   try{
+    speechSynthesis.speak(u);
+    if(speechSynthesis.paused)speechSynthesis.resume();
+    // Some mobile engines never send onstart, onend or onerror. Do not leave
+    // the Single of the Day screen frozen indefinitely.
+    speechWatchdog=setTimeout(()=>{
+     if(!speechStarted){
+      try{speechSynthesis.cancel();}catch{}
+      finishDeviceSpeech("The mobile browser did not start the presenter audio. Continuing with the music.");
+     }
+    },9000);
+   }catch(error){finishDeviceSpeech("The device could not start the presenter audio. Continuing with the music.");}
   }
 }
 function stopSpeech(){voiceRequest++;voiceBusy=false;pendingVoiceDone=null;voiceRetry=null;clearVoice();if("speechSynthesis" in window)speechSynthesis.cancel();}
