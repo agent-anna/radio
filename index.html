@@ -329,7 +329,7 @@ STEREO HIFI EXPERIENCE</div></div><div class="header-actions"><div class="header
 <div class="track"><img class="cover" id="cover" alt="Current track artwork"><div><h2 id="title">Ready to broadcast</h2><div class="muted">MARTIN STRAYD</div><div class="state" id="status" aria-live="polite">WAITING</div></div></div>
 <div class="player-links" aria-label="Artist and station support"><a class="secondary" href="https://martinstrayd.github.io/artist/" target="_blank" rel="noopener">BUY / LISTEN TO STRAYD</a><a class="secondary" href="https://buymeacoffee.com/martinstrayd" target="_blank" rel="noopener">SUPPORT THE STATION</a></div>
 <div class="player-status" aria-label="Live radio information"><div class="onair"><strong>NOW PLAYING</strong><span id="nowPlaying">Waiting to tune in</span></div><div class="nextpromo"><strong>NEXT SOCIAL PROMO</strong><span id="nextPromo">Ready.</span></div></div>
-<a class="sponsor-art-link" href="mailto:martinstrayd@gmail.com?subject=DVS%20Radio%20Advertising" aria-label="Enquire about advertising on DVS Radio"><img class="sponsor-art" id="sponsorArt" src="./assets/ads/2027-hit-songs-greatest%20hits-martin-strayd.jpg" alt="ADVERTISE HERE"></a>
+<a class="sponsor-art-link" href="mailto:martinstrayd@gmail.com?subject=DVS%20Radio%20Advertising" aria-label="Enquire about advertising on DVS Radio"><img class="sponsor-art" id="sponsorArt" src="https://raw.githubusercontent.com/agent-anna/home/main/strayd/ads/2027-hit-songs-greatest%20hits-martin-strayd.jpg" alt="ADVERTISE HERE"></a>
 <div class="radio-socials" aria-label="Share DVS Radio and follow Martin Strayd">
 <a class="social-icon spotify" href="https://open.spotify.com/artist/6aRM8IKV2HBUZRGnnDdrM0" target="_blank" rel="noopener noreferrer" aria-label="Spotify" title="Spotify"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2a9.8 9.8 0 1 0 0 19.6 9.8 9.8 0 0 0 0-19.6Zm4.5 14.2a.8.8 0 0 1-1.1.25c-2.9-1.78-6.55-2.18-10.84-1.2a.8.8 0 1 1-.36-1.56c4.7-1.08 8.74-.6 12.05 1.4.38.23.5.73.26 1.11Zm1.2-2.75a1 1 0 0 1-1.37.33c-3.3-2.02-8.34-2.6-12.25-1.43a1 1 0 1 1-.57-1.92c4.47-1.35 10.02-.7 13.86 1.65.47.28.62.9.33 1.37Zm.1-2.86c-3.96-2.35-10.5-2.57-14.27-1.42a1.2 1.2 0 1 1-.7-2.3c4.33-1.32 11.52-1.07 16.05 1.62a1.2 1.2 0 0 1-1.08 2.1Z"/></svg></a>
 <a class="social-icon facebook" href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fagent-anna.github.io%2Fradio%2F" target="_blank" rel="noopener noreferrer" aria-label="Facebook" title="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.55 21v-8.2h2.76l.42-3.2h-3.18V7.56c0-.93.26-1.56 1.6-1.56h1.7V3.14c-.3-.04-1.35-.14-2.57-.14-2.55 0-4.3 1.55-4.3 4.4V9.6H7.1v3.2h2.88V21h3.57Z"/></svg></a>
@@ -379,10 +379,10 @@ let supportCount=0,pendingVideo=null,media=null,voiceObjectUrl=null,voiceRequest
 let history=[],cyclePlayed=[],lastCountryCode="";
 const voiceAudio=$("voiceAudio");
 const sponsorArtwork=[
- "./assets/ads/2027-hit-songs-greatest%20hits-martin-strayd.jpg",
- "./assets/ads/2027-GOLD-songs-greatest%20hits-martin-strayd.png",
- "./assets/ads/2027-XMAS-greatest%20hits-martin-strayd.jpg",
- "./assets/ads/2027-NYE-songs-greatest%20hits-martin-strayd.png"
+ "https://raw.githubusercontent.com/agent-anna/home/main/strayd/ads/2027-hit-songs-greatest%20hits-martin-strayd.jpg",
+ "https://raw.githubusercontent.com/agent-anna/home/main/strayd/ads/2027-GOLD-songs-greatest%20hits-martin-strayd.png",
+ "https://raw.githubusercontent.com/agent-anna/home/main/strayd/ads/2027-XMAS-greatest%20hits-martin-strayd.jpg",
+ "https://raw.githubusercontent.com/agent-anna/home/main/strayd/ads/2027-NYE-songs-greatest%20hits-martin-strayd.png"
 ];
 let sponsorArtworkIndex=-1,sponsorRotationTimer=null,sponsorArtworkFailures=0;
 function rotateSponsorArtwork(){
