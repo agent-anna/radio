@@ -939,7 +939,7 @@ async function speakLive(text,label,done,displaySong){
   if(active&&typeof done==="function")done();
  };
  $("nowPlaying").textContent=label;$("nextPromo").textContent=label;$("status").textContent="VEG ANNA · "+label.toUpperCase();setMessage("Veg Anna is preparing the introduction.");
- if(deviceVoiceOnly){
+ if(deviceVoiceOnly||isMobileSpeechDevice()){
   // Mobile browsers can reject delayed WebSocket-to-TTS fallback speech.
   // Start the installed device voice directly from the Tune In gesture.
   playDeviceSpeech(text,label,done,request);
