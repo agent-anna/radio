@@ -5,10 +5,10 @@
 ## A. Package integrity
 
 - [ ] Target repository is `agent-anna/radio` (or the owner-approved equivalent).
-- [ ] Target contains only the HTML pages and four sponsor images listed in the manifest.
+- [ ] Target contains the Radio HTML pages, README, migration manifest, handshake and root CNAME. Sponsor artwork remains in `agent-anna/home` and is referenced remotely; no artwork is copied into this repository.
 - [ ] Public player is at root as `index.html`.
 - [ ] The four Radio management pages are present: `radio-admin.html`, `radio-admin-advanced.html`, `radio-schedule-admin.html` and `radio-review.html`.
-- [ ] All four sponsor images load from `assets/ads/`.
+- [ ] Every sponsor artwork URL used by the public player resolves from the canonical `agent-anna/home/main/strayd/ads/` folder. No local `assets/ads/` dependency is expected.
 - [ ] No catalogue, campaign, Radio controls, allowlist, schedule, YouTube intake or shared voice JSON was copied into the new repository.
 - [ ] Existing shared JSON files and workflows remain in `agent-anna/home`.
 - [ ] No source files in `agent-anna/home` were deleted or moved.
@@ -73,7 +73,7 @@ A syntax check is not a mobile playback test. Mark each device only after listen
 
 - [ ] All sections A–E are complete.
 - [ ] New repository is serving correctly over HTTPS at its GitHub Pages URL.
-- [ ] Target custom domain configuration is ready.
+- [ ] Target root `CNAME` contains `radio.strayd.com`; verify the GitHub Pages custom-domain setting and DNS separately before sign-off.
 - [ ] Martin explicitly approves the cutover.
 - [ ] Only then transfer `radio.strayd.com` by changing the CNAME/Pages assignment.
 - [ ] Confirm `https://radio.strayd.com/` serves the new repository.
