@@ -22,7 +22,7 @@ All JSON is read from the canonical raw URLs in `agent-anna/home/main/strayd/`; 
 
 ## Artwork
 
-Four sponsor images are stored under `assets/ads/`.
+The four sponsor artworks remain in `agent-anna/home/strayd/ads/` and are loaded directly from their canonical raw GitHub URLs. This avoids duplicating artwork and keeps the original files intact.
 
 ## Safety
 
