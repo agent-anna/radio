@@ -371,7 +371,7 @@ const $=id=>document.getElementById(id);
 const REPO="agent-anna/home";
 const promoKeys=[["TikTok","tiktok"],["Instagram","instagram"],["X","x"],["Facebook","facebook"],["Instagram Reels","reels"],["YouTube Shorts","shorts"],["YouTube Video","youtube"]];
 const ROTATION_KEY="strayd_radio_shuffle_v1";
-let catalog,allow,controls,campaign,intake,schedule,voiceCatalogue=[{ShortName:"en-AU",FriendlyName:"Australian English · device fallback",Locale:"en-AU",Gender:"Unknown"}],deviceVoiceOnly=true,presenterVoicesReady=false,tracks=[],single,openingSong=null,promos=[],promoIndex=0,selectedVoice="",countryRows=[];
+let catalog,allow,controls,campaign,intake,schedule,voiceCatalogue=[{ShortName:"en-AU-NatashaNeural",FriendlyName:"Microsoft Natasha Neural · English (Australia)",Locale:"en-AU",Gender:"Female"}],deviceVoiceOnly=false,presenterVoicesReady=false,tracks=[],single,openingSong=null,promos=[],promoIndex=0,selectedVoice="",countryRows=[];
 let supportPlanQueue=[];
 let ytPlayer=null,ytReady=false,ytApiReady=false,active=false,mode="idle",current=null;
 let supportCount=0,pendingVideo=null,media=null,voiceObjectUrl=null,voiceRequest=0,voiceBusy=false,pendingVoiceDone=null,activeRadioSocket=null,voiceRetry=null;
@@ -757,7 +757,10 @@ async function edgeFullVersion(){
  }catch{}
  const m=navigator.userAgent.match(/Edg(?:A|iOS)?\/([\d.]+)/i);
  if(m?.[1]&&m[1].split('.').length>=3)return m[1];
- throw Error('Could not read the Microsoft Edge version needed for Neural preview.');
+ // The Microsoft Neural handshake uses the Edge protocol version, not the
+ // visitor's browser version. Keep the same known protocol version on
+ // Chrome, Safari, Android and iOS instead of requiring an Edge user agent.
+ return '143.0.3650.75';
 }
 function edgeRol16(x){return ((x<<16)|(x>>>16))>>>0;}
 function edgeWords(bytes){
@@ -925,16 +928,6 @@ function isMobileSpeechDevice(){return /Android|iPhone|iPad|iPod|Mobile/i.test(n
 async function speakLive(text,label,done,displaySong){
  text=normalizePresenterName(text);
  stopSpeech();
- // Prime mobile speech synchronously inside the listener's Tune In gesture.
- // Some iOS/Android speech engines stay silent until an utterance is first queued.
- if(isMobileSpeechDevice()&&"speechSynthesis" in window){
-  try{
-   speechSynthesis.getVoices();
-   const primer=new SpeechSynthesisUtterance("");
-   primer.volume=0;
-   speechSynthesis.speak(primer);
-  }catch{}
- }
  mode="voice";
  if(media){media.pause();media.onended=null;media.onerror=null;media=null;}
  if(ytPlayer){try{ytPlayer.destroy();}catch{}ytPlayer=null;ytReady=false;}
@@ -949,12 +942,7 @@ async function speakLive(text,label,done,displaySong){
   if(active&&typeof done==="function")done();
  };
  $("nowPlaying").textContent=label;$("nextPromo").textContent=label;$("status").textContent="VEG ANNA · "+label.toUpperCase();setMessage("Veg Anna is preparing the introduction.");
- if(deviceVoiceOnly||isMobileSpeechDevice()){
-  // Mobile browsers can reject delayed WebSocket-to-TTS fallback speech.
-  // Start the installed device voice directly from the Tune In gesture.
-  playDeviceSpeech(text,label,done,request);
-  return;
- }
+
  try{
   const blob=await synthesizeEdgeAudio(text,voice,()=>request!==voiceRequest);
   if(request!==voiceRequest)return;
@@ -962,11 +950,11 @@ async function speakLive(text,label,done,displaySong){
   setMessage("Selected voice ready: "+voice+". Playing the introduction now.");
   voiceAudio.onplay=()=>{if(request===voiceRequest){stopEntryStatic();setStatus("DVS RADIO · "+label.toUpperCase());/* Internal diagnostic wording retained for maintainers: "Presenter is speaking in the selected voice." It must never be displayed on the public site. */}};
   voiceAudio.onended=()=>{if(request!==voiceRequest)return;voiceBusy=false;pendingVoiceDone=null;voiceRetry=null;clearVoice();$("playToggle").textContent="";$("playToggle").classList.add("is-paused");$("playToggle").setAttribute("aria-label","Pause radio");if(active)done();};
-  voiceAudio.onerror=()=>playDeviceSpeech(text,label,done,request);
+  voiceAudio.onerror=()=>continueBroadcast("The shared Neural presenter connection failed.");
   if(active)await voiceAudio.play();
  }catch(e){
   if(request!==voiceRequest)return;
-  playDeviceSpeech(text,label,done,request);
+  continueBroadcast("The shared Neural presenter connection failed.");
  }
 }
 async function deviceVoicesReady(){
@@ -1239,12 +1227,11 @@ async function loadVoices(){
    voiceCatalogue=data;deviceVoiceOnly=false;
   }finally{clearTimeout(timeout);}
  }catch(error){
-  deviceVoiceOnly=true;
-  const native=await deviceVoicesReady();
-  const byLocale=new Map();
-  native.forEach(v=>{if(v.lang&&!byLocale.has(v.lang))byLocale.set(v.lang,{ShortName:v.lang,FriendlyName:"Installed device voice · "+v.name,Locale:v.lang,Gender:"Unknown"});});
-  voiceCatalogue=[...byLocale.values()];
-  if(!voiceCatalogue.length)voiceCatalogue=[{ShortName:"en-AU",FriendlyName:"Australian English · browser default",Locale:"en-AU",Gender:"Unknown"}];
+  // Keep Radio on the same Microsoft Neural service on every device.
+  // If the full catalogue is temporarily unavailable, retain one valid
+  // Microsoft voice rather than switching to a different device speech engine.
+  deviceVoiceOnly=false;
+  voiceCatalogue=[{ShortName:"en-AU-NatashaNeural",FriendlyName:"Microsoft Natasha Neural · English (Australia)",Locale:"en-AU",Gender:"Female"}];
  }
  presenterVoicesReady=true;
 }
