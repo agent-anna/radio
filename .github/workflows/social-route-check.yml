@@ -1,0 +1,44 @@
+name: Social Maker route check
+on:
+  pull_request:
+    paths:
+      - "social/index.html"
+      - "social/sw.js"
+      - ".github/workflows/social-route-check.yml"
+  push:
+    branches: [main]
+    paths:
+      - "social/index.html"
+      - "social/sw.js"
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check Social Maker JavaScript and required fallback assets
+        run: |
+          node <<'NODE'
+          const fs = require('fs');
+          const html = fs.readFileSync('social/index.html', 'utf8');
+          const scripts = [...html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/gi)];
+          if (!scripts.length) throw new Error('No application script found');
+          new Function(scripts[scripts.length - 1][1]);
+          const checks = [
+            ['verified catalogue source', 'https://raw.githubusercontent.com/agent-anna/home/main/strayd/core-catalog.json'],
+            ['offline starter press release', 'FOR IMMEDIATE RELEASE - '],
+            ['required press sign-off', 'Presented by Veg Anna, The Daily Very Show. See you tomorrow. Stay tuned.'],
+            ['title-led offline copy', 'function titlePrompt(title)'],
+            ['platform-native draft generator', 'function makeText(p)'],
+            ['artwork waits for Bible mapping', "if(!bible[LINKS_RIGHTS_FILE])return ''"],
+            ['visible artwork fallback', 'function artworkPlaceholder(title)'],
+            ['no automatic publishing', 'automatic:false']
+          ];
+          for (const [label, needle] of checks) {
+            if (!html.includes(needle)) throw new Error('Missing: ' + label);
+            console.log('PASS ' + label);
+          }
+          console.log('PASS application JavaScript syntax');
+          NODE
