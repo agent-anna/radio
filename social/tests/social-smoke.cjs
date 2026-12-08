@@ -8,7 +8,7 @@ const { chromium } = require("playwright");
   page.on("pageerror", error => errors.push(error.message));
   try {
     await page.goto("http://127.0.0.1:8000/social/", { waitUntil: "domcontentloaded" });
-    await page.waitForFunction(() => /Catalogue:\\s*124 songs/.test(document.querySelector("#catalogueCount")?.textContent || ""), null, { timeout: 30000 });
+    await page.waitForFunction(() => /Catalogue:\s*124 songs/.test(document.querySelector("#catalogueCount")?.textContent || ""), null, { timeout: 30000 });
     await page.waitForFunction(() => {
       const dj = document.querySelector("#djIntro")?.value || "";
       const press = document.querySelector("#pressEditor")?.value || "";
@@ -16,6 +16,7 @@ const { chromium } = require("playwright");
     }, null, { timeout: 15000 });
     const assets = await page.locator("[data-asset]").count();
     if (assets !== 7) throw new Error("Expected 7 editable platform drafts; found " + assets);
+    await page.waitForFunction(() => { const img = document.querySelector("#songDetails img"); return img && img.complete && img.naturalWidth > 0; }, null, { timeout: 15000 });
     const cover = await page.locator("#songDetails img").evaluate(img => ({
       src: img.src,
       naturalWidth: img.naturalWidth,
@@ -31,7 +32,9 @@ const { chromium } = require("playwright");
     if (!preview.includes("FOR IMMEDIATE RELEASE") || !preview.includes("Martin Strayd")) {
       throw new Error("The editable press release did not render in its preview.");
     }
-    await page.waitForFunction(() => /A4 layout/i.test(document.querySelector("#pressFit")?.textContent || "") || /fits within one A4 page|Measured:/i.test(document.querySelector("#pressFit")?.textContent || ""), null, { timeout: 5000 }).catch(() => {});
+    await page.waitForFunction(() => (document.querySelector("#pressFit")?.textContent || "").startsWith("Measured:"), null, { timeout: 5000 });
+    const fit = await page.locator("#pressFit").innerText();
+    if (!fit.startsWith("Measured:")) throw new Error("A4 preview did not report its page measurement.");
     await page.setViewportSize({ width: 390, height: 844 });
     const mobile = await page.evaluate(() => ({ width: document.documentElement.clientWidth, scroll: document.documentElement.scrollWidth }));
     if (mobile.scroll > mobile.width + 2) throw new Error("Mobile layout overflow: " + JSON.stringify(mobile));
