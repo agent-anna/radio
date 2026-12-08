@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#080808">
+<title>STRAYD // Social Maker - Stage 1</title>
+<style>
+:root{color-scheme:dark;--bg:#080808;--panel:#151515;--panel2:#1d1d1d;--pink:#ff1e9c;--white:#f7f7f7;--muted:#b8b8b8;--line:#383838;--good:#7de0a2;--warn:#ffd27a}
+*{box-sizing:border-box}html{font-size:18px}body{margin:0;background:var(--bg);color:var(--white);font-family:Arial,Helvetica,sans-serif;line-height:1.5}
+header{padding:26px clamp(16px,4vw,52px);border-bottom:2px solid var(--pink);background:#050505}.brand{font-size:clamp(1.7rem,4vw,2.5rem);font-weight:900;letter-spacing:.08em;color:#fff}.brand span{color:var(--pink)}.sub{color:var(--muted);margin-top:4px}
+main{max-width:1280px;margin:auto;padding:24px clamp(14px,3vw,38px) 70px}h1{font-size:1.65rem;margin:0 0 8px}h2{font-size:1.3rem;margin:0 0 12px}h3{font-size:1.08rem;margin:0 0 8px}p{margin:8px 0}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;margin:18px 0}.status{border-left:5px solid var(--pink);padding:12px 16px;background:#171017;border-radius:8px;margin:16px 0}.status.good{border-color:var(--good)}.status.warn{border-color:var(--warn)}
+.grid{display:grid;grid-template-columns:minmax(240px,1fr) minmax(260px,1.1fr);gap:18px}label{display:block;font-weight:700;margin:12px 0 6px}
+input,select,textarea,button{font:inherit}input,select,textarea{width:100%;background:#080808;color:#fff;border:2px solid #555;border-radius:8px;padding:12px}input:focus,select:focus,textarea:focus,button:focus{outline:3px solid var(--pink);outline-offset:2px}
+textarea{min-height:150px;resize:vertical;line-height:1.55}button{border:2px solid var(--pink);border-radius:9px;padding:11px 16px;background:var(--pink);color:#090909;font-weight:800;cursor:pointer;margin:8px 8px 0 0}button.secondary{background:#101010;color:#fff;border-color:#777}
+.song{display:grid;grid-template-columns:180px 1fr;gap:18px;align-items:start}.song img{width:100%;max-width:180px;aspect-ratio:1;object-fit:cover;border:1px solid var(--line);border-radius:8px;background:#222}
+.meta{color:var(--muted);font-size:.92rem;overflow-wrap:anywhere}.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.asset{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:16px}
+.asset .law{color:var(--pink);font-weight:800;font-size:.88rem;letter-spacing:.03em}.asset textarea{min-height:170px;margin-top:8px}.small{font-size:.88rem;color:var(--muted)}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.pill{display:inline-block;border:1px solid var(--pink);border-radius:99px;padding:3px 10px;color:#fff;font-size:.82rem}.count{font-variant-numeric:tabular-nums;color:var(--muted);font-size:.84rem}a{color:#ff8ac9}
+footer{border-top:1px solid var(--line);padding:22px;color:var(--muted);text-align:center}
+.press-preview-wrap{margin-top:16px}.press-sheet{box-sizing:border-box;background:#fff;color:#151515;width:min(100%,210mm);height:297mm;overflow-y:auto;padding:18mm;margin:0 auto;border-radius:4px;box-shadow:0 8px 28px #0008;font-family:Arial,Helvetica,sans-serif;font-size:11pt;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}.press-fit{font-weight:700;color:var(--pink)}@media print{@page{size:A4;margin:0}body{background:#fff!important}body *{visibility:hidden!important}header,footer{display:none!important}main{max-width:none;margin:0;padding:0}main>section:not(:has(#pressPreviewWrap)){display:none!important}main>section:has(#pressPreviewWrap){display:block!important;background:#fff!important;border:0!important;padding:0!important;margin:0!important}main>section:has(#pressPreviewWrap)>:not(#pressPreviewWrap){display:none!important}#pressPreviewWrap,#pressPreviewWrap *{visibility:visible!important}#pressPreviewWrap{display:block!important;position:static;width:100%;margin:0;padding:0}.press-sheet{width:210mm;height:auto;min-height:297mm;overflow:visible;border-radius:0;box-shadow:none;margin:0;padding:18mm;break-after:auto}}
+@media(max-width:760px){.grid,.cards{grid-template-columns:1fr}.song{grid-template-columns:112px 1fr}.song img{max-width:112px}.panel{padding:15px}}
+</style></head><body>
+<header><div class="brand">STRAYD <span>//</span> SOCIAL MAKER</div><div class="sub">STAGE 1 · RADIO SITE · DRAFTS ONLY</div></header>
+<main>
+<section class="panel"><h1>Single of the Day campaign desk</h1>
+<p>Choose a catalogue song, keep usable editable starter copy, and save your work on this device. Optional Groq generation, separate DJ and press assets, and real Neural MP3 production are available when you choose to run them. Nothing publishes automatically.</p>
+<div id="sourceStatus" class="status" role="status" aria-live="polite">Loading the catalogue and campaign rules…</div>
+<div class="row"><button id="todayBtn">TODAY’S SCHEDULED SINGLE</button><span class="pill" id="dailyStatus">Daily schedule: checking</span><span class="pill" id="catalogueCount">Catalogue: waiting</span><span class="pill" id="cacheState">Local save: ready</span><span class="pill">No auto-publishing</span></div></section>
+<section class="panel"><h2>1. Select the song</h2><div class="grid"><div>
+<label for="songSearch">Find a song by title or catalogue ID</label><input id="songSearch" type="search" placeholder="Type part of a song title…" autocomplete="off">
+<label for="songSelect">Catalogue song</label><select id="songSelect" size="8" aria-describedby="songHelp"></select>
+<p id="songHelp" class="small">The catalogue is the source of truth. Choosing a song does not change its release date or mark it as newly released.</p>
+<button id="loadStarter">Create / reset starter copy for this song</button></div>
+<div id="songDetails" class="song" aria-live="polite"><div class="meta">Artwork appears here when the catalogue provides it.</div><div><h3>No song selected</h3><p class="meta">Choose a song from the catalogue list.</p></div></div></div></section>
+<section class="panel"><h2>2. Campaign brief</h2><div class="grid"><div><label for="objective">Main campaign objective</label>
+<select id="objective"><option value="discovery">Discover the song and STRAYD scene</option><option value="conversation">Start a real conversation</option><option value="identity">Build listener identity and connection</option><option value="return">Encourage listeners to return</option></select></div>
+<div><label for="angle">Optional confirmed song fact or angle</label><input id="angle" type="text" placeholder="Only add something you know is true"></div></div>
+<p class="small">Do not add lyrics, instruments, recording stories, collaborators or claims unless confirmed. The title itself can be used as a creative clue without pretending it proves anything about the recording.</p></section>
+<section class="panel"><h2>3. AI, DJ intro, press release and global voice</h2>
+<p>AI replaces the editable starter drafts when requested. The DJ intro and press release are separate assets. One selected Microsoft Neural voice is shared by all campaign audio. Nothing is published automatically.</p>
+<label for="ghPat">GitHub access token (session only - never saved)</label><input id="ghPat" type="password" autocomplete="off" placeholder="Paste your GitHub token when you are ready to run AI or MP3 jobs">
+<div class="grid"><div><label for="voiceSearch">Find an international Neural voice</label><input id="voiceSearch" type="search" placeholder="Search voice, language or accent"><label for="voiceSelect">One global campaign voice</label><select id="voiceSelect"><option value="">Loading international voices…</option></select><p id="voiceStatus" class="small" role="status" aria-live="polite">Voice list loading from the existing Edge TTS catalogue.</p><label for="delivery">GLOBAL PRESENTER DELIVERY</label><select id="delivery"><option value="natural">Natural presenter</option><option value="warm">Warm broadcast</option><option value="bright">Bright and energetic</option><option value="calm">Late-night calm</option></select><p class="small">This setting changes the actual Neural MP3 rate and pitch for previews, individual files and the full batch.</p></div><div><label for="aiAngle">Confirmed story angle (optional)</label><input id="aiAngle" type="text" placeholder="Only facts or angles you know are true"><label for="aiFacts">Confirmed song facts (optional)</label><textarea id="aiFacts" rows="3" placeholder="Do not guess lyrics, instruments, recording details or credits."></textarea></div></div>
+<div class="row"><button id="generateAi">GENERATE CAMPAIGN WITH GROQ</button><button id="singleMp3" class="secondary">MAKE SELECTED MP3</button><button id="previewDj" class="secondary">PREVIEW DJ VOICE</button><button id="stopPreview" class="secondary">STOP PREVIEW</button><button id="batchMp3" class="secondary">MAKE ALL CAMPAIGN MP3s (ZIP)</button></div>
+<p id="aiStatus" class="small" role="status" aria-live="polite">Starter drafts remain available offline. Groq runs only when you request it.</p><p id="ttsStatus" class="small" role="status" aria-live="polite">Real MP3 files are generated by the existing Edge TTS GitHub Actions workflow. Voice preview uses the same selected Neural voice.</p><audio id="audioPreview" controls preload="none" aria-label="Veg Anna Neural voice preview"></audio>
+<label for="djIntro">DJ Anna / Veg Anna intro - separate editable asset</label><textarea id="djIntro" rows="5" placeholder="The generated DJ intro appears here."></textarea>
+<label for="pressEditor">Press release - separate editable publication asset</label><textarea id="pressEditor" rows="12" placeholder="The generated press release appears here."></textarea>
+<div class="row"><button id="previewPress" class="secondary" type="button">PREVIEW PRESS RELEASE (A4)</button><button id="printPress" class="secondary" type="button">PRINT / SAVE PRESS PDF</button><span id="pressFit" class="press-fit" role="status" aria-live="polite">A4 layout not measured yet.</span></div>
+<div id="pressPreviewWrap" class="press-preview-wrap" hidden><div id="pressPreview" class="press-sheet" role="document" aria-label="A4 press release preview"></div></div>
+<div class="row"><button id="copyDj" class="secondary">Copy DJ intro</button><button id="djMp3" class="secondary">Save DJ MP3</button><button id="copyPress" class="secondary">Copy press release</button><button id="pressMp3" class="secondary">Save press MP3</button><button id="saveDj" class="secondary">Save DJ TXT</button><button id="savePress" class="secondary">Save press TXT</button></div>
+</section>
+<section class="panel"><h2>4. Seven platform-native starter drafts</h2>
+<p>These are emergency-ready, editable starting points - not AI-generated final copy. Each has a different platform job. They avoid invented song details. Your edits are saved automatically on this device.</p>
+<div id="assets" class="cards"></div><div class="row">
+<button id="saveNow">Save campaign on this device</button><button id="exportText" class="secondary">Export all text (.txt)</button><button id="exportJson" class="secondary">Export campaign data (.json)</button><button id="restore" class="secondary">Restore last saved campaign</button></div>
+<p id="saveStatus" class="small" role="status" aria-live="polite">No campaign saved yet.</p></section>
+<section class="panel"><h2>Source references</h2><p>The app reads the source list from the campaign manifest. It does not create a second Bible or a second song catalogue.</p><div id="referenceStatus" class="small">Checking source references…</div></section>
+</main><footer>© Martin Strayd - All music written and owned by the artist.</footer>
+<script>
+(function(){
+"use strict";
+const BRANCH="main",RAW="https://raw.githubusercontent.com/agent-anna/home/"+BRANCH+"/";
+const MANIFEST_PATH="strayd/campaign-manifest.json",CATALOG_PATH="strayd/core-catalog.json",DAILY_SCHEDULE_PATH="strayd/radio-schedule.json";
+const CACHE_PREFIX="strayd_stage1_source_",DRAFT_KEY="strayd_stage1_campaign_v1";
+const platforms=[
+{id:"tiktok",name:"TikTok",ruleName:"TikTok"},
+{id:"instagram",name:"Instagram feed",ruleName:"Instagram"},
+{id:"x",name:"X",ruleName:"X"},
+{id:"facebook",name:"Facebook",ruleName:"Facebook"},
+{id:"reels",name:"Instagram Reels",ruleName:"Instagram Reels"},
+{id:"shorts",name:"YouTube Shorts",ruleName:"YouTube Shorts"},
+{id:"youtube",name:"YouTube Video",ruleName:"YouTube Video"}
+];
+let sources={},catalogue=null,manifest=null,selected=null,dailySongId="",dailyStatus="Daily schedule not checked yet.",radioUrl="https://radio.strayd.com/";
+const $=id=>document.getElementById(id);
+const safe=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function setStatus(message,kind){$("sourceStatus").className="status "+(kind||"");$("sourceStatus").textContent=message}
+function cached(path){try{return localStorage.getItem(CACHE_PREFIX+path)}catch(e){return null}}
+function store(path,value){try{localStorage.setItem(CACHE_PREFIX+path,value)}catch(e){}}
+async function loadText(path){try{const response=await fetch(RAW+path,{cache:"no-store"});if(!response.ok)throw new Error("HTTP "+response.status);const text=await response.text();store(path,text);return{text,source:"online"}}catch(error){const old=cached(path);if(old)return{text:old,source:"saved offline"};throw new Error(path+" could not load ("+error.message+") and has no saved offline copy.")}}
+async function loadSources(){try{
+const m=await loadText(MANIFEST_PATH);manifest=JSON.parse(m.text);sources[MANIFEST_PATH]=m;
+const paths=[CATALOG_PATH,...manifest.requiredFiles];
+const loaded=await Promise.all(paths.map(async path=>{const item=await loadText(path);sources[path]=item;return{path,source:item.source}}));
+catalogue=JSON.parse(sources[CATALOG_PATH].text);
+const scheduleSource=await loadText(DAILY_SCHEDULE_PATH).catch(()=>null);
+if(scheduleSource){sources[DAILY_SCHEDULE_PATH]=scheduleSource;try{const schedule=JSON.parse(scheduleSource.text);const localDate=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Bangkok",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());const current=schedule.current||{},dayPlan=(schedule.days||{})[localDate]||{};dailySongId=(current.campaignDateISO===localDate&&current.singleOfTheDaySongId)?current.singleOfTheDaySongId:(dayPlan.singleOfTheDaySongId||"");if(!catalogue.songs.some(song=>(song.id||song.catalogCode)===dailySongId))dailySongId="";}catch(e){dailySongId="";}}
+$("dailyStatus").textContent=dailySongId?"Scheduled single found for Thailand date.":"No verified scheduled single - choose manually.";dailyStatus=dailySongId?"Scheduled single found.":"Schedule unavailable or no valid entry.";
+const rights=sources["bible/references/STRAYD-LINKS-AND-RIGHTS.md"].text;
+const radioLine=rights.split("\n").find(line=>line.trim().startsWith("- STRAYD Radio / Scene:"));
+if(radioLine)radioUrl=radioLine.slice(radioLine.indexOf(":")+1).trim();
+renderSongList();$("catalogueCount").textContent="Catalogue: "+catalogue.songs.length+" songs";
+const offline=loaded.some(x=>x.source==="saved offline")||m.source==="saved offline";
+setStatus("Catalogue and required campaign references loaded. "+(offline?"Saved local source copies are being used where needed.":"Fresh source copies saved for offline use after this visit."),"good");
+$("referenceStatus").innerHTML=loaded.map(x=>"<div>✓ "+safe(x.path)+" <span class='count'>("+safe(x.source)+")</span></div>").join("");
+const restored=restoreDraft();if(!restored&&catalogue.songs.length){const initialId=dailySongId||catalogue.songs[0].id;selectSong(initialId);renderAssets(buildDrafts(selected))}
+}catch(error){setStatus("Source loading needs attention: "+error.message,"warn");$("referenceStatus").textContent="The app will not invent catalogue facts. Connect to the repository once so it can save the source files for offline use."}} 
+function getSourceValue(text,label){const line=text.split("\n").find(x=>x.trim().startsWith("- "+label+":"));return line?line.slice(line.indexOf(":")+1).trim():null}
+function resolveLegacyUrl(value,rights){let out=value||"";const pairs=[["Legacy artist portal prefix","Canonical artist portal base"],["Legacy artwork prefix","Canonical artwork base"]];
+for(const pair of pairs){const old=getSourceValue(rights,pair[0]),fresh=getSourceValue(rights,pair[1]);if(old&&fresh&&out.startsWith(old))out=fresh+out.slice(old.length)}return out}
+function renderSongList(filter=""){const select=$("songSelect");select.innerHTML="";const q=filter.trim().toLowerCase();
+catalogue.songs.filter(s=>(s.title+" "+s.id).toLowerCase().includes(q)).forEach(s=>{const opt=document.createElement("option");opt.value=s.id;opt.textContent=s.title+" ["+s.id+"]";select.appendChild(opt)});
+if(!select.options.length){const o=document.createElement("option");o.textContent="No matching songs";o.disabled=true;select.appendChild(o)}}
+function selectSong(id){selected=catalogue.songs.find(s=>s.id===id);if(!selected)return;$("songSelect").value=id;
+const rights=sources["bible/references/STRAYD-LINKS-AND-RIGHTS.md"].text,art=selected.art?resolveLegacyUrl(selected.art,rights):"";
+const image=art?"<img src='"+safe(art)+"' alt='Artwork for "+safe(selected.title)+"' onerror='this.hidden=true'>":"<div class='meta'>No artwork URL in catalogue.</div>";
+$("songDetails").innerHTML=image+"<div><h3>"+safe(selected.title)+"</h3><div class='meta'>Artist: "+safe(catalogue.artist)+"<br>Catalogue ID: "+safe(selected.id)+"<br>Source type: "+safe(selected.sourceType||"not recorded")+"<br>Original release date: "+safe(selected.releaseDate||"not recorded")+"<br>Promo status: "+safe(selected.promoStatus||"not recorded")+"</div></div>"}
+function buildDrafts(song){const title=song.title,artist=catalogue.artist,radio=radioUrl;return{
+tiktok:"Wait - "+title+". What do you think is behind a title like that? Take a second, make your guess, then discover the Single of the Day from "+artist+".\n"+radio,
+instagram:"Some titles leave room for your own imagination. "+title+". Keep the title in mind, then decide what story you hear in it. "+artist+" - today's featured catalogue song.",
+x:title+" - a question, a challenge, or a story waiting to happen? What's your first interpretation? "+artist,
+facebook:"A song title can start a conversation before a note is heard. "+title+". What does it make you think of - a person, a place, a memory, or something else? Today's STRAYD feature is here: "+radio,
+reels:"FIRST FRAME: "+title+".\nTHE TURN: Give the viewer a moment to form their own interpretation.\nTHE PAYOFF: Reveal the artist - "+artist+" - and invite them to discover the Single of the Day.\n\nSpoken hook: “Read that title again. What story do you see?”",
+shorts:title+" | "+artist+"\n\nA title can open a door to a story. Meet today's featured catalogue song by "+artist+". Discover more in the STRAYD scene: "+radio,
+youtube:title+" | "+artist+"\n\nToday's featured catalogue song from "+artist+". Start with the title, bring your own interpretation, and discover the wider STRAYD scene.\n\nThe Daily Very Show with Veg Anna presents the Single of the Day.\n"+radio
+}}
+function platformRule(p){const bible=sources["social/SOCIAL-BIBLE.md"]?.text||"";const line=bible.split("\n").find(x=>x.startsWith("- "+p.ruleName+": **"));if(!line)return{law:"Platform rule not loaded",detail:"Check the Social Bible source.",limit:null,hashtags:null};const a=line.indexOf("**"),b=line.indexOf("**",a+2);const limitLine=bible.split("\n").find(x=>x.startsWith("- "+p.ruleName+": maximum "));const numbers=limitLine?limitLine.match(/maximum ([0-9,]+) characters; maximum ([0-9]+) hashtags/i):null;return{law:a>=0&&b>a?line.slice(a+2,b):p.ruleName,detail:b>=0?line.slice(b+2).trim():line,limit:numbers?Number(numbers[1].replace(/,/g,"")):null,hashtags:numbers?Number(numbers[2]):null}}
+function renderAssets(values){$("assets").innerHTML=platforms.map(p=>{const value=values&&values[p.id]!==undefined?values[p.id]:"",rule=platformRule(p);return"<article class='asset'><div class='law'>"+safe(rule.law)+"</div><h3>"+safe(p.name)+"</h3><p class='small'>"+safe(rule.detail)+"</p><label for='asset_"+p.id+"'>Editable draft</label><textarea id='asset_"+p.id+"' data-asset='"+p.id+"' spellcheck='true'>"+safe(value)+"</textarea><div class='row'><span class='count' id='count_"+p.id+"'>"+value.length+" characters"+(rule.limit?" · max "+rule.limit:"")+"</span><button type='button' class='secondary' data-copy='"+p.id+"'>Copy text</button><button type='button' class='secondary' data-preview='"+p.id+"'>Preview voice</button><button type='button' class='secondary' data-mp3='"+p.id+"'>Save MP3</button></div></article>"}).join("");
+document.querySelectorAll("[data-asset]").forEach(el=>el.addEventListener("input",()=>{updateCount(el);scheduleSave()}));
+document.querySelectorAll("[data-copy]").forEach(btn=>btn.addEventListener("click",()=>copyAsset(btn.dataset.copy)));
+document.querySelectorAll("[data-preview]").forEach(btn=>btn.addEventListener("click",async()=>{try{await previewCampaignText($("asset_"+btn.dataset.preview).value,btn.dataset.preview.toUpperCase())}catch(e){$("ttsStatus").textContent="VOICE PREVIEW ERROR: "+e.message}}));
+document.querySelectorAll("[data-mp3]").forEach(btn=>btn.addEventListener("click",async()=>{try{await saveCampaignMp3($("asset_"+btn.dataset.mp3).value,btn.dataset.mp3.toUpperCase())}catch(e){$("ttsStatus").textContent="MP3 ERROR: "+e.message}}));}
+function updateCount(el){const p=platforms.find(x=>x.id===el.dataset.asset),rule=platformRule(p);$("count_"+p.id).textContent=el.value.length+" characters"+(rule.limit?" · max "+rule.limit:"")}
+function currentValues(){const values={};platforms.forEach(p=>{const el=$("asset_"+p.id);values[p.id]=el?el.value:""});return values}
+let saveTimer=null;function scheduleSave(){clearTimeout(saveTimer);saveTimer=setTimeout(saveDraft,350)}
+function draftPayload(){return{schemaVersion:1,savedAt:new Date().toISOString(),songId:selected?.id||null,objective:$("objective").value,confirmedAngle:$("angle").value,assets:currentValues(),djIntro:$("djIntro")?.value||"",press:$("pressEditor")?.value||"",voice:$("voiceSelect")?.value||"",delivery:$("delivery")?.value||"natural",approval:"draft - not approved",publishing:"manual only"}}
+function saveDraft(){if(!selected)return;try{localStorage.setItem(DRAFT_KEY+"_"+selected.id,JSON.stringify(draftPayload()));localStorage.setItem(DRAFT_KEY+"_last",selected.id);$("saveStatus").textContent="Saved on this device at "+new Date().toLocaleTimeString()+". No online upload.";$("cacheState").textContent="Local save: active"}catch(e){$("saveStatus").textContent="Could not save locally: "+e.message}}
+function restoreDraft(songId){try{const targetId=songId||localStorage.getItem(DRAFT_KEY+"_last");if(!targetId)return false;const raw=localStorage.getItem(DRAFT_KEY+"_"+targetId);if(!raw)return false;const d=JSON.parse(raw);if(!d.songId||!catalogue.songs.some(s=>s.id===d.songId))return false;selected=catalogue.songs.find(s=>s.id===d.songId);selectSong(d.songId);$("objective").value=d.objective||"discovery";$("angle").value=d.confirmedAngle||"";renderAssets(d.assets||buildDrafts(selected));$("djIntro").value=d.djIntro||"";$("pressEditor").value=d.press||"";if(d.voice){localStorage.setItem("strayd_stage1_voice",d.voice);if(edgeVoiceList.some(v=>v.ShortName===d.voice))$("voiceSelect").value=d.voice;}if(d.delivery){$("delivery").value=d.delivery;localStorage.setItem("strayd_stage1_delivery",d.delivery);}$("saveStatus").textContent="Restored saved campaign from "+new Date(d.savedAt).toLocaleString();return true}catch(e){$("saveStatus").textContent="Saved draft could not be read: "+e.message;return false}}
+function copyAsset(id){const el=$("asset_"+id);if(!el)return;if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(el.value).then(()=>$("saveStatus").textContent="Copied "+id+" text.").catch(()=>{el.focus();el.select();$("saveStatus").textContent="Text selected. Use your browser copy shortcut."})}else{el.focus();el.select();$("saveStatus").textContent="Text selected. Use your browser copy shortcut."}}
+function download(name,text,type){const blob=new Blob([text],{type});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+function campaignText(){return"STRAYD SOCIAL CAMPAIGN - DRAFT ONLY\nSong: "+selected.title+"\nArtist: "+catalogue.artist+"\nCatalogue ID: "+selected.id+"\nCampaign date: "+new Date().toLocaleDateString()+"\nApproval: NOT APPROVED\nPublishing: MANUAL ONLY\n\n===== DJ ANNA INTRO =====\n"+$("djIntro").value+"\n\n===== PRESS RELEASE =====\n"+$("pressEditor").value+"\n\n"+platforms.map(p=>"===== "+p.name+" =====\n"+currentValues()[p.id]).join("\n\n")}
+$("todayBtn").addEventListener("click",()=>{if(!dailySongId){$("dailyStatus").textContent="No verified scheduled single is available. Please select a song manually.";return;}if(selected)saveDraft();selectSong(dailySongId);if(!restoreDraft(dailySongId))renderAssets(buildDrafts(selected));scheduleSave();$("dailyStatus").textContent="Loaded today’s scheduled single: "+selected.title;});
+$("songSearch").addEventListener("input",e=>renderSongList(e.target.value));
+$("songSelect").addEventListener("change",e=>{if(selected)saveDraft();selectSong(e.target.value);if(!restoreDraft(selected.id)){renderAssets(buildDrafts(selected));$("djIntro").value="";$("pressEditor").value="";}scheduleSave()});
+$("loadStarter").addEventListener("click",()=>{if(!selected)return;renderAssets(buildDrafts(selected));$("djIntro").value="";$("pressEditor").value="";saveDraft();$("saveStatus").textContent="Starter copy reset for "+selected.title+". You can edit every field."});
+$("saveNow").addEventListener("click",saveDraft);$("restore").addEventListener("click",restoreDraft);
+$("objective").addEventListener("change",scheduleSave);$("angle").addEventListener("input",scheduleSave);
+$("exportText").addEventListener("click",()=>{if(selected)download("STRAYD-"+selected.id+"-campaign-draft.txt",campaignText(),"text/plain;charset=utf-8")});
+$("exportJson").addEventListener("click",()=>{if(selected)download("STRAYD-"+selected.id+"-campaign-draft.json",JSON.stringify(draftPayload(),null,2),"application/json")});
+if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+
+const REPO_API="https://api.github.com/repos/agent-anna/home";
+const BRANCH_NAME="main";
+let edgeVoiceList=[];
+const sessionToken=()=>$("ghPat").value.trim();
+const apiHeaders=()=>({Accept:"application/vnd.github+json",Authorization:"Bearer "+sessionToken(),"X-GitHub-Api-Version":"2022-11-28","Content-Type":"application/json"});
+function voiceSearchRender(){
+ const q=$("voiceSearch").value.trim().toLowerCase(),sel=$("voiceSelect"),old=sel.value;
+ const filtered=edgeVoiceList.filter(v=>(v.ShortName+" "+v.FriendlyName+" "+v.Locale+" "+v.LocaleName+" "+v.Gender).toLowerCase().includes(q));
+ sel.innerHTML=filtered.map(v=>"<option value='"+safe(v.ShortName)+"'>"+safe((v.FriendlyName||v.ShortName)+" · "+(v.LocaleName||v.Locale||"")+" · "+(v.Gender||""))+"</option>").join("");
+ if(filtered.some(v=>v.ShortName===old))sel.value=old;
+}
+async function loadGlobalVoices(){
+ try{
+  const r=await fetch(RAW+"social/voice-data/edge-tts-voices.json",{cache:"no-store"});
+  if(!r.ok)throw Error("HTTP "+r.status);
+  edgeVoiceList=await r.json();
+  voiceSearchRender();
+  const preferred=edgeVoiceList.find(v=>v.ShortName==="en-AU-NatashaNeural")||edgeVoiceList.find(v=>v.Locale==="en-AU"&&v.Gender==="Female")||edgeVoiceList.find(v=>v.Gender==="Female")||edgeVoiceList[0];
+  const savedVoice=localStorage.getItem("strayd_stage1_voice");if(savedVoice&&edgeVoiceList.some(v=>v.ShortName===savedVoice))$("voiceSelect").value=savedVoice;else if(preferred)$("voiceSelect").value=preferred.ShortName;const savedDelivery=localStorage.getItem("strayd_stage1_delivery");if(savedDelivery&&["natural","warm","bright","calm"].includes(savedDelivery))$("delivery").value=savedDelivery;
+  $("voiceStatus").textContent=edgeVoiceList.length+" international Microsoft Neural voices loaded. One selection applies to every audio asset.";
+ }catch(e){$("voiceStatus").textContent="Voice catalogue unavailable: "+e.message+". Existing starter drafts remain usable."}
+}
+function campaignRequest(){
+ const song=selected;
+ if(!song)throw Error("Select a catalogue song first.");
+ const rights=sources["bible/references/STRAYD-LINKS-AND-RIGHTS.md"].text;
+ const profile=sources["bible/references/ARTIST-AND-RADIO-PROFILE.md"].text;
+ const readSection=(txt,heading)=>{const lines=txt.split("\n");let on=false,out=[];for(const line of lines){const h=line.match(/^##\s+(.+)/);if(h){if(on)break;on=h[1].trim()===heading;continue;}if(on&&line.trim())out.push(line.trim());}return out.join(" ");};
+ const linkLine=rights.split("\n").find(x=>x.trim().startsWith("- STRAYD Radio / Scene:"));
+ const socialBible=sources["social/SOCIAL-BIBLE.md"]?.text||"";
+ const laws={};
+ for(const line of socialBible.split("\n")){
+  const match=line.trim().match(/^-\s*(TikTok|Instagram|X|Facebook|Instagram Reels|YouTube Shorts|YouTube Video):\s*\*\*(.+?)\*\*/i);
+  if(match)laws[match[1].toLowerCase()]={name:match[1],objective:match[2].replace(/\*\*/g,"").trim()};
+ }
+ const limitLines=socialBible.split("\n").map(line=>line.trim());
+ const limitFor=(label)=>{
+  const line=limitLines.find(x=>x.toLowerCase().startsWith("- "+label.toLowerCase()+": maximum "));
+  if(!line)throw Error("The Social Bible has no platform limit for "+label+".");
+  const chars=line.match(/maximum\s+([\d,]+)\s+characters?/i),tags=line.match(/maximum\s+([\d,]+)\s+hashtags?/i);
+  if(!chars)throw Error("The Social Bible character limit is unreadable for "+label+".");
+  return {character_limit:Number(chars[1].replace(/,/g,"")),hashtag_limit:tags?Number(tags[1].replace(/,/g,"")):0};
+ };
+ const specs=[
+  ["tiktok","TikTok","TikTok"],
+  ["instagram","Instagram feed","Instagram"],
+  ["x","X","X"],
+  ["facebook","Facebook","Facebook"],
+  ["reels","Instagram Reels","Instagram Reels"],
+  ["shorts","YouTube Shorts","YouTube Shorts"],
+  ["youtube","YouTube Video","YouTube Video"]
+ ].map(([id,name,label])=>{
+  const law=laws[label.toLowerCase()];
+  if(!law)throw Error("The Social Bible editorial law is missing for "+label+".");
+  const limits=limitFor(label);
+  const titleLine=limitLines.find(x=>x.toLowerCase().startsWith("- youtube title: maximum "));
+  const titleMatch=titleLine?.match(/maximum\s+([\d,]+)\s+characters?/i);
+  const youtubeLawLine=limitLines.find(x=>x.toLowerCase().startsWith("- youtube video: **"));
+  const titleRequired=id==="youtube"&&/use a clear title/i.test(youtubeLawLine||"");
+  return {id,name,objective:law.objective,...limits,title_required:titleRequired,title_character_limit:titleRequired&&titleMatch?Number(titleMatch[1].replace(/,/g,"")):null};
+ });
+ return {schema:"strayd.dahl.campaign.v1",song,artist:catalogue.artist||"Martin Strayd",objective:$("objective").value,audience:"International music listeners discovering Martin Strayd's independent catalogue",angle:$("aiAngle").value||$("angle").value,artist_context:readSection(profile,"Artist biography"),confirmed_facts:$("aiFacts").value.trim()||song.description||"",radio_reach:readSection(profile,"Verified world radio reach"),artist_hub:linkLine?linkLine.slice(linkLine.indexOf(":")+1).trim():"",platforms:specs};
+}
+async function runGroqCampaign(){
+ if(!sessionToken())throw Error("Paste your GitHub token first. It is used only in this browser session.");
+ const campaign=campaignRequest(),started=Date.now(),headers=apiHeaders();
+ const body={ref:BRANCH_NAME,inputs:{mode:"text_only",song_index:"0",angle:campaign.angle||"",voice:$("voiceSelect").value||"en-AU-NatashaNeural",seed:String(Date.now()),campaign_json:JSON.stringify(campaign)}};
+ const d=await fetch(REPO_API+"/actions/workflows/dahl-dispatch.yml/dispatches",{method:"POST",headers,body:JSON.stringify(body)});
+ if(!d.ok)throw Error("GitHub rejected the Groq request ("+d.status+"): "+(await d.text()).slice(0,300));
+ $("aiStatus").textContent="Groq request accepted. Waiting for the isolated branch workflow…";
+ let run=null;
+ for(let i=0;i<180;i++){
+  await new Promise(resolve=>setTimeout(resolve,3000));
+  const rr=await fetch(REPO_API+"/actions/workflows/dahl-dispatch.yml/runs?branch="+BRANCH_NAME+"&event=workflow_dispatch&per_page=30",{headers});
+  if(!rr.ok)throw Error("Groq started but GitHub status could not be read ("+rr.status+").");
+  const data=await rr.json(),matches=(data.workflow_runs||[]).filter(x=>x.path===".github/workflows/dahl-dispatch.yml"&&x.event==="workflow_dispatch"&&x.head_branch===BRANCH_NAME&&new Date(x.created_at).getTime()>=started-15000);
+  if(matches.length)run=matches.sort((a,b)=>new Date(b.created_at)-new Date(a.created_at))[0];
+  if(run?.status==="completed")break;
+  $("aiStatus").textContent=run?"Groq campaign running · "+Math.floor((Date.now()-started)/1000)+" seconds…":"Waiting for GitHub to register the Groq run…";
+ }
+ if(!run)throw Error("GitHub accepted Groq but no matching branch run appeared.");
+ if(run.status!=="completed")throw Error("Groq is still running. Open the isolated branch Actions run: "+run.html_url);
+ if(run.conclusion!=="success"){
+  const jr=await fetch(REPO_API+"/actions/runs/"+run.id+"/jobs",{headers});let detail="Workflow conclusion: "+(run.conclusion||"unknown");
+  if(jr.ok){const jd=await jr.json(),failed=(jd.jobs||[]).flatMap(j=>(j.steps||[]).filter(x=>x.conclusion==="failure").map(x=>j.name+" / "+x.name));if(failed.length)detail=failed.join("; ");}
+  throw Error("Groq workflow failed at "+detail+". Exact run: "+run.html_url);
+ }
+ $("aiStatus").textContent="Groq finished. Loading the campaign result from the test branch…";
+ const cr=await fetch(REPO_API+"/contents/strayd/manual-dahl-preview.json?ref="+encodeURIComponent(BRANCH_NAME),{headers});
+ if(!cr.ok)throw Error("Groq succeeded but the isolated campaign JSON could not be read ("+cr.status+").");
+ const file=await cr.json(),raw=atob(file.content.replace(/\s/g,"")),bytes=Uint8Array.from(raw,c=>c.charCodeAt(0));
+ const result=JSON.parse(new TextDecoder().decode(bytes)),dispatch=result.dispatch||{};
+ const map={x:"x",tiktok:"tiktok",instagram:"instagram",facebook:"facebook",reels:"reels",shorts:"shorts"};
+ const next={};for(const p of platforms)next[p.id]=dispatch[map[p.id]]||"";
+ if(dispatch.ytTitle||dispatch.ytDesc)next.youtube=[dispatch.ytTitle,dispatch.ytDesc].filter(Boolean).join("\n\n");
+ if(platforms.some(p=>!next[p.id].trim())||!dispatch.djIntro?.trim()||!dispatch.press?.trim())throw Error("The AI result is missing one or more required campaign assets. Existing starter drafts have been preserved.");
+ renderAssets(next);
+ $("djIntro").value=dispatch.djIntro||"";
+ $("pressEditor").value=dispatch.press||"";
+ saveDraft();
+ $("aiStatus").textContent="AI campaign loaded and saved locally. Seven posts, DJ intro and press release are editable. Nothing was published.";
+}
+function speechText(text){
+ return String(text||"").replace(/^FOR IMMEDIATE RELEASE[^\n]*\n?/gim,"").replace(/^© Martin Strayd[^\n]*$/gim,"").replace(/^SUPPORT & EXPLORE STRAYD[\s\S]*$/gim,"").replace(/https?:\/\/\S+/g,"").replace(/#[\p{L}\p{N}_]+/gu,"").replace(/\bSTRAYD\b/gi,"Strayed").replace(/\bVeg Anna\b/gi,"Vech-Anna").replace(/\s+/g," ").trim();
+}
+function zipFind(bytes,accept){
+ const view=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);let eocd=-1;
+ for(let i=bytes.length-22;i>=Math.max(0,bytes.length-65558);i--)if(view.getUint32(i,true)===0x06054b50){eocd=i;break;}
+ if(eocd<0)throw Error("GitHub download is not a valid ZIP.");
+ const count=view.getUint16(eocd+10,true),start=view.getUint32(eocd+16,true);let p=start;
+ for(let n=0;n<count;n++){if(view.getUint32(p,true)!==0x02014b50)throw Error("ZIP directory is damaged.");
+  const method=view.getUint16(p+10,true),compressed=view.getUint32(p+20,true),nl=view.getUint16(p+28,true),el=view.getUint16(p+30,true),cl=view.getUint16(p+32,true),off=view.getUint32(p+42,true);
+  const name=new TextDecoder().decode(bytes.slice(p+46,p+46+nl));
+  if(accept(name)){const lnl=view.getUint16(off+26,true),lel=view.getUint16(off+28,true),data=bytes.slice(off+30+lnl+lel,off+30+lnl+lel+compressed);
+   if(method===0)return data;if(method===8)return new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer().then(x=>new Uint8Array(x));throw Error("Unsupported ZIP compression method "+method);}
+  p+=46+nl+el+cl;
+ }
+ throw Error("Requested file was not found inside the GitHub artifact.");
+}
+function deliverySettings(){const values={natural:{rate:"+0%",pitch:"+0Hz"},warm:{rate:"-5%",pitch:"-1Hz"},bright:{rate:"+8%",pitch:"+2Hz"},calm:{rate:"-10%",pitch:"-2Hz"}};return values[$("delivery").value]||values.natural;}
+async function runTts(inputs){
+ if(!sessionToken())throw Error("Paste your GitHub token first.");
+ const headers=apiHeaders(),started=Date.now(),expected=inputs.task==="generate_batch"?JSON.parse(inputs.batch_json||"[]").length:1;
+ const delivery=deliverySettings();const jobInputs={...inputs,rate:delivery.rate,pitch:delivery.pitch};
+ const d=await fetch(REPO_API+"/actions/workflows/strayd-edge-tts.yml/dispatches",{method:"POST",headers,body:JSON.stringify({ref:BRANCH_NAME,inputs:jobInputs})});
+ if(!d.ok)throw Error("GitHub rejected the MP3 job ("+d.status+"): "+(await d.text()).slice(0,300));
+ let run=null;
+ for(let i=0;i<180;i++){await new Promise(r=>setTimeout(r,3000));const rr=await fetch(REPO_API+"/actions/workflows/strayd-edge-tts.yml/runs?branch="+BRANCH_NAME+"&event=workflow_dispatch&per_page=30",{headers});if(!rr.ok)throw Error("MP3 job started but status lookup failed ("+rr.status+").");
+  const data=await rr.json(),matches=(data.workflow_runs||[]).filter(x=>x.event==="workflow_dispatch"&&x.head_branch===BRANCH_NAME&&new Date(x.created_at).getTime()>=started-15000);if(matches.length)run=matches.sort((a,b)=>new Date(b.created_at)-new Date(a.created_at))[0];if(run?.status==="completed")break;
+  $("ttsStatus").textContent=run?"Neural MP3 job running · "+Math.floor((Date.now()-started)/1000)+" seconds…":"Waiting for GitHub to register MP3 job…";
+ }
+ if(!run)throw Error("No matching Neural MP3 workflow run appeared.");
+ if(run.status!=="completed")throw Error("MP3 generation is still running. Check "+run.html_url);
+ if(run.conclusion!=="success")throw Error("Neural MP3 workflow failed. Exact run: "+run.html_url);
+ const ar=await fetch(REPO_API+"/actions/runs/"+run.id+"/artifacts",{headers});if(!ar.ok)throw Error("MP3 job completed but artifact lookup failed.");
+ const ad=await ar.json(),artifact=(ad.artifacts||[]).find(x=>x.name==="strayd-mp3-output"&&!x.expired);if(!artifact)throw Error("Workflow succeeded but temporary MP3 artifact is missing.");
+ const zr=await fetch(REPO_API+"/actions/artifacts/"+artifact.id+"/zip",{headers});if(!zr.ok)throw Error("MP3 artifact download failed ("+zr.status+").");
+ const zip=new Uint8Array(await zr.arrayBuffer());if(zip.length<1000)throw Error("MP3 artifact was empty.");
+ if(inputs.task==="generate_batch"){const nested=await zipFind(zip,n=>n.toLowerCase().endsWith(".zip"));return new Blob([nested],{type:"application/zip"});}
+ const mp3=await zipFind(zip,n=>n.toLowerCase().endsWith(".mp3"));return new Blob([await mp3],{type:"audio/mpeg"});
+}
+function downloadBlob(blob,name){const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);}
+async function previewCampaignText(rawText,label){
+ const voice=$("voiceSelect").value,text=speechText(rawText);if(!voice)throw Error("Choose one global Neural voice.");if(!text)throw Error("There is no spoken text to preview.");
+ $("ttsStatus").textContent="Generating Neural preview for "+label+"…";
+ const blob=await runTts({task:"generate_mp3",voice,text,filename:"STRAYD_PREVIEW_"+label});
+ if(previewUrl)URL.revokeObjectURL(previewUrl);previewUrl=URL.createObjectURL(blob);$("audioPreview").src=previewUrl;await $("audioPreview").play();
+ $("ttsStatus").textContent="Playing the selected Neural voice preview for "+label+".";
+}
+async function saveCampaignMp3(rawText,label){
+ const voice=$("voiceSelect").value,text=speechText(rawText);if(!voice)throw Error("Choose one global Neural voice.");if(!text)throw Error("There is no spoken text to save.");
+ $("ttsStatus").textContent="Generating Neural MP3 for "+label+"…";
+ const blob=await runTts({task:"generate_mp3",voice,text,filename:"STRAYD_"+(selected?.id||"CAMPAIGN")+"_"+label});
+ downloadBlob(blob,"STRAYD_"+(selected?.id||"CAMPAIGN")+"_"+label+".mp3");
+ $("ttsStatus").textContent="Real Neural MP3 saved for "+label+".";
+}
+function allAudioItems(){
+ const items=[];for(const p of platforms){const el=$("asset_"+p.id);if(el&&el.value.trim())items.push({filename:p.id.toUpperCase(),text:speechText(el.value)});}
+ if($("djIntro").value.trim())items.push({filename:"DJ_ANNA_INTRO",text:speechText($("djIntro").value)});
+ if($("pressEditor").value.trim())items.push({filename:"PRESS_RELEASE",text:speechText($("pressEditor").value)});
+ return items.filter(x=>x.text);
+}
+$("generateAi").addEventListener("click",async()=>{const b=$("generateAi");b.disabled=true;try{await runGroqCampaign()}catch(e){$("aiStatus").textContent="GROQ ERROR: "+e.message+" Your existing editable drafts have been kept."}finally{b.disabled=false}});
+$("voiceSearch").addEventListener("input",voiceSearchRender);
+$("voiceSelect").addEventListener("change",()=>{try{localStorage.setItem("strayd_stage1_voice",$("voiceSelect").value)}catch(e){}scheduleSave()});
+$("delivery").addEventListener("change",()=>{try{localStorage.setItem("strayd_stage1_delivery",$("delivery").value)}catch(e){}scheduleSave()});
+$("djIntro").addEventListener("input",scheduleSave);$("pressEditor").addEventListener("input",scheduleSave);
+function renderPressPreview(){
+ const text=$("pressEditor").value.trim(),wrap=$("pressPreviewWrap"),page=$("pressPreview"),fit=$("pressFit");
+ if(!text){fit.textContent="Add press release text before previewing.";wrap.hidden=true;return;}
+ page.textContent=text;wrap.hidden=false;page.scrollTop=0;
+ requestAnimationFrame(()=>{
+  const total=page.scrollHeight,onePage=page.clientHeight,pages=Math.max(1,Math.ceil(total/onePage));
+  fit.textContent=total<=onePage+2?"Measured: fits within one A4 page.":"Measured: approximately "+pages+" A4 pages. Review the full preview before printing.";
+ });
+}
+$("previewPress").addEventListener("click",renderPressPreview);
+$("printPress").addEventListener("click",()=>{if($("pressPreviewWrap").hidden)renderPressPreview();if(!$("pressEditor").value.trim())return;window.print();});
+
+let previewUrl="";
+$("previewDj").addEventListener("click",async()=>{const b=$("previewDj");b.disabled=true;try{await previewCampaignText($("djIntro").value||currentValues().tiktok,"DJ_ANNA_INTRO")}catch(e){$("ttsStatus").textContent="VOICE PREVIEW ERROR: "+e.message}finally{b.disabled=false}});
+$("djMp3").addEventListener("click",async()=>{const b=$("djMp3");b.disabled=true;try{await saveCampaignMp3($("djIntro").value,"DJ_ANNA_INTRO")}catch(e){$("ttsStatus").textContent="DJ MP3 ERROR: "+e.message}finally{b.disabled=false}});
+$("pressMp3").addEventListener("click",async()=>{const b=$("pressMp3");b.disabled=true;try{await saveCampaignMp3($("pressEditor").value,"PRESS_RELEASE")}catch(e){$("ttsStatus").textContent="PRESS MP3 ERROR: "+e.message}finally{b.disabled=false}});
+$("stopPreview").addEventListener("click",()=>{$("audioPreview").pause();$("audioPreview").currentTime=0;$("ttsStatus").textContent="Voice preview stopped."});
+$("singleMp3").addEventListener("click",async()=>{const b=$("singleMp3");b.disabled=true;try{const voice=$("voiceSelect").value;if(!voice)throw Error("Choose one global Neural voice.");const text=speechText($("djIntro").value||currentValues().tiktok);if(!text)throw Error("Add text to the DJ intro or TikTok draft first.");const blob=await runTts({task:"generate_mp3",voice,text,filename:"STRAYD_"+(selected?.id||"CAMPAIGN")+"_SELECTED"});downloadBlob(blob,"STRAYD_"+(selected?.id||"CAMPAIGN")+"_SELECTED.mp3");$("ttsStatus").textContent="Real Neural MP3 generated and downloaded."}catch(e){$("ttsStatus").textContent="MP3 ERROR: "+e.message}finally{b.disabled=false}});
+$("batchMp3").addEventListener("click",async()=>{const b=$("batchMp3");b.disabled=true;try{const voice=$("voiceSelect").value,jobs=allAudioItems();if(!voice)throw Error("Choose one global Neural voice.");if(!jobs.length)throw Error("There is no spoken campaign text to generate.");const blob=await runTts({task:"generate_batch",voice,batch_json:JSON.stringify(jobs)});downloadBlob(blob,"STRAYD_"+(selected?.id||"CAMPAIGN")+"_ALL_AUDIO.zip");$("ttsStatus").textContent="Campaign MP3 batch generated: "+jobs.length+" audio files in one ZIP."}catch(e){$("ttsStatus").textContent="BATCH MP3 ERROR: "+e.message}finally{b.disabled=false}});
+$("copyDj").addEventListener("click",()=>navigator.clipboard?.writeText($("djIntro").value).then(()=>$("aiStatus").textContent="DJ intro copied."));
+$("copyPress").addEventListener("click",()=>navigator.clipboard?.writeText($("pressEditor").value).then(()=>$("aiStatus").textContent="Press release copied."));
+$("saveDj").addEventListener("click",()=>download("STRAYD-DJ-INTRO.txt",$("djIntro").value,"text/plain;charset=utf-8"));
+$("savePress").addEventListener("click",()=>download("STRAYD-PRESS-RELEASE.txt",$("pressEditor").value,"text/plain;charset=utf-8"));
+loadGlobalVoices();
+
+loadSources();
+})();
+</script></body></html>
