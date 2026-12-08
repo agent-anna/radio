@@ -34,6 +34,32 @@ const { chromium } = require("playwright");
     if (!originalArtworkUrl?.startsWith("https://raw.githubusercontent.com/martinstrayd/artist/main/store-art/")) throw new Error("Legacy artwork was resolved through the general website URL instead of the artwork asset base: " + originalArtworkUrl);
     const videoLinks = await page.locator("#songDetails a[href*='youtube.com/watch']").count();
     if (videoLinks !== 1) throw new Error("Selected catalogue release is missing its verified YouTube link.");
+    const artworkAudit = await page.evaluate(async () => {
+      const root = "https://raw.githubusercontent.com/agent-anna/home/stage1-social-rebuild/";
+      const [catalogueResponse, rightsResponse] = await Promise.all([
+        fetch(root + "strayd/core-catalog.json"),
+        fetch(root + "bible/references/STRAYD-LINKS-AND-RIGHTS.md")
+      ]);
+      if (!catalogueResponse.ok || !rightsResponse.ok) throw new Error("Could not load catalogue and artwork mapping for audit.");
+      const catalogueData = await catalogueResponse.json();
+      const rightsText = await rightsResponse.text();
+      const value = label => { const line = rightsText.split("\\n").find(x => x.trim().startsWith("- " + label + ":")); return line ? line.slice(line.indexOf(":") + 1).trim() : ""; };
+      const mappings = [
+        [value("Legacy artwork prefix"), value("Canonical artwork base")],
+        [value("Legacy artist portal prefix"), value("Canonical artist portal base")]
+      ];
+      const urls = catalogueData.songs.map(song => mappings.reduce((url, pair) => pair[0] && pair[1] && url.startsWith(pair[0]) ? pair[1] + url.slice(pair[0].length) : url, song.art || ""));
+      const results = await Promise.all(urls.map(url => new Promise(resolve => {
+        if (!url) return resolve(false);
+        const image = new Image(); image.referrerPolicy = "no-referrer";
+        const timer = setTimeout(() => resolve(false), 20000);
+        image.onload = () => { clearTimeout(timer); resolve(image.naturalWidth > 0); };
+        image.onerror = () => { clearTimeout(timer); resolve(false); };
+        image.src = url;
+      })));
+      return { total: urls.length, loaded: results.filter(Boolean).length, failed: urls.filter((url, i) => !results[i]).slice(0, 12) };
+    });
+    if (artworkAudit.loaded !== artworkAudit.total) throw new Error("Catalogue artwork audit failed: " + JSON.stringify(artworkAudit));
     await page.locator("#previewPress").click();
     await page.locator("#pressPreviewWrap").waitFor({ state: "visible" });
     const preview = await page.locator("#pressPreview").innerText();
@@ -54,7 +80,7 @@ const { chromium } = require("playwright");
       platformDrafts: assets,
       djIntro: "populated",
       pressRelease: "populated and previewed",
-      artwork: "original cover loaded (" + cover.naturalWidth + "px)",
+      artwork: "original cover loaded (" + cover.naturalWidth + "px); catalogue audit " + artworkAudit.loaded + "/" + artworkAudit.total,
       verifiedReleaseLink: "present",
       mobile: "PASS",
       pageErrors: errors
