@@ -243,11 +243,15 @@ async function loadSources(){
  }
 }
 function selectSong(){if(typeof markAudioStale==='function')markAudioStale();selected=catalog.songs[Number($('songSelect').value)]||catalog.songs[0];if(!selected)return;$('songId').value=selected.id||selected.catalogCode||'';$('releaseDate').value=selected.releaseDate||'';$('songTitle').textContent=selected.title||'Untitled';$('songMeta').textContent=(catalog.artist||'Martin Strayd')+' · '+(selected.promoStatus||'status not supplied')+' · '+(selected.sourceType||'source type not supplied');setCoverImage();$('songLinks').textContent=[selected.youtube,selected.liveAlbum].filter(Boolean).join(' · ');generate();}
+function titlePrompt(title){
+  const t=clean(title),bracket=t.match(/^(.+?)\s*\(([^()]+)\)\s*$/),colon=t.match(/^(.+?)\s*[:/]\s*(.+)$/);
+  if(bracket)return 'the contrast between “'+bracket[1].trim()+'” and “'+bracket[2].trim()+'”';
+  if(colon)return 'the shift from “'+colon[1].trim()+'” to “'+colon[2].trim()+'”';
+  return 'the image or question carried by “'+t+'”';
+}
 function titleReading(title){
-  const t=clean(title);
-  const bracket=t.match(/^(.+?)\s*\(([^()]+)\)\s*$/);
+  const t=clean(title),bracket=t.match(/^(.+?)\s*\(([^()]+)\)\s*$/),colon=t.match(/^(.+?)\s*[:/]\s*(.+)$/);
   if(bracket)return 'The title places “'+bracket[1].trim()+'” beside the second thought “'+bracket[2].trim()+'”. That shift creates a second reading: the listener is invited to consider what changes when the two phrases are heard together.';
-  const colon=t.match(/^(.+?)\s*[:/]\s*(.+)$/);
   if(colon)return 'The title moves from “'+colon[1].trim()+'” to “'+colon[2].trim()+'”. That change of direction gives the listener a way into the idea, while leaving the song itself to complete the thought.';
   return 'The title “'+t+'” is the first point of contact. Its wording leaves room for curiosity and interpretation, giving each listener a chance to decide what the phrase means to them before the music has its say.';
 }
@@ -433,7 +437,7 @@ function makeText(p){
  const t=songName(),artist=catalog.artist||'Martin Strayd',hub=clean($('hub').value),angle=clean($('angle').value),facts=clean($('facts').value);
  const seed=titleHash([selected?.id||'',t,facts,angle,p.id].join('|')),pick=a=>a[seed%a.length];
  const detail=facts||angle,hashtagsFor='#MartinStrayd #STRAYD';
- const theme=detail?detail.replace(/[.?!]+$/,''):titleReading(t).replace(/^The title “[^”]+” is the first point of contact\. /,'').replace(/\.$/,'');
+ const theme=detail?detail.replace(/[.?!]+$/,''):titlePrompt(t);
  let s='';
  switch(p.id){
  case'x':
