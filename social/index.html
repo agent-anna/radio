@@ -216,7 +216,7 @@ function startProgress(){campaignStartedAt=Date.now();clearInterval(campaignProg
 function finishProgress(ok){clearInterval(campaignProgressTimer);campaignProgressTimer=null;const elapsed=Math.floor((Date.now()-campaignStartedAt)/1000),clock=String(Math.floor(elapsed/60)).padStart(2,'0')+':'+String(elapsed%60).padStart(2,'0');$('progressTime').textContent=clock;$('runTimer').textContent=(ok?'COMPLETE / ':'STOPPED / ')+clock;updateProgress(ok?'CAMPAIGN READY':'CHECK REQUIRED',ok?100:0,ok?'ready':'brief')}
 function copyAsset(id){const el=$("asset_"+id);if(!el)return;if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(el.value).then(()=>$("saveStatus").textContent="Copied "+id+" text.").catch(()=>{el.focus();el.select();$("saveStatus").textContent="Text selected. Use your browser copy shortcut."})}else{el.focus();el.select();$("saveStatus").textContent="Text selected. Use your browser copy shortcut."}}
 function download(name,text,type){const blob=new Blob([text],{type});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
-function campaignText(){return"STRAYD SOCIAL CAMPAIGN - DRAFT ONLY\nSong: "+selected.title+"\nArtist: "+catalogue.artist+"\nCatalogue ID: "+selected.id+"\nCampaign date: "+new Date().toLocaleDateString()+"\nApproval: NOT APPROVED\nPublishing: MANUAL ONLY\n\n===== DJ ANNA INTRO =====\n"+$("djIntro").value+"\n\n===== PRESS RELEASE =====\n"+$("pressEditor").value+"\n\n"+platforms.map(p=>"===== "+p.name+" =====\n"+currentValues()[p.id]).join("\n\n")}
+function campaignText(){return"STRAYD SOCIAL CAMPAIGN - DRAFT ONLY\nSong: "+selected.title+"\nArtist: "+catalogue.artist+"\nCatalogue ID: "+selected.id+"\nCampaign date: "+new Date().toLocaleDateString()+"\nApproval: NOT APPROVED\nPublishing: MANUAL ONLY\n\n"+(outputEnabled("dj")?"===== DJ ANNA INTRO =====\n"+$("djIntro").value+"\n\n":"")+(outputEnabled("press")?"===== PRESS RELEASE =====\n"+$("pressEditor").value+"\n\n":"")+platforms.filter(p=>outputEnabled(p.id)).map(p=>"===== "+p.name+" =====\n"+currentValues()[p.id]).join("\n\n")}
 $("todayBtn").addEventListener("click",()=>{if(!dailySongId){$("dailyStatus").textContent="No verified scheduled single is available. Please select a song manually.";return;}if(selected)saveDraft();selectSong(dailySongId);if(!restoreDraft(dailySongId))renderAssets(buildDrafts(selected));fillStarterExtras();scheduleSave();$("dailyStatus").textContent="Loaded today’s scheduled single: "+selected.title;});
 $("songSearch").addEventListener("input",e=>renderSongList(e.target.value));
 $("songSelect").addEventListener("change",e=>{if(selected)saveDraft();selectSong(e.target.value);if(!restoreDraft(selected.id))renderAssets(buildDrafts(selected));fillStarterExtras();scheduleSave()});
@@ -381,23 +381,10 @@ async function saveCampaignMp3(rawText,label){
  $("ttsStatus").textContent="Real Neural MP3 saved for "+label+".";
 }
 function allAudioItems(){
- const items=[];for(const p of platforms){const el=$("asset_"+p.id);if(el&&el.value.trim())items.push({filename:p.id.toUpperCase(),text:speechText(el.value)});}
- if($("djIntro").value.trim())items.push({filename:"DJ_ANNA_INTRO",text:speechText($("djIntro").value)});
- if($("pressEditor").value.trim())items.push({filename:"PRESS_RELEASE",text:speechText($("pressEditor").value)});
- return items.filter(x=>x.text);
-}
-$("generateAi").addEventListener("click",async()=>{const b=$("generateAi");b.disabled=true;try{await runGroqCampaign()}catch(e){$("aiStatus").textContent="GROQ ERROR: "+e.message+" Your existing editable drafts have been kept."}finally{b.disabled=false}});
-$("voiceSearch").addEventListener("input",voiceSearchRender);
-$("voiceSelect").addEventListener("change",()=>{try{localStorage.setItem("strayd_stage1_voice",$("voiceSelect").value)}catch(e){}scheduleSave()});
-$("delivery").addEventListener("change",()=>{try{localStorage.setItem("strayd_stage1_delivery",$("delivery").value)}catch(e){}scheduleSave()});
-$("djIntro").addEventListener("input",scheduleSave);$("pressEditor").addEventListener("input",scheduleSave);
-function renderPressPreview(){
- const text=$("pressEditor").value.trim(),wrap=$("pressPreviewWrap"),page=$("pressPreview"),fit=$("pressFit");
- if(!text){fit.textContent="Add press release text before previewing.";wrap.hidden=true;return;}
- page.textContent=text;wrap.hidden=false;page.scrollTop=0;
- requestAnimationFrame(()=>{
-  const total=page.scrollHeight,onePage=page.clientHeight,pages=Math.max(1,Math.ceil(total/onePage));
-  fit.textContent=total<=onePage+2?"Measured: fits within one A4 page.":"Measured: approximately "+pages+" A4 pages. Review the full preview before printing.";
+  const items=[];for(const p of platforms){const el=$("asset_"+p.id);if(outputEnabled(p.id)&&el&&el.value.trim())items.push({filename:p.id.toUpperCase(),text:speechText(el.value)});}
+  if(outputEnabled("dj")&&$("djIntro").value.trim())items.push({filename:"DJ_ANNA_INTRO",text:speechText($("djIntro").value)});
+  if(outputEnabled("press")&&$("pressEditor").value.trim())items.push({filename:"PRESS_RELEASE",text:speechText($("pressEditor").value)});
+  return items.filter(x=>x.text);
  });
 }
 $("previewPress").addEventListener("click",renderPressPreview);
