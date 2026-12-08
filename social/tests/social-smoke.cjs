@@ -30,6 +30,8 @@ const { chromium } = require("playwright");
     if (!cover.complete || cover.naturalWidth < 1 || cover.visibility === "hidden" || cover.src.startsWith("data:")) {
       throw new Error("Original cover art did not load: " + JSON.stringify({...cover,originalSrc:await page.locator("#songDetails img").getAttribute("data-original-src"),failedRequests}));
     }
+    const originalArtworkUrl = await page.locator("#songDetails img").getAttribute("data-original-src");
+    if (!originalArtworkUrl?.startsWith("https://raw.githubusercontent.com/martinstrayd/artist/main/store-art/")) throw new Error("Legacy artwork was resolved through the general website URL instead of the artwork asset base: " + originalArtworkUrl);
     const videoLinks = await page.locator("#songDetails a[href*='youtube.com/watch']").count();
     if (videoLinks !== 1) throw new Error("Selected catalogue release is missing its verified YouTube link.");
     await page.locator("#previewPress").click();
