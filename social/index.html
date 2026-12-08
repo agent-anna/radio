@@ -11,7 +11,7 @@ main{max-width:1280px;margin:auto;padding:24px clamp(14px,3vw,38px) 70px}h1{font
 .grid{display:grid;grid-template-columns:minmax(240px,1fr) minmax(260px,1.1fr);gap:18px}label{display:block;font-weight:700;margin:12px 0 6px}
 input,select,textarea,button{font:inherit}input,select,textarea{width:100%;background:#080808;color:#fff;border:2px solid #555;border-radius:8px;padding:12px}input:focus,select:focus,textarea:focus,button:focus{outline:3px solid var(--pink);outline-offset:2px}
 textarea{min-height:150px;resize:vertical;line-height:1.55}button{border:2px solid var(--pink);border-radius:9px;padding:11px 16px;background:var(--pink);color:#090909;font-weight:800;cursor:pointer;margin:8px 8px 0 0}button.secondary{background:#101010;color:#fff;border-color:#777}
-.song{display:grid;grid-template-columns:180px 1fr;gap:18px;align-items:start}.song img{width:100%;max-width:180px;aspect-ratio:1;object-fit:cover;border:1px solid var(--line);border-radius:8px;background:#222}
+.song{display:grid;grid-template-columns:180px 1fr;gap:18px;align-items:start}.song img{width:100%;max-width:180px;aspect-ratio:1;object-fit:cover;border:1px solid var(--line);border-radius:8px;background:#222}.art-status{margin-top:8px}
 .meta{color:var(--muted);font-size:.92rem;overflow-wrap:anywhere}.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.asset{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:16px}
 .asset .law{color:var(--pink);font-weight:800;font-size:.88rem;letter-spacing:.03em}.asset textarea{min-height:170px;margin-top:8px}.small{font-size:.88rem;color:var(--muted)}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.pill{display:inline-block;border:1px solid var(--pink);border-radius:99px;padding:3px 10px;color:#fff;font-size:.82rem}.count{font-variant-numeric:tabular-nums;color:var(--muted);font-size:.84rem}a{color:#ff8ac9}
 footer{border-top:1px solid var(--line);padding:22px;color:var(--muted);text-align:center}
@@ -105,10 +105,11 @@ function artworkPlaceholder(title){
 }
 function selectSong(id){selected=catalogue.songs.find(s=>s.id===id);if(!selected)return;$("songSelect").value=id;
  const rights=sources["bible/references/STRAYD-LINKS-AND-RIGHTS.md"].text,art=selected.art?resolveLegacyUrl(selected.art,rights):"";
- const image=art?"<img src='"+safe(art)+"' alt='Artwork for "+safe(selected.title)+"'>":"<img src='"+artworkPlaceholder(selected.title)+"' alt='STRAYD artwork placeholder for "+safe(selected.title)+"'>";
- $("songDetails").innerHTML=image+"<div><h3>"+safe(selected.title)+"</h3><div class='meta'>Artist: "+safe(catalogue.artist)+"<br>Catalogue ID: "+safe(selected.id)+"<br>Source type: "+safe(selected.sourceType||"not recorded")+"<br>Original release date: "+safe(selected.releaseDate||"not recorded")+"<br>Promo status: "+safe(selected.promoStatus||"not recorded")+"</div></div>";
+ const image=art?"<img referrerpolicy='no-referrer' decoding='async' src='"+safe(art)+"' alt='Artwork for "+safe(selected.title)+"'>":"<img src='"+artworkPlaceholder(selected.title)+"' alt='STRAYD artwork placeholder for "+safe(selected.title)+"'>";
+ const video=verifiedVideos[selected.id];const videoLine=video?"<br><strong>"+(video.trackType==="official-release"?"Official YouTube release":"Artist-approved YouTube video")+"</strong>: <a href='"+safe(video.youtubeUrl||("https://www.youtube.com/watch?v="+video.youtubeVideoId))+"' target='_blank' rel='noopener noreferrer'>Open verified video ↗</a>":"";
+ $("songDetails").innerHTML=image+"<div><h3>"+safe(selected.title)+"</h3><div class='meta'>Artist: "+safe(catalogue.artist)+"<br>Catalogue ID: "+safe(selected.id)+"<br>Source type: "+safe(selected.sourceType||"not recorded")+"<br>Original release date: "+safe(selected.releaseDate||"not recorded")+"<br>Promo status: "+safe(selected.promoStatus||"not recorded")+videoLine+"</div><p class='small art-status' id='artStatus' aria-live='polite'>"+(art?"Loading original cover artwork…":"No artwork URL is recorded for this song.")+"</p></div>";
  const cover=$("songDetails").querySelector("img");
- if(cover&&art){cover.onerror=()=>{cover.onerror=null;cover.src=artworkPlaceholder(selected.title);};}
+ if(cover&&art){const title=selected.title;cover.onload=()=>{const status=$("artStatus");if(status)status.textContent="Original cover artwork loaded.";};cover.onerror=()=>{cover.onerror=null;cover.src=artworkPlaceholder(title);const status=$("artStatus");if(status)status.textContent="Original cover did not load. Showing the STRAYD fallback instead.";};}
 }
 function titlePrompt(title){
  const t=String(title||"").trim(),bracket=t.match(/^(.+?)\s*\(([^()]+)\)\s*$/),colon=t.match(/^(.+?)\s*[:/]\s*(.+)$/);
@@ -229,8 +230,8 @@ async function loadGlobalVoices(){
  }catch(e){$("voiceStatus").textContent="Voice catalogue unavailable: "+e.message+". Existing starter drafts remain usable."}
 }
 function campaignRequest(){
- const song=selected;
- if(!song)throw Error("Select a catalogue song first.");
+ if(!selected)throw Error("Select a catalogue song first.");
+ const approvedVideo=verifiedVideos[selected.id];const song={...selected,youtube:approvedVideo?(approvedVideo.youtubeUrl||("https://www.youtube.com/watch?v="+approvedVideo.youtubeVideoId)):selected.youtube,videoApproval:approvedVideo?approvedVideo.trackType:null};
  const rights=sources["bible/references/STRAYD-LINKS-AND-RIGHTS.md"].text;
  const profile=sources["bible/references/ARTIST-AND-RADIO-PROFILE.md"].text;
  const readSection=(txt,heading)=>{const lines=txt.split("\n");let on=false,out=[];for(const line of lines){const h=line.match(/^##\s+(.+)/);if(h){if(on)break;on=h[1].trim()===heading;continue;}if(on&&line.trim())out.push(line.trim());}return out.join(" ");};
