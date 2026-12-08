@@ -5,10 +5,14 @@ const { chromium } = require("playwright");
   const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
   const page = await context.newPage();
   const errors = [];
+  const failedRequests = [];
+  page.on("requestfailed", request => failedRequests.push({url:request.url(),error:request.failure()?.errorText}));
   page.on("pageerror", error => errors.push(error.message));
   try {
     await page.goto("http://127.0.0.1:8000/social/", { waitUntil: "domcontentloaded" });
     await page.waitForFunction(() => /Catalogue:\s*124 songs/.test(document.querySelector("#catalogueCount")?.textContent || ""), null, { timeout: 30000 });
+    const sourceDiagnostics = await page.evaluate(() => ({source:document.querySelector("#sourceStatus")?.textContent,video:document.querySelector("#videoCount")?.textContent,refs:document.querySelector("#referenceStatus")?.innerText}));
+    if (!/104 verified videos/.test(sourceDiagnostics.video || "")) throw new Error("Verified video register not loaded: " + JSON.stringify(sourceDiagnostics));
     await page.waitForFunction(() => {
       const dj = document.querySelector("#djIntro")?.value || "";
       const press = document.querySelector("#pressEditor")?.value || "";
@@ -16,16 +20,46 @@ const { chromium } = require("playwright");
     }, null, { timeout: 15000 });
     const assets = await page.locator("[data-asset]").count();
     if (assets !== 7) throw new Error("Expected 7 editable platform drafts; found " + assets);
-    await page.waitForFunction(() => { const img = document.querySelector("#songDetails img"); return img && img.complete && img.naturalWidth > 0; }, null, { timeout: 15000 });
+    await page.waitForFunction(() => { const img = document.querySelector("#songDetails img"); return img && img.complete && img.naturalWidth > 0 && document.querySelector("#artStatus")?.textContent.includes("Original cover artwork loaded"); }, null, { timeout: 20000 });
     const cover = await page.locator("#songDetails img").evaluate(img => ({
       src: img.src,
       naturalWidth: img.naturalWidth,
       visibility: getComputedStyle(img).visibility,
       complete: img.complete
     }));
-    if (!cover.complete || cover.naturalWidth < 1 || cover.visibility === "hidden") {
-      throw new Error("Artwork or its branded fallback is not visible: " + JSON.stringify(cover));
+    if (!cover.complete || cover.naturalWidth < 1 || cover.visibility === "hidden" || cover.src.startsWith("data:")) {
+      throw new Error("Original cover art did not load: " + JSON.stringify({...cover,originalSrc:await page.locator("#songDetails img").getAttribute("data-original-src"),failedRequests}));
     }
+    const originalArtworkUrl = await page.locator("#songDetails img").getAttribute("data-original-src");
+    if (!originalArtworkUrl?.startsWith("https://raw.githubusercontent.com/martinstrayd/artist/main/store-art/")) throw new Error("Legacy artwork was resolved through the general website URL instead of the artwork asset base: " + originalArtworkUrl);
+    const videoLinks = await page.locator("#songDetails a[href*='youtube.com/watch']").count();
+    if (videoLinks !== 1) throw new Error("Selected catalogue release is missing its verified YouTube link.");
+    const artworkAudit = await page.evaluate(async () => {
+      const root = "https://raw.githubusercontent.com/agent-anna/home/stage1-social-rebuild/";
+      const [catalogueResponse, rightsResponse] = await Promise.all([
+        fetch(root + "strayd/core-catalog.json"),
+        fetch(root + "bible/references/STRAYD-LINKS-AND-RIGHTS.md")
+      ]);
+      if (!catalogueResponse.ok || !rightsResponse.ok) throw new Error("Could not load catalogue and artwork mapping for audit.");
+      const catalogueData = await catalogueResponse.json();
+      const rightsText = await rightsResponse.text();
+      const value = label => { const line = rightsText.split("\n").find(x => x.trim().startsWith("- " + label + ":")); return line ? line.slice(line.indexOf(":") + 1).trim() : ""; };
+      const mappings = [
+        [value("Legacy artwork prefix"), value("Canonical artwork base")],
+        [value("Legacy artist portal prefix"), value("Canonical artist portal base")]
+      ];
+      const urls = catalogueData.songs.map(song => mappings.reduce((url, pair) => pair[0] && pair[1] && url.startsWith(pair[0]) ? pair[1] + url.slice(pair[0].length) : url, song.art || ""));
+      const results = await Promise.all(urls.map(url => new Promise(resolve => {
+        if (!url) return resolve(false);
+        const image = new Image(); image.referrerPolicy = "no-referrer";
+        const timer = setTimeout(() => resolve(false), 20000);
+        image.onload = () => { clearTimeout(timer); resolve(image.naturalWidth > 0); };
+        image.onerror = () => { clearTimeout(timer); resolve(false); };
+        image.src = url;
+      })));
+      return { total: urls.length, loaded: results.filter(Boolean).length, failed: urls.filter((url, i) => !results[i]).slice(0, 12) };
+    });
+    if (artworkAudit.loaded !== artworkAudit.total) throw new Error("Catalogue artwork audit failed: " + JSON.stringify(artworkAudit));
     await page.locator("#previewPress").click();
     await page.locator("#pressPreviewWrap").waitFor({ state: "visible" });
     const preview = await page.locator("#pressPreview").innerText();
@@ -42,10 +76,12 @@ const { chromium } = require("playwright");
     console.log(JSON.stringify({
       result: "PASS",
       catalogue: 124,
+      verifiedVideos: 104,
       platformDrafts: assets,
       djIntro: "populated",
       pressRelease: "populated and previewed",
-      artwork: cover.naturalWidth + "px visible",
+      artwork: "original cover loaded (" + cover.naturalWidth + "px); catalogue audit " + artworkAudit.loaded + "/" + artworkAudit.total,
+      verifiedReleaseLink: "present",
       mobile: "PASS",
       pageErrors: errors
     }, null, 2));
