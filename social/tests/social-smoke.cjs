@@ -10,8 +10,17 @@ const { chromium } = require("playwright");
   page.on("pageerror", error => errors.push(error.message));
   try {
     await page.goto("http://127.0.0.1:8000/social/", { waitUntil: "domcontentloaded" });
-    await page.waitForFunction(() => /Catalogue:\s*124 songs/.test(document.querySelector("#catalogueCount")?.textContent || ""), null, { timeout: 30000 });
+    await page.waitForTimeout(7000);
+    const bootDiagnostics = await page.evaluate(() => ({catalogue:document.querySelector("#catalogueCount")?.textContent,source:document.querySelector("#sourceStatus")?.textContent,voice:document.querySelector("#voiceStatus")?.textContent}));
+    if (!/Catalogue:\s*124 songs/.test(bootDiagnostics.catalogue || "")) throw new Error("Catalogue loading failed: " + JSON.stringify({bootDiagnostics,errors,failedRequests}));
     const sourceDiagnostics = await page.evaluate(() => ({source:document.querySelector("#sourceStatus")?.textContent,video:document.querySelector("#videoCount")?.textContent,refs:document.querySelector("#referenceStatus")?.innerText}));
+    await page.locator('[data-tab-target="configure"]').click();
+    await page.waitForFunction(() => document.querySelectorAll("#voiceSelect option").length > 0, null, { timeout: 20000 });
+    const voiceDiagnostics = await page.evaluate(() => ({count:document.querySelectorAll("#voiceSelect option").length,status:document.querySelector("#voiceStatus")?.textContent,selected:document.querySelector("#voiceSelect")?.value}));
+    if (!voiceDiagnostics.count || !voiceDiagnostics.selected) throw new Error("Voice chooser has no selectable voice: " + JSON.stringify(voiceDiagnostics));
+    const outputSelectors = await page.evaluate(ids => ids.filter(id => !document.getElementById(id)), ["outPress","outTiktok","outX","outYoutube","outInstagram","outFacebook","outReels","outShorts","outDj"]);
+    if (outputSelectors.length) throw new Error("Missing output selectors: " + outputSelectors.join(", "));
+    await page.locator('[data-tab-target="produce"]').click();
     if (!/104 verified videos/.test(sourceDiagnostics.video || "")) throw new Error("Verified video register not loaded: " + JSON.stringify(sourceDiagnostics));
     await page.waitForFunction(() => {
       const dj = document.querySelector("#djIntro")?.value || "";
@@ -19,6 +28,7 @@ const { chromium } = require("playwright");
       return dj.includes("Veg Anna") && press.includes("FOR IMMEDIATE RELEASE -") && press.includes("SUPPORT & EXPLORE STRAYD");
     }, null, { timeout: 15000 });
     const assets = await page.locator("[data-asset]").count();
+    if (await page.locator("[data-copy-open]").count() !== 7 || await page.locator("[data-read]").count() !== 7 || await page.locator("[data-txt]").count() !== 7 || await page.locator("[data-pdf]").count() !== 7 || await page.locator("[data-reset]").count() !== 7) throw new Error("A platform asset is missing one or more required actions.");
     if (assets !== 7) throw new Error("Expected 7 editable platform drafts; found " + assets);
     await page.locator("#loadStarter").click();
     const exactSongTitle = await page.locator("#songDetails h3").innerText();
