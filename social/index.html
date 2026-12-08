@@ -23,7 +23,7 @@ footer{border-top:1px solid var(--line);padding:22px;color:var(--muted);text-ali
 <section class="panel"><h1>Single of the Day campaign desk</h1>
 <p>Choose a catalogue song, keep usable editable starter copy, and save your work on this device. Optional Groq generation, separate DJ and press assets, and real Neural MP3 production are available when you choose to run them. Nothing publishes automatically.</p>
 <div id="sourceStatus" class="status" role="status" aria-live="polite">Loading the catalogue and campaign rules…</div>
-<div class="row"><button id="todayBtn">TODAY’S SCHEDULED SINGLE</button><span class="pill" id="dailyStatus">Daily schedule: checking</span><span class="pill" id="catalogueCount">Catalogue: waiting</span><span class="pill" id="cacheState">Local save: ready</span><span class="pill">No auto-publishing</span></div></section>
+<div class="row"><button id="todayBtn">TODAY’S SCHEDULED SINGLE</button><span class="pill" id="dailyStatus">Daily schedule: checking</span><span class="pill" id="catalogueCount">Catalogue: waiting</span><span class="pill" id="videoCount">YouTube: checking verified releases</span><span class="pill" id="cacheState">Local save: ready</span><span class="pill">No auto-publishing</span></div></section>
 <section class="panel"><h2>1. Select the song</h2><div class="grid"><div>
 <label for="songSearch">Find a song by title or catalogue ID</label><input id="songSearch" type="search" placeholder="Type part of a song title…" autocomplete="off">
 <label for="songSelect">Catalogue song</label><select id="songSelect" size="8" aria-describedby="songHelp"></select>
@@ -68,7 +68,7 @@ const platforms=[
 {id:"shorts",name:"YouTube Shorts",ruleName:"YouTube Shorts"},
 {id:"youtube",name:"YouTube Video",ruleName:"YouTube Video"}
 ];
-let sources={},catalogue=null,manifest=null,selected=null,dailySongId="",dailyStatus="Daily schedule not checked yet.",radioUrl="https://radio.strayd.com/";
+let sources={},catalogue=null,manifest=null,selected=null,dailySongId="",dailyStatus="Daily schedule not checked yet.",radioUrl="https://radio.strayd.com/",verifiedVideos={};
 const $=id=>document.getElementById(id);
 const safe=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function setStatus(message,kind){$("sourceStatus").className="status "+(kind||"");$("sourceStatus").textContent=message}
@@ -77,16 +77,17 @@ function store(path,value){try{localStorage.setItem(CACHE_PREFIX+path,value)}cat
 async function loadText(path){try{const response=await fetch(RAW+path,{cache:"no-store"});if(!response.ok)throw new Error("HTTP "+response.status);const text=await response.text();store(path,text);return{text,source:"online"}}catch(error){const old=cached(path);if(old)return{text:old,source:"saved offline"};throw new Error(path+" could not load ("+error.message+") and has no saved offline copy.")}}
 async function loadSources(){try{
 const m=await loadText(MANIFEST_PATH);manifest=JSON.parse(m.text);sources[MANIFEST_PATH]=m;
-const paths=[CATALOG_PATH,...manifest.requiredFiles];
+const paths=[CATALOG_PATH,...manifest.requiredFiles,manifest.verifiedSongVideoSource].filter(Boolean);
 const loaded=await Promise.all(paths.map(async path=>{const item=await loadText(path);sources[path]=item;return{path,source:item.source}}));
 catalogue=JSON.parse(sources[CATALOG_PATH].text);
+const videoPath=manifest.verifiedSongVideoSource;const videoRegister=videoPath&&sources[videoPath]?JSON.parse(sources[videoPath].text):{entries:[]};verifiedVideos={};(videoRegister.entries||[]).filter(v=>v.approved===true&&v.enabled===true&&v.hold!==true&&v.contentVerified===true&&v.youtubeVideoId).forEach(v=>{verifiedVideos[v.songId]=v;});
 const scheduleSource=await loadText(DAILY_SCHEDULE_PATH).catch(()=>null);
 if(scheduleSource){sources[DAILY_SCHEDULE_PATH]=scheduleSource;try{const schedule=JSON.parse(scheduleSource.text);const localDate=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Bangkok",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());const current=schedule.current||{},dayPlan=(schedule.days||{})[localDate]||{};dailySongId=(current.campaignDateISO===localDate&&current.singleOfTheDaySongId)?current.singleOfTheDaySongId:(dayPlan.singleOfTheDaySongId||"");if(!catalogue.songs.some(song=>(song.id||song.catalogCode)===dailySongId))dailySongId="";}catch(e){dailySongId="";}}
 $("dailyStatus").textContent=dailySongId?"Scheduled single found for Thailand date.":"No verified scheduled single - choose manually.";dailyStatus=dailySongId?"Scheduled single found.":"Schedule unavailable or no valid entry.";
 const rights=sources["bible/references/STRAYD-LINKS-AND-RIGHTS.md"].text;
 const radioLine=rights.split("\n").find(line=>line.trim().startsWith("- STRAYD Radio / Scene:"));
 if(radioLine)radioUrl=radioLine.slice(radioLine.indexOf(":")+1).trim();
-renderSongList();$("catalogueCount").textContent="Catalogue: "+catalogue.songs.length+" songs";
+renderSongList();$("catalogueCount").textContent="Catalogue: "+catalogue.songs.length+" songs";const videoEntries=Object.values(verifiedVideos);$("videoCount").textContent="YouTube: "+videoEntries.length+" verified videos · "+videoEntries.filter(v=>v.trackType==="official-release").length+" official releases";
 const offline=loaded.some(x=>x.source==="saved offline")||m.source==="saved offline";
 setStatus("Catalogue and required campaign references loaded. "+(offline?"Saved local source copies are being used where needed.":"Fresh source copies saved for offline use after this visit."),"good");
 $("referenceStatus").innerHTML=loaded.map(x=>"<div>✓ "+safe(x.path)+" <span class='count'>("+safe(x.source)+")</span></div>").join("");
@@ -96,7 +97,7 @@ function getSourceValue(text,label){const line=text.split("\n").find(x=>x.trim()
 function resolveLegacyUrl(value,rights){let out=value||"";const pairs=[["Legacy artist portal prefix","Canonical artist portal base"],["Legacy artwork prefix","Canonical artwork base"]];
 for(const pair of pairs){const old=getSourceValue(rights,pair[0]),fresh=getSourceValue(rights,pair[1]);if(old&&fresh&&out.startsWith(old))out=fresh+out.slice(old.length)}return out}
 function renderSongList(filter=""){const select=$("songSelect");select.innerHTML="";const q=filter.trim().toLowerCase();
-catalogue.songs.filter(s=>(s.title+" "+s.id).toLowerCase().includes(q)).forEach(s=>{const opt=document.createElement("option");opt.value=s.id;opt.textContent=s.title+" ["+s.id+"]";select.appendChild(opt)});
+catalogue.songs.filter(s=>(s.title+" "+s.id).toLowerCase().includes(q)).forEach(s=>{const opt=document.createElement("option");opt.value=s.id;const video=verifiedVideos[s.id];opt.textContent=s.title+" ["+s.id+"]"+(video?(video.trackType==="official-release"?" · OFFICIAL YOUTUBE RELEASE":" · VERIFIED VIDEO"):" · CATALOGUE");select.appendChild(opt)});
 if(!select.options.length){const o=document.createElement("option");o.textContent="No matching songs";o.disabled=true;select.appendChild(o)}}
 function artworkPlaceholder(title){
  const label=String(title||"STRAYD").replace(/[&<>"]/g," ").slice(0,54);
