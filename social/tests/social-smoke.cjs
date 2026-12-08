@@ -20,6 +20,15 @@ const { chromium } = require("playwright");
     }, null, { timeout: 15000 });
     const assets = await page.locator("[data-asset]").count();
     if (assets !== 7) throw new Error("Expected 7 editable platform drafts; found " + assets);
+    await page.locator("#loadStarter").click();
+    const exactSongTitle = await page.locator("#songDetails h3").innerText();
+    const starterCopy = await page.locator("[data-asset]").evaluateAll(nodes => nodes.map(node => node.value).join("\\n"));
+    const starterExtras = await page.locator("#djIntro, #pressEditor").evaluateAll(nodes => nodes.map(node => node.value).join("\\n"));
+    if (!exactSongTitle.includes("(")) throw new Error("Title-integrity test expected the selected catalogue title to include its parenthetical subtitle.");
+    if (![starterCopy, starterExtras].every(value => value.includes(exactSongTitle))) throw new Error("Offline starter copy did not preserve the complete catalogue title.");
+    if (/second thought|places .{0,30} beside|contrast between|shift from .{0,30} to/i.test(starterCopy + "\\n" + starterExtras)) {
+      throw new Error("Offline starter copy incorrectly split or compared the song title and its subtitle.");
+    }
     await page.waitForFunction(() => { const img = document.querySelector("#songDetails img"); return img && img.complete && img.naturalWidth > 0 && document.querySelector("#artStatus")?.textContent.includes("Original cover artwork loaded"); }, null, { timeout: 20000 });
     const cover = await page.locator("#songDetails img").evaluate(img => ({
       src: img.src,

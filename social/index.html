@@ -113,23 +113,11 @@ function selectSong(id){selected=catalogue.songs.find(s=>s.id===id);if(!selected
  if(cover&&art){const title=selected.title;cover.onload=()=>{const status=$("artStatus");if(status)status.textContent="Original cover artwork loaded.";};cover.onerror=()=>{cover.onerror=null;cover.src=artworkPlaceholder(title);const status=$("artStatus");if(status)status.textContent="Original cover did not load. Showing the STRAYD fallback instead.";};}
 }
 function titlePrompt(title){
- const t=String(title||"").trim(),bracket=t.match(/^(.+?)\s*\(([^()]+)\)\s*$/),colon=t.match(/^(.+?)\s*[:/]\s*(.+)$/);
- if(bracket)return "the contrast between “"+bracket[1].trim()+"” and “"+bracket[2].trim()+"”";
- if(colon)return "the shift from “"+colon[1].trim()+"” to “"+colon[2].trim()+"”";
- return "the question or image carried by “"+t+"”";
+ return "the complete song title “"+String(title||"").trim()+"”, treated as one work identity";
 }
 function titleEditorial(title){
- const t=String(title||"").trim(),bracket=t.match(/^(.+?)\s*\(([^()]+)\)\s*$/),colon=t.match(/^(.+?)\s*[:/]\s*(.+)$/);
- if(bracket)return "The title places “"+bracket[1].trim()+"” beside the second thought “"+bracket[2].trim()+"”. That change of emphasis invites the listener to consider how the two phrases alter one another - without prescribing a single meaning for the song.";
- if(colon)return "The title moves from “"+colon[1].trim()+"” to “"+colon[2].trim()+"”. That turn gives the listener a clear point of entry, while leaving the music to complete the thought.";
- if(/love|heart|kiss|desire|romance/i.test(t))return "The title draws on the language of intimacy and desire. It opens a familiar human subject, but leaves the listener to decide whether the song's point of view is tender, playful or more complicated.";
- if(/money|cash|crypto|rich|gold|algorithm|click|internet/i.test(t))return "The title draws on the language of value, technology and modern life. It offers a pointed starting place for a listener to consider what people chase, trust or choose to value.";
- if(/devil|bad|rebel|anti|crazy|wasteland|apocalypse/i.test(t))return "The title leans into the language of defiance and disruption. It raises the question of what is being challenged, rejected or turned into a joke - an invitation to bring a listener's own reading.";
- if(/alien|disclosure|space|ufo/i.test(t))return "The title opens a speculative door and invites curiosity about what may sit beyond the familiar. Its premise gives listeners room to question, imagine and form their own interpretation.";
- if(/down under|australia|land|andaman|paradise/i.test(t))return "The title uses place and identity as its point of entry. It invites listeners to imagine the landscape, memory or feeling carried by those words.";
- if(/friend|friendship|together|best friends/i.test(t))return "The title points towards connection and loyalty - subjects that can carry humour, history and personal meaning. The listener is invited to bring their own experience to that idea.";
- if(/time|once upon|day|memory|remember/i.test(t))return "The title frames its idea around time and memory, giving listeners a way to connect the words with their own experiences and expectations.";
- return "The title itself is the opening clue. It gives listeners a phrase to react to before they hear the song, then leaves the meaning open for their own interpretation.";
+ const t=String(title||"").trim();
+ return "“"+t+"” is the complete catalogue title of the song. This feature presents the work under its exact identity and leaves its meaning open to the listener rather than inventing a story from parts of the title.";
 }
 function readProfileSection(text,heading){
  const lines=String(text||"").split("\n"),start=lines.findIndex(line=>line.trim()==="## "+heading);
@@ -145,8 +133,8 @@ function pressDestinations(rights){
  return links.length?"SUPPORT & EXPLORE STRAYD\n"+links.map(m=>m[1]+": "+m[2]).join("\n"):"";
 }
 function buildFallbackDjIntro(song){
- const title=song.title,artist=catalogue.artist||"Martin Strayd",angle=titlePrompt(title);
- return "Hello, I'm Veg Anna, and this is The Daily Very Show. Today's STRAYD spotlight is “"+title+"” by "+artist+". Before you listen, take a moment with the title: "+angle+". Keep your first impression in mind, then let the song make its own case. Discover the music and explore the wider STRAYD catalogue at "+radioUrl+". I'm Veg Anna - stay with us for the next daily discovery.";
+ const title=song.title,artist=catalogue.artist||"Martin Strayd";
+ return "Hello, I'm Veg Anna, and this is The Daily Very Show. Today's STRAYD spotlight is “"+title+"” by "+artist+". That's the complete song title, exactly as it appears in the catalogue. I won't tell you what it has to mean - the song gets to make its own case. Have a listen, decide what stays with you, and explore the wider STRAYD catalogue at "+radioUrl+". I'm Veg Anna - stay with us for the next daily discovery.";
 }
 function buildFallbackPressRelease(song){
  const title=song.title,artist=catalogue.artist||"Martin Strayd",date=new Intl.DateTimeFormat("en-US",{timeZone:"Asia/Bangkok",month:"long",day:"2-digit",year:"numeric"}).format(new Date());
@@ -172,15 +160,15 @@ function fillStarterExtras(){
  if(!$("djIntro").value.trim())$("djIntro").value=buildFallbackDjIntro(selected);
  if(!$("pressEditor").value.trim())$("pressEditor").value=buildFallbackPressRelease(selected);
 }function buildDrafts(song){
- const title=song.title,artist=catalogue.artist||"Martin Strayd",radio=radioUrl,prompt=titlePrompt(title);
+ const title=song.title,artist=catalogue.artist||"Martin Strayd",radio=radioUrl;
  return{
-  tiktok:"Stop here for one second. “"+title+"” - what did you expect a song with that title to be about? Keep your guess, listen, then tell us whether your first impression held up. Find today's STRAYD feature: "+radio,
-  instagram:"A title can set a mood before the first note. “"+title+"” by "+artist+" opens "+prompt+". Keep this one for a listening moment that deserves your attention. Explore the STRAYD scene: "+radio,
-  x:"“"+title+"” by "+artist+": "+prompt+". What did you read into the title before you pressed play? "+radio,
-  facebook:"Let's begin with the title: “"+title+"”. It opens "+prompt+". Everyone arrives with a different first impression - what did the words make you picture, remember or question? Hear today's STRAYD feature and explore more: "+radio,
-  reels:"One title. Your first impression. “"+title+"” by "+artist+" opens "+prompt+". Now let the song make its own case. What would you have guessed before you listened? Discover the STRAYD scene: "+radio,
-  shorts:artist+" - “"+title+"” | Single of the Day. The title opens "+prompt+". Take a first guess, hear the song, then decide what stayed with you. Explore STRAYD: "+radio,
-  youtube:artist+" - “"+title+"” | Single of the Day\n\nToday's catalogue spotlight on The Daily Very Show with Veg Anna. The title opens "+prompt+". This is a chance to discover the song on its own terms, then explore more of Martin Strayd's independent catalogue.\n\nListen and explore: "+radio
+  tiktok:"Quick question before you listen: what do you expect from a song called “"+title+"”? Keep that first guess, hear the track, then tell us whether the song took you somewhere else. Find today's STRAYD feature: "+radio,
+  instagram:"Not every song needs explaining before you press play. “"+title+"” by "+artist+" is today's STRAYD listening invitation. Save this for a moment when you want a fresh discovery, or share it with someone who enjoys finding music on their own terms. "+radio,
+  x:"“"+title+"” - "+artist+". The title starts the introduction; the song gets the final word. What do you bring to a track before you hear it? "+radio,
+  facebook:"Today's STRAYD spotlight is “"+title+"” by "+artist+". We all arrive at a song with our own expectations. What do you hope a title like this will make you feel, question or remember? Hear the feature and explore more: "+radio,
+  reels:"First frame: show the full title “"+title+"” exactly as written. Spoken hook: “Before you decide what this song is about, give it a listen.” Let the track and the visual do the revealing. Discover STRAYD: "+radio,
+  shorts:artist+" - “"+title+"” | Single of the Day. This is the exact catalogue title. Discover the song, then decide what stays with you. Explore STRAYD: "+radio,
+  youtube:artist+" - “"+title+"” | Single of the Day\n\nToday's catalogue spotlight on The Daily Very Show with Veg Anna. The complete title is presented exactly as recorded in the STRAYD catalogue; the song is yours to interpret. Discover this track and explore Martin Strayd's independent catalogue.\n\nListen and explore: "+radio
  };
 }
 function platformRule(p){const bible=sources["social/SOCIAL-BIBLE.md"]?.text||"";const line=bible.split("\n").find(x=>x.startsWith("- "+p.ruleName+": **"));if(!line)return{law:"Platform rule not loaded",detail:"Check the Social Bible source.",limit:null,hashtags:null};const a=line.indexOf("**"),b=line.indexOf("**",a+2);const limitLine=bible.split("\n").find(x=>x.startsWith("- "+p.ruleName+": maximum "));const numbers=limitLine?limitLine.match(/maximum ([0-9,]+) characters; maximum ([0-9]+) hashtags/i):null;return{law:a>=0&&b>a?line.slice(a+2,b):p.ruleName,detail:b>=0?line.slice(b+2).trim():line,limit:numbers?Number(numbers[1].replace(/,/g,"")):null,hashtags:numbers?Number(numbers[2]):null}}
