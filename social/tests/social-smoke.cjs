@@ -43,7 +43,7 @@ const { chromium } = require("playwright");
       if (!catalogueResponse.ok || !rightsResponse.ok) throw new Error("Could not load catalogue and artwork mapping for audit.");
       const catalogueData = await catalogueResponse.json();
       const rightsText = await rightsResponse.text();
-      const value = label => { const line = rightsText.split("\\n").find(x => x.trim().startsWith("- " + label + ":")); return line ? line.slice(line.indexOf(":") + 1).trim() : ""; };
+      const value = label => { const line = rightsText.split("\n").find(x => x.trim().startsWith("- " + label + ":")); return line ? line.slice(line.indexOf(":") + 1).trim() : ""; };
       const mappings = [
         [value("Legacy artwork prefix"), value("Canonical artwork base")],
         [value("Legacy artist portal prefix"), value("Canonical artist portal base")]
