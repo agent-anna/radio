@@ -94,7 +94,7 @@ $("referenceStatus").innerHTML=loaded.map(x=>"<div>✓ "+safe(x.path)+" <span cl
 const restored=restoreDraft();if(!restored&&catalogue.songs.length){const initialId=dailySongId||catalogue.songs[0].id;selectSong(initialId);renderAssets(buildDrafts(selected))}if(selected)fillStarterExtras();
 }catch(error){setStatus("Source loading needs attention: "+error.message,"warn");$("referenceStatus").textContent="The app will not invent catalogue facts. Connect to the repository once so it can save the source files for offline use."}} 
 function getSourceValue(text,label){const line=text.split("\n").find(x=>x.trim().startsWith("- "+label+":"));return line?line.slice(line.indexOf(":")+1).trim():null}
-function resolveLegacyUrl(value,rights){let out=value||"";const pairs=[["Legacy artist portal prefix","Canonical artist portal base"],["Legacy artwork prefix","Canonical artwork base"]];
+function resolveLegacyUrl(value,rights){let out=value||"";const pairs=[["Legacy artwork prefix","Canonical artwork base"],["Legacy artist portal prefix","Canonical artist portal base"]];
 for(const pair of pairs){const old=getSourceValue(rights,pair[0]),fresh=getSourceValue(rights,pair[1]);if(old&&fresh&&out.startsWith(old))out=fresh+out.slice(old.length)}return out}
 function renderSongList(filter=""){const select=$("songSelect");select.innerHTML="";const q=filter.trim().toLowerCase();
 catalogue.songs.filter(s=>(s.title+" "+s.id).toLowerCase().includes(q)).forEach(s=>{const opt=document.createElement("option");opt.value=s.id;const video=verifiedVideos[s.id];opt.textContent=s.title+" ["+s.id+"]"+(video?(video.trackType==="official-release"?" · OFFICIAL YOUTUBE RELEASE":" · VERIFIED VIDEO"):" · CATALOGUE");select.appendChild(opt)});
