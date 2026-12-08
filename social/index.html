@@ -289,11 +289,11 @@ function campaignRequest(){
 }
 async function runGroqCampaign(){
  if(!sessionToken())throw Error("Paste your GitHub token first. It is used only in this browser session.");
- const campaign=campaignRequest(),started=Date.now(),headers=apiHeaders();
+ const campaign=campaignRequest(),started=Date.now(),headers=apiHeaders();startProgress();updateProgress("SENDING CAMPAIGN BRIEF",12,"brief");
  const body={ref:BRANCH_NAME,inputs:{mode:"text_only",song_index:"0",angle:campaign.angle||"",voice:$("voiceSelect").value||"en-AU-NatashaNeural",seed:String(Date.now()),campaign_json:JSON.stringify(campaign)}};
  const d=await fetch(REPO_API+"/actions/workflows/dahl-dispatch.yml/dispatches",{method:"POST",headers,body:JSON.stringify(body)});
  if(!d.ok)throw Error("GitHub rejected the Groq request ("+d.status+"): "+(await d.text()).slice(0,300));
- $("aiStatus").textContent="Groq request accepted. Waiting for the isolated branch workflow…";
+ $("aiStatus").textContent="Groq request accepted. Waiting for the isolated branch workflow…";updateProgress("GROQ ACCEPTED / WAITING FOR RUNNER",20,"social");
  let run=null;
  for(let i=0;i<180;i++){
   await new Promise(resolve=>setTimeout(resolve,3000));
@@ -302,7 +302,7 @@ async function runGroqCampaign(){
   const data=await rr.json(),matches=(data.workflow_runs||[]).filter(x=>x.path===".github/workflows/dahl-dispatch.yml"&&x.event==="workflow_dispatch"&&x.head_branch===BRANCH_NAME&&new Date(x.created_at).getTime()>=started-15000);
   if(matches.length)run=matches.sort((a,b)=>new Date(b.created_at)-new Date(a.created_at))[0];
   if(run?.status==="completed")break;
-  $("aiStatus").textContent=run?"Groq campaign running · "+Math.floor((Date.now()-started)/1000)+" seconds…":"Waiting for GitHub to register the Groq run…";
+  $("aiStatus").textContent=run?"Groq campaign running · "+Math.floor((Date.now()-started)/1000)+" seconds…":"Waiting for GitHub to register the Groq run…";updateProgress(run?"GENERATING SOCIAL CAMPAIGN":"WAITING FOR GITHUB RUNNER",run?42:24,"social");
  }
  if(!run)throw Error("GitHub accepted Groq but no matching branch run appeared.");
  if(run.status!=="completed")throw Error("Groq is still running. Open the isolated branch Actions run: "+run.html_url);
@@ -311,7 +311,7 @@ async function runGroqCampaign(){
   if(jr.ok){const jd=await jr.json(),failed=(jd.jobs||[]).flatMap(j=>(j.steps||[]).filter(x=>x.conclusion==="failure").map(x=>j.name+" / "+x.name));if(failed.length)detail=failed.join("; ");}
   throw Error("Groq workflow failed at "+detail+". Exact run: "+run.html_url);
  }
- $("aiStatus").textContent="Groq finished. Loading the campaign result from the test branch…";
+ $("aiStatus").textContent="Groq finished. Loading the campaign result from the test branch…";updateProgress("PRESS RELEASE & EDITORIAL VALIDATION",78,"press");
  const cr=await fetch(REPO_API+"/contents/strayd/manual-dahl-preview.json?ref="+encodeURIComponent(BRANCH_NAME),{headers});
  if(!cr.ok)throw Error("Groq succeeded but the isolated campaign JSON could not be read ("+cr.status+").");
  const file=await cr.json(),raw=atob(file.content.replace(/\s/g,"")),bytes=Uint8Array.from(raw,c=>c.charCodeAt(0));
@@ -324,7 +324,7 @@ async function runGroqCampaign(){
  $("djIntro").value=dispatch.djIntro||"";
  $("pressEditor").value=dispatch.press||"";
  saveDraft();
- $("aiStatus").textContent="AI campaign loaded and saved locally. Seven posts, DJ intro and press release are editable. Nothing was published.";
+ $("aiStatus").textContent="AI campaign loaded and saved locally. Seven posts, DJ intro and press release are editable. Nothing was published.";updateProgress("CAMPAIGN VALIDATED / READY FOR YOUR REVIEW",100,"ready");finishProgress(true);updateOutputVisibility();
 }
 function speechText(text){
  return String(text||"").replace(/^FOR IMMEDIATE RELEASE[^\n]*\n?/gim,"").replace(/^© Martin Strayd[^\n]*$/gim,"").replace(/^SUPPORT & EXPLORE STRAYD[\s\S]*$/gim,"").replace(/https?:\/\/\S+/g,"").replace(/#[\p{L}\p{N}_]+/gu,"").replace(/\bSTRAYD\b/gi,"Strayed").replace(/\bVeg Anna\b/gi,"Vech-Anna").replace(/\s+/g," ").trim();
@@ -387,16 +387,37 @@ function allAudioItems(){
   return items.filter(x=>x.text);
  });
 }
+let previewUrl="";
 $("previewPress").addEventListener("click",renderPressPreview);
 $("printPress").addEventListener("click",()=>{if($("pressPreviewWrap").hidden)renderPressPreview();if(!$("pressEditor").value.trim())return;window.print();});
-
-let previewUrl="";
 $("previewDj").addEventListener("click",async()=>{const b=$("previewDj");b.disabled=true;try{await previewCampaignText($("djIntro").value||currentValues().tiktok,"DJ_ANNA_INTRO")}catch(e){$("ttsStatus").textContent="VOICE PREVIEW ERROR: "+e.message}finally{b.disabled=false}});
 $("djMp3").addEventListener("click",async()=>{const b=$("djMp3");b.disabled=true;try{await saveCampaignMp3($("djIntro").value,"DJ_ANNA_INTRO")}catch(e){$("ttsStatus").textContent="DJ MP3 ERROR: "+e.message}finally{b.disabled=false}});
 $("pressMp3").addEventListener("click",async()=>{const b=$("pressMp3");b.disabled=true;try{await saveCampaignMp3($("pressEditor").value,"PRESS_RELEASE")}catch(e){$("ttsStatus").textContent="PRESS MP3 ERROR: "+e.message}finally{b.disabled=false}});
-$("stopPreview").addEventListener("click",()=>{$("audioPreview").pause();$("audioPreview").currentTime=0;$("ttsStatus").textContent="Voice preview stopped."});
-$("singleMp3").addEventListener("click",async()=>{const b=$("singleMp3");b.disabled=true;try{const voice=$("voiceSelect").value;if(!voice)throw Error("Choose one global Neural voice.");const text=speechText($("djIntro").value||currentValues().tiktok);if(!text)throw Error("Add text to the DJ intro or TikTok draft first.");const blob=await runTts({task:"generate_mp3",voice,text,filename:"STRAYD_"+(selected?.id||"CAMPAIGN")+"_SELECTED"});downloadBlob(blob,"STRAYD_"+(selected?.id||"CAMPAIGN")+"_SELECTED.mp3");$("ttsStatus").textContent="Real Neural MP3 generated and downloaded."}catch(e){$("ttsStatus").textContent="MP3 ERROR: "+e.message}finally{b.disabled=false}});
-$("batchMp3").addEventListener("click",async()=>{const b=$("batchMp3");b.disabled=true;try{const voice=$("voiceSelect").value,jobs=allAudioItems();if(!voice)throw Error("Choose one global Neural voice.");if(!jobs.length)throw Error("There is no spoken campaign text to generate.");const blob=await runTts({task:"generate_batch",voice,batch_json:JSON.stringify(jobs)});downloadBlob(blob,"STRAYD_"+(selected?.id||"CAMPAIGN")+"_ALL_AUDIO.zip");$("ttsStatus").textContent="Campaign MP3 batch generated: "+jobs.length+" audio files in one ZIP."}catch(e){$("ttsStatus").textContent="BATCH MP3 ERROR: "+e.message}finally{b.disabled=false}});
+$("stopPreview").addEventListener("click",()=>{ $("audioPreview").pause();$("audioPreview").currentTime=0;if("speechSynthesis"in window)speechSynthesis.cancel();$("ttsStatus").textContent="Voice preview stopped."});
+$("singleMp3").addEventListener("click",async()=>{const b=$("singleMp3");b.disabled=true;try{const voice=$("voiceSelect").value;if(!voice)throw Error("Choose one global Neural voice.");const first=allAudioItems()[0];if(!first)throw Error("Select at least one output and prepare its text.");const blob=await runTts({task:"generate_mp3",voice,text:first.text,filename:"STRAYD_"+(selected?.id||"CAMPAIGN")+"_"+first.filename});downloadBlob(blob,"STRAYD_"+(selected?.id||"CAMPAIGN")+"_"+first.filename+".mp3");$("ttsStatus").textContent="Real Neural MP3 generated and downloaded for "+first.filename+"."}catch(e){$("ttsStatus").textContent="MP3 ERROR: "+e.message}finally{b.disabled=false}});
+$("batchMp3").addEventListener("click",async()=>{const b=$("batchMp3");b.disabled=true;try{const voice=$("voiceSelect").value,jobs=allAudioItems();if(!voice)throw Error("Choose one global Neural voice.");if(!jobs.length)throw Error("There is no selected campaign text to generate.");const blob=await runTts({task:"generate_batch",voice,batch_json:JSON.stringify(jobs)});downloadBlob(blob,"STRAYD_"+(selected?.id||"CAMPAIGN")+"_SELECTED_AUDIO.zip");$("ttsStatus").textContent="Selected campaign MP3 batch generated: "+jobs.length+" audio files in one ZIP."}catch(e){$("ttsStatus").textContent="BATCH MP3 ERROR: "+e.message}finally{b.disabled=false}});
+$("generateAi").addEventListener("click",async()=>{const b=$("generateAi");b.disabled=true;try{await runGroqCampaign()}catch(e){finishProgress(false);$("aiStatus").textContent="GROQ ERROR: "+e.message+" Your existing offline drafts have been kept."}finally{b.disabled=false}});
+$("voiceSearch").addEventListener("input",voiceSearchRender);
+$("refreshVoices").addEventListener("click",loadGlobalVoices);
+$("testVoice").addEventListener("click",async()=>{const b=$("testVoice");b.disabled=true;try{await previewCampaignText($("voiceTestText").value,"VOICE_TEST")}catch(e){$("ttsStatus").textContent="NEURAL VOICE TEST ERROR: "+e.message}finally{b.disabled=false}});
+$("voiceSelect").addEventListener("change",()=>{try{localStorage.setItem("strayd_stage1_voice",$("voiceSelect").value)}catch(e){}scheduleSave()});
+$("delivery").addEventListener("change",()=>{try{localStorage.setItem("strayd_stage1_delivery",$("delivery").value)}catch(e){}scheduleSave()});
+$("djIntro").addEventListener("input",scheduleSave);$("pressEditor").addEventListener("input",scheduleSave);
+Object.entries(outputCheckboxes).forEach(([key,id])=>{try{const saved=localStorage.getItem("strayd_stage1_output_"+key);if(saved!==null)$(id).checked=saved==="true"}catch(e){}$(id).addEventListener("change",()=>{try{localStorage.setItem("strayd_stage1_output_"+key,String($(id).checked))}catch(e){}updateOutputVisibility();scheduleSave()})});
+document.querySelectorAll("[data-tab-target]").forEach(btn=>btn.addEventListener("click",()=>switchTab(btn.dataset.tabTarget)));
+document.querySelectorAll("[data-go-tab]").forEach(btn=>btn.addEventListener("click",()=>switchTab(btn.dataset.goTab)));
+$("nextToProduction").addEventListener("click",async()=>{if(!selected){switchTab("select");return}fillStarterExtras();renderAssets(currentValues());updateOutputVisibility();switchTab("produce");if(sessionToken()){const b=$("nextToProduction");b.disabled=true;try{await runGroqCampaign()}catch(e){finishProgress(false);$("aiStatus").textContent="GROQ ERROR: "+e.message+" Your offline starter drafts remain ready to edit."}finally{b.disabled=false}}else{$("aiStatus").textContent="Offline starter drafts are ready now. Add your PAT in CONFIGURE to request Groq generation. Nothing has been lost.";updateProgress("OFFLINE DRAFTS READY",100,"ready");$("runTimer").textContent="OFFLINE / READY"}});
+$("backToTop").addEventListener("click",()=>switchTab("select"));
+$("openDj").addEventListener("click",()=>window.open(radioUrl,"_blank","noopener,noreferrer"));
+$("copyOpenDj").addEventListener("click",()=>{window.open(radioUrl,"_blank","noopener,noreferrer");navigator.clipboard?.writeText($("djIntro").value)});
+$("readDj").addEventListener("click",()=>readAsset($("djIntro").value));
+$("pdfDj").addEventListener("click",()=>printOneAsset("DJ INTRODUCTION",$("djIntro").value));
+$("resetDj").addEventListener("click",()=>{if(selected){$("djIntro").value=buildFallbackDjIntro(selected);scheduleSave()}});
+$("openPress").addEventListener("click",()=>window.open(radioUrl,"_blank","noopener,noreferrer"));
+$("copyOpenPress").addEventListener("click",()=>{window.open(radioUrl,"_blank","noopener,noreferrer");navigator.clipboard?.writeText($("pressEditor").value)});
+$("readPress").addEventListener("click",()=>readAsset($("pressEditor").value));
+$("pdfPress").addEventListener("click",()=>{renderPressPreview();window.print()});
+$("resetPress").addEventListener("click",()=>{if(selected){$("pressEditor").value=buildFallbackPressRelease(selected);scheduleSave()}});
 $("copyDj").addEventListener("click",()=>navigator.clipboard?.writeText($("djIntro").value).then(()=>$("aiStatus").textContent="DJ intro copied."));
 $("copyPress").addEventListener("click",()=>navigator.clipboard?.writeText($("pressEditor").value).then(()=>$("aiStatus").textContent="Press release copied."));
 $("saveDj").addEventListener("click",()=>download("STRAYD-DJ-INTRO.txt",$("djIntro").value,"text/plain;charset=utf-8"));
