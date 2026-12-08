@@ -8,7 +8,7 @@ const { chromium } = require("playwright");
   page.on("pageerror", error => errors.push(error.message));
   try {
     await page.goto("http://127.0.0.1:8000/social/", { waitUntil: "domcontentloaded" });
-    await page.waitForFunction(() => /Catalogue:\s*124 songs/.test(document.querySelector("#catalogueCount")?.textContent || ""), null, { timeout: 30000 });
+    await page.waitForFunction(() => /Catalogue:\s*124 songs/.test(document.querySelector("#catalogueCount")?.textContent || "") && /120 verified videos/.test(document.querySelector("#videoCount")?.textContent || ""), null, { timeout: 30000 });
     await page.waitForFunction(() => {
       const dj = document.querySelector("#djIntro")?.value || "";
       const press = document.querySelector("#pressEditor")?.value || "";
@@ -16,16 +16,18 @@ const { chromium } = require("playwright");
     }, null, { timeout: 15000 });
     const assets = await page.locator("[data-asset]").count();
     if (assets !== 7) throw new Error("Expected 7 editable platform drafts; found " + assets);
-    await page.waitForFunction(() => { const img = document.querySelector("#songDetails img"); return img && img.complete && img.naturalWidth > 0; }, null, { timeout: 15000 });
+    await page.waitForFunction(() => { const img = document.querySelector("#songDetails img"); return img && img.complete && img.naturalWidth > 0 && document.querySelector("#artStatus")?.textContent.includes("Original cover artwork loaded"); }, null, { timeout: 20000 });
     const cover = await page.locator("#songDetails img").evaluate(img => ({
       src: img.src,
       naturalWidth: img.naturalWidth,
       visibility: getComputedStyle(img).visibility,
       complete: img.complete
     }));
-    if (!cover.complete || cover.naturalWidth < 1 || cover.visibility === "hidden") {
-      throw new Error("Artwork or its branded fallback is not visible: " + JSON.stringify(cover));
+    if (!cover.complete || cover.naturalWidth < 1 || cover.visibility === "hidden" || cover.src.startsWith("data:")) {
+      throw new Error("Original cover art did not load: " + JSON.stringify(cover));
     }
+    const videoLinks = await page.locator("#songDetails a[href*='youtube.com/watch']").count();
+    if (videoLinks !== 1) throw new Error("Selected catalogue release is missing its verified YouTube link.");
     await page.locator("#previewPress").click();
     await page.locator("#pressPreviewWrap").waitFor({ state: "visible" });
     const preview = await page.locator("#pressPreview").innerText();
@@ -42,10 +44,12 @@ const { chromium } = require("playwright");
     console.log(JSON.stringify({
       result: "PASS",
       catalogue: 124,
+      verifiedVideos: 120,
       platformDrafts: assets,
       djIntro: "populated",
       pressRelease: "populated and previewed",
-      artwork: cover.naturalWidth + "px visible",
+      artwork: "original cover loaded (" + cover.naturalWidth + "px)",
+      verifiedReleaseLink: "present",
       mobile: "PASS",
       pageErrors: errors
     }, null, 2));
