@@ -15,12 +15,17 @@ const { chromium } = require("playwright");
     if (!/Catalogue:\s*124 songs/.test(bootDiagnostics.catalogue || "")) throw new Error("Catalogue loading failed: " + JSON.stringify({bootDiagnostics,errors,failedRequests}));
     const sourceDiagnostics = await page.evaluate(() => ({source:document.querySelector("#sourceStatus")?.textContent,video:document.querySelector("#videoCount")?.textContent,refs:document.querySelector("#referenceStatus")?.innerText}));
     await page.locator('[data-tab-target="configure"]').click();
+    const configureFocus = await page.evaluate(() => ({panel:document.activeElement?.closest('[data-tab-panel]')?.id,heading:document.activeElement?.tagName,visible:!document.querySelector("#tabConfigure")?.hidden,role:document.querySelector("#tabButtonConfigure")?.getAttribute("aria-selected")}));
+    if (configureFocus.panel !== "tabConfigure" || configureFocus.heading !== "H2" || !configureFocus.visible || configureFocus.role !== "true") throw new Error("Configure tab did not move focus into its content: " + JSON.stringify(configureFocus));
+    if (!document.getElementById("playPreview")) throw new Error("Explicit accessible Neural preview playback control is missing.");
     await page.waitForFunction(() => document.querySelectorAll("#voiceSelect option").length > 0, null, { timeout: 20000 });
     const voiceDiagnostics = await page.evaluate(() => ({count:document.querySelectorAll("#voiceSelect option").length,status:document.querySelector("#voiceStatus")?.textContent,selected:document.querySelector("#voiceSelect")?.value}));
     if (voiceDiagnostics.count < 300 || !voiceDiagnostics.selected) throw new Error("Full international Neural voice catalogue did not load: " + JSON.stringify(voiceDiagnostics));
     const outputSelectors = await page.evaluate(ids => ids.filter(id => !document.getElementById(id)), ["outPress","outTiktok","outX","outYoutube","outInstagram","outFacebook","outReels","outShorts","outDj"]);
     if (outputSelectors.length) throw new Error("Missing output selectors: " + outputSelectors.join(", "));
     await page.locator('[data-tab-target="produce"]').click();
+    const produceFocus = await page.evaluate(() => ({panel:document.activeElement?.closest('[data-tab-panel]')?.id,heading:document.activeElement?.tagName,visible:!document.querySelector("#tabProduce")?.hidden}));
+    if (produceFocus.panel !== "tabProduce" || produceFocus.heading !== "H2" || !produceFocus.visible) throw new Error("Produce tab did not move focus into its content: " + JSON.stringify(produceFocus));
     if (!/104 verified videos/.test(sourceDiagnostics.video || "")) throw new Error("Verified video register not loaded: " + JSON.stringify(sourceDiagnostics));
     await page.waitForFunction(() => {
       const dj = document.querySelector("#djIntro")?.value || "";
