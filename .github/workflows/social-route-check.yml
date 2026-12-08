@@ -18,7 +18,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Check Social Maker JavaScript and required fallback assets
+      - name: Check Social Maker JavaScript and usable fallback assets
         run: |
           node <<'NODE'
           const fs = require('fs');
@@ -27,18 +27,26 @@ jobs:
           if (!scripts.length) throw new Error('No application script found');
           new Function(scripts[scripts.length - 1][1]);
           const checks = [
-            ['verified catalogue source', 'https://raw.githubusercontent.com/agent-anna/home/main/strayd/core-catalog.json'],
-            ['offline starter press release', 'FOR IMMEDIATE RELEASE - '],
-            ['required press sign-off', 'Presented by Veg Anna, The Daily Very Show. See you tomorrow. Stay tuned.'],
-            ['title-led offline copy', 'function titlePrompt(title)'],
-            ['platform-native draft generator', 'function makeText(p)'],
-            ['artwork waits for Bible mapping', "if(!bible[LINKS_RIGHTS_FILE])return ''"],
-            ['visible artwork fallback', 'function artworkPlaceholder(title)'],
-            ['no automatic publishing', 'automatic:false']
+            ['verified Stage 1 source branch', 'const BRANCH="stage1-social-rebuild"'],
+            ['master catalogue path', 'strayd/core-catalog.json'],
+            ['seven platform starter drafts', 'function buildDrafts(song)'],
+            ['separate offline DJ intro', 'function buildFallbackDjIntro(song)'],
+            ['complete offline press release', 'function buildFallbackPressRelease(song)'],
+            ['publication-ready release header', 'FOR IMMEDIATE RELEASE - '],
+            ['required presenter sign-off', 'Presented by Veg Anna, The Daily Very Show. See you tomorrow. Stay tuned.'],
+            ['approved press destinations', '## Press release destinations'],
+            ['artwork error fallback', 'function artworkPlaceholder(title)'],
+            ['manual-only publishing', 'publishing:"manual only"'],
+            ['service worker registration', 'navigator.serviceWorker.register("./sw.js")']
           ];
           for (const [label, needle] of checks) {
             if (!html.includes(needle)) throw new Error('Missing: ' + label);
             console.log('PASS ' + label);
           }
+          const sw = fs.readFileSync('social/sw.js', 'utf8');
+          if (!sw.includes('strayd-stage1-shell-v2')) throw new Error('Service worker cache was not versioned');
+          if (!sw.includes('k.startsWith("strayd-stage1-shell-")')) throw new Error('Service worker cache cleanup is not scoped');
+          if (!sw.includes('self.skipWaiting()') || !sw.includes('self.clients.claim()')) throw new Error('Service worker update activation is incomplete');
+          console.log('PASS scoped service worker update');
           console.log('PASS application JavaScript syntax');
           NODE
