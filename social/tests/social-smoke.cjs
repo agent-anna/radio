@@ -10,8 +10,9 @@ const { chromium } = require("playwright");
   page.on("pageerror", error => errors.push(error.message));
   try {
     await page.goto("http://127.0.0.1:8000/social/", { waitUntil: "domcontentloaded" });
-    await page.waitForFunction(() => /Catalogue:\s*124 songs/.test(document.querySelector("#catalogueCount")?.textContent || "") || /Source loading needs attention/.test(document.querySelector("#sourceStatus")?.textContent || ""), null, { timeout: 30000 });
-    if (!/Catalogue:\s*124 songs/.test(await page.locator("#catalogueCount").innerText())) throw new Error("Catalogue loading failed: " + await page.locator("#sourceStatus").innerText());
+    await page.waitForTimeout(7000);
+    const bootDiagnostics = await page.evaluate(() => ({catalogue:document.querySelector("#catalogueCount")?.textContent,source:document.querySelector("#sourceStatus")?.textContent,voice:document.querySelector("#voiceStatus")?.textContent}));
+    if (!/Catalogue:\s*124 songs/.test(bootDiagnostics.catalogue || "")) throw new Error("Catalogue loading failed: " + JSON.stringify({bootDiagnostics,errors,failedRequests}));
     const sourceDiagnostics = await page.evaluate(() => ({source:document.querySelector("#sourceStatus")?.textContent,video:document.querySelector("#videoCount")?.textContent,refs:document.querySelector("#referenceStatus")?.innerText}));
     await page.locator('[data-tab-target="configure"]').click();
     await page.waitForFunction(() => document.querySelectorAll("#voiceSelect option").length > 0, null, { timeout: 20000 });
