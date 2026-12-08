@@ -5,6 +5,8 @@ const { chromium } = require("playwright");
   const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
   const page = await context.newPage();
   const errors = [];
+  const failedRequests = [];
+  page.on("requestfailed", request => failedRequests.push({url:request.url(),error:request.failure()?.errorText}));
   page.on("pageerror", error => errors.push(error.message));
   try {
     await page.goto("http://127.0.0.1:8000/social/", { waitUntil: "domcontentloaded" });
@@ -26,7 +28,7 @@ const { chromium } = require("playwright");
       complete: img.complete
     }));
     if (!cover.complete || cover.naturalWidth < 1 || cover.visibility === "hidden" || cover.src.startsWith("data:")) {
-      throw new Error("Original cover art did not load: " + JSON.stringify(cover));
+      throw new Error("Original cover art did not load: " + JSON.stringify({...cover,originalSrc:await page.locator("#songDetails img").getAttribute("data-original-src"),failedRequests}));
     }
     const videoLinks = await page.locator("#songDetails a[href*='youtube.com/watch']").count();
     if (videoLinks !== 1) throw new Error("Selected catalogue release is missing its verified YouTube link.");
