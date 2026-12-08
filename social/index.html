@@ -106,7 +106,7 @@ function artworkPlaceholder(title){
 }
 function selectSong(id){selected=catalogue.songs.find(s=>s.id===id);if(!selected)return;$("songSelect").value=id;
  const rights=sources["bible/references/STRAYD-LINKS-AND-RIGHTS.md"].text,art=selected.art?resolveLegacyUrl(selected.art,rights):"";
- const image=art?"<img referrerpolicy='no-referrer' decoding='async' src='"+safe(art)+"' alt='Artwork for "+safe(selected.title)+"'>":"<img src='"+artworkPlaceholder(selected.title)+"' alt='STRAYD artwork placeholder for "+safe(selected.title)+"'>";
+ const image=art?"<img data-original-src='"+safe(art)+"' referrerpolicy='no-referrer' decoding='async' src='"+safe(art)+"' alt='Artwork for "+safe(selected.title)+"'>":"<img src='"+artworkPlaceholder(selected.title)+"' alt='STRAYD artwork placeholder for "+safe(selected.title)+"'>";
  const video=verifiedVideos[selected.id];const videoLine=video?"<br><strong>"+(video.trackType==="official-release"?"Official YouTube release":"Artist-approved YouTube video")+"</strong>: <a href='"+safe(video.youtubeUrl||("https://www.youtube.com/watch?v="+video.youtubeVideoId))+"' target='_blank' rel='noopener noreferrer'>Open verified video ↗</a>":"";
  $("songDetails").innerHTML=image+"<div><h3>"+safe(selected.title)+"</h3><div class='meta'>Artist: "+safe(catalogue.artist)+"<br>Catalogue ID: "+safe(selected.id)+"<br>Source type: "+safe(selected.sourceType||"not recorded")+"<br>Original release date: "+safe(selected.releaseDate||"not recorded")+"<br>Promo status: "+safe(selected.promoStatus||"not recorded")+videoLine+"</div><p class='small art-status' id='artStatus' aria-live='polite'>"+(art?"Loading original cover artwork…":"No artwork URL is recorded for this song.")+"</p></div>";
  const cover=$("songDetails").querySelector("img");
