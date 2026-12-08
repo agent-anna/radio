@@ -385,7 +385,6 @@ function allAudioItems(){
   if(outputEnabled("dj")&&$("djIntro").value.trim())items.push({filename:"DJ_ANNA_INTRO",text:speechText($("djIntro").value)});
   if(outputEnabled("press")&&$("pressEditor").value.trim())items.push({filename:"PRESS_RELEASE",text:speechText($("pressEditor").value)});
   return items.filter(x=>x.text);
- });
 }
 let previewUrl="";
 $("previewPress").addEventListener("click",renderPressPreview);
