@@ -17,7 +17,7 @@ const { chromium } = require("playwright");
     await page.locator('[data-tab-target="configure"]').click();
     await page.waitForFunction(() => document.querySelectorAll("#voiceSelect option").length > 0, null, { timeout: 20000 });
     const voiceDiagnostics = await page.evaluate(() => ({count:document.querySelectorAll("#voiceSelect option").length,status:document.querySelector("#voiceStatus")?.textContent,selected:document.querySelector("#voiceSelect")?.value}));
-    if (!voiceDiagnostics.count || !voiceDiagnostics.selected) throw new Error("Voice chooser has no selectable voice: " + JSON.stringify(voiceDiagnostics));
+    if (voiceDiagnostics.count < 300 || !voiceDiagnostics.selected) throw new Error("Full international Neural voice catalogue did not load: " + JSON.stringify(voiceDiagnostics));
     const outputSelectors = await page.evaluate(ids => ids.filter(id => !document.getElementById(id)), ["outPress","outTiktok","outX","outYoutube","outInstagram","outFacebook","outReels","outShorts","outDj"]);
     if (outputSelectors.length) throw new Error("Missing output selectors: " + outputSelectors.join(", "));
     await page.locator('[data-tab-target="produce"]').click();
