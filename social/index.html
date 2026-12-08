@@ -385,6 +385,12 @@ function allAudioItems(){
   if(outputEnabled("press")&&$("pressEditor").value.trim())items.push({filename:"PRESS_RELEASE",text:speechText($("pressEditor").value)});
   return items.filter(x=>x.text);
 }
+function renderPressPreview(){
+ const text=$("pressEditor").value.trim(),wrap=$("pressPreviewWrap"),page=$("pressPreview"),fit=$("pressFit");
+ if(!text){fit.textContent="Add press release text before previewing.";wrap.hidden=true;return;}
+ page.textContent=text;wrap.hidden=false;page.scrollTop=0;
+ requestAnimationFrame(()=>{const total=page.scrollHeight,onePage=page.clientHeight,pages=Math.max(1,Math.ceil(total/onePage));fit.textContent=total<=onePage+2?"Measured: fits within one A4 page.":"Measured: approximately "+pages+" A4 pages. Review the full preview before printing.";});
+}
 let previewUrl="";
 $("previewPress").addEventListener("click",renderPressPreview);
 $("printPress").addEventListener("click",()=>{if($("pressPreviewWrap").hidden)renderPressPreview();if(!$("pressEditor").value.trim())return;window.print();});
