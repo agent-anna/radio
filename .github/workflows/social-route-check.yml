@@ -4,12 +4,14 @@ on:
     paths:
       - "social/index.html"
       - "social/sw.js"
+      - "social/tests/**"
       - ".github/workflows/social-route-check.yml"
   push:
     branches: [main]
     paths:
       - "social/index.html"
       - "social/sw.js"
+      - "social/tests/**"
 jobs:
   check:
     runs-on: ubuntu-latest
@@ -18,7 +20,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Check Social Maker JavaScript and usable fallback assets
+      - name: Check Social Maker JavaScript and required fallback assets
         run: |
           node <<'NODE'
           const fs = require('fs');
@@ -50,3 +52,18 @@ jobs:
           console.log('PASS scoped service worker update');
           console.log('PASS application JavaScript syntax');
           NODE
+      - name: Install browser test dependency
+        run: npm install --no-save playwright
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Start local site
+        run: |
+          python3 -m http.server 8000 --bind 127.0.0.1 >/tmp/social-http.log 2>&1 &
+          for i in {1..30}; do
+            if curl -fsS http://127.0.0.1:8000/social/ >/dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/social-http.log
+          exit 1
+      - name: Browser test catalogue, artwork, offline copy and mobile layout
+        run: node social/tests/social-smoke.cjs

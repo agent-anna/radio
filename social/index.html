@@ -147,7 +147,7 @@ function buildFallbackDjIntro(song){
  return "Hello, I'm Veg Anna, and this is The Daily Very Show. Today's STRAYD spotlight is “"+title+"” by "+artist+". Before you listen, take a moment with the title: "+angle+". Keep your first impression in mind, then let the song make its own case. Discover the music and explore the wider STRAYD catalogue at "+radioUrl+". I'm Veg Anna - stay with us for the next daily discovery.";
 }
 function buildFallbackPressRelease(song){
- const title=song.title,artist=catalogue.artist||"Martin Strayd",date=new Intl.DateTimeFormat("en-US",{month:"long",day:"2-digit",year:"numeric"}).format(new Date());
+ const title=song.title,artist=catalogue.artist||"Martin Strayd",date=new Intl.DateTimeFormat("en-US",{timeZone:"Asia/Bangkok",month:"long",day:"2-digit",year:"numeric"}).format(new Date());
  const profile=sources["bible/references/ARTIST-AND-RADIO-PROFILE.md"]?.text||"",rights=sources["bible/references/STRAYD-LINKS-AND-RIGHTS.md"]?.text||"";
  const bio=readProfileSection(profile,"Artist biography"),reach=readProfileSection(profile,"Verified world radio reach");
  const confirmed=$("angle").value.trim();
