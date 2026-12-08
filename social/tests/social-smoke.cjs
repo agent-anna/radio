@@ -8,7 +8,9 @@ const { chromium } = require("playwright");
   page.on("pageerror", error => errors.push(error.message));
   try {
     await page.goto("http://127.0.0.1:8000/social/", { waitUntil: "domcontentloaded" });
-    await page.waitForFunction(() => /Catalogue:\s*124 songs/.test(document.querySelector("#catalogueCount")?.textContent || "") && /120 verified videos/.test(document.querySelector("#videoCount")?.textContent || ""), null, { timeout: 30000 });
+    await page.waitForFunction(() => /Catalogue:\s*124 songs/.test(document.querySelector("#catalogueCount")?.textContent || ""), null, { timeout: 30000 });
+    const sourceDiagnostics = await page.evaluate(() => ({source:document.querySelector("#sourceStatus")?.textContent,video:document.querySelector("#videoCount")?.textContent,refs:document.querySelector("#referenceStatus")?.innerText}));
+    if (!/120 verified videos/.test(sourceDiagnostics.video || "")) throw new Error("Verified video register not loaded: " + JSON.stringify(sourceDiagnostics));
     await page.waitForFunction(() => {
       const dj = document.querySelector("#djIntro")?.value || "";
       const press = document.querySelector("#pressEditor")?.value || "";
