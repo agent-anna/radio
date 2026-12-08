@@ -46,7 +46,7 @@ jobs:
             console.log('PASS ' + label);
           }
           const sw = fs.readFileSync('social/sw.js', 'utf8');
-          if (!sw.includes('strayd-stage1-shell-v2')) throw new Error('Service worker cache was not versioned');
+          if (!sw.includes('strayd-stage1-shell-v3')) throw new Error('Service worker cache was not versioned');
           if (!sw.includes('k.startsWith("strayd-stage1-shell-")')) throw new Error('Service worker cache cleanup is not scoped');
           if (!sw.includes('self.skipWaiting()') || !sw.includes('self.clients.claim()')) throw new Error('Service worker update activation is incomplete');
           console.log('PASS scoped service worker update');
