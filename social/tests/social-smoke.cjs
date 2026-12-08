@@ -40,6 +40,20 @@ const { chromium } = require("playwright");
     await page.waitForFunction(() => document.querySelectorAll("#voiceSelect option").length > 0, null, { timeout: 20000 });
     const voiceDiagnostics = await page.evaluate(() => ({count:document.querySelectorAll("#voiceSelect option").length,status:document.querySelector("#voiceStatus")?.textContent,selected:document.querySelector("#voiceSelect")?.value}));
     if (voiceDiagnostics.count < 300 || !voiceDiagnostics.selected) throw new Error("Full international Neural voice catalogue did not load: " + JSON.stringify(voiceDiagnostics));
+    const voiceUi = await page.evaluate(() => {
+      const select=document.querySelector("#voiceSelect"),first=select?.options[0];
+      const audio=document.querySelector("#audioPreview"),player=document.querySelector("#playPreview");
+      return {label:document.querySelector("#testVoice")?.textContent.trim(),option:first?.textContent||"",genderFilter:!!document.querySelector("#voiceGender"),audioControls:audio?.hasAttribute("controls"),playButtonVisible:!!player&&!player.hidden&&getComputedStyle(player).display!=="none"};
+    });
+    if (voiceUi.label !== "TEST VOICE" || !voiceUi.genderFilter || !voiceUi.option || /Microsoft/i.test(voiceUi.option) || !/ · .* · (Female|Male)$/.test(voiceUi.option) || voiceUi.audioControls || voiceUi.playButtonVisible) throw new Error("Voice selector presentation is not the simplified name/country/gender layout: " + JSON.stringify(voiceUi));
+    await page.locator("#voiceGender").selectOption("Female");
+    const femaleVoice = await page.locator("#voiceSelect option").first().innerText();
+    if (!/ · .* · Female$/.test(femaleVoice)) throw new Error("Female voice filter did not filter the catalogue.");
+    await page.locator("#voiceGender").selectOption("Male");
+    const maleVoice = await page.locator("#voiceSelect option").first().innerText();
+    if (!/ · .* · Male$/.test(maleVoice)) throw new Error("Male voice filter did not filter the catalogue.");
+    await page.locator("#voiceGender").selectOption("all");
+
     const outputSelectors = await page.evaluate(ids => ids.filter(id => !document.getElementById(id)), ["outPress","outTiktok","outX","outYoutube","outInstagram","outFacebook","outReels","outShorts","outDj"]);
     if (outputSelectors.length) throw new Error("Missing output selectors: " + outputSelectors.join(", "));
     await page.locator('[data-tab-target="produce"]').click();
