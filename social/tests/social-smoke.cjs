@@ -18,9 +18,8 @@ const { chromium } = require("playwright");
     await page.waitForFunction(() => document.querySelectorAll("#voiceSelect option").length > 0, null, { timeout: 20000 });
     const voiceDiagnostics = await page.evaluate(() => ({count:document.querySelectorAll("#voiceSelect option").length,status:document.querySelector("#voiceStatus")?.textContent,selected:document.querySelector("#voiceSelect")?.value}));
     if (!voiceDiagnostics.count || !voiceDiagnostics.selected) throw new Error("Voice chooser has no selectable voice: " + JSON.stringify(voiceDiagnostics));
-    for (const id of ["outPress","outTiktok","outX","outYoutube","outInstagram","outFacebook","outReels","outShorts","outDj"]) {
-      if (!document.getElementById(id)) throw new Error("Missing output selector " + id);
-    }
+    const outputSelectors = await page.evaluate(ids => ids.filter(id => !document.getElementById(id)), ["outPress","outTiktok","outX","outYoutube","outInstagram","outFacebook","outReels","outShorts","outDj"]);
+    if (outputSelectors.length) throw new Error("Missing output selectors: " + outputSelectors.join(", "));
     await page.locator('[data-tab-target="produce"]').click();
     if (!/104 verified videos/.test(sourceDiagnostics.video || "")) throw new Error("Verified video register not loaded: " + JSON.stringify(sourceDiagnostics));
     await page.waitForFunction(() => {
