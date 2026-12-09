@@ -71,6 +71,8 @@ jobs:
             if (!html.includes(needle)) throw new Error('Missing: ' + label);
             console.log('PASS ' + label);
           }
+          if (html.includes('titleEditorial')) throw new Error('Offline copy still contains duplicated code-based title interpretations.');
+          if (!html.includes('readPressAnchor(standard,"Title-led interpretation")')) throw new Error('Offline social starters are not reading the title interpretation from the Bible.');
           const sw = fs.readFileSync('social/sw.js', 'utf8');
           if (!sw.includes('strayd-stage1-shell-v4')) throw new Error('Service worker cache was not versioned for the Neural READ update');
           if (!sw.includes('if(isAppShell)')) throw new Error('App shell is not network-first; stale browser READ code could remain cached.');
