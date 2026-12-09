@@ -262,7 +262,7 @@ const fs = require("node:fs/promises");
       const press = document.querySelector("#pressEditor")?.value || "";
       return press.includes("THE SINGLE OF THE DAY: A DAILY REASON TO LISTEN");
     }, null, { timeout: 15000 });
-    await page.locator('[data-tab-target="production"]').click();
+    await page.locator('[data-tab-target="produce"]').click();
     if (!(await page.locator("#restoreLegacyPress").isVisible())) throw new Error("Legacy press copy was not preserved and exposed for recovery.");
     const migratedPress = await page.locator("#pressEditor").inputValue();
     if (!migratedPress.startsWith("FOR IMMEDIATE RELEASE\n") || !migratedPress.includes("FOUR DECADES OF MUSIC. ONE INDEPENDENT ARTIST.")) throw new Error("An old saved press draft was not upgraded to the daily Single of the Day standard.");
