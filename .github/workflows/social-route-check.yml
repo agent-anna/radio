@@ -35,7 +35,7 @@ jobs:
             ['master catalogue path', 'strayd/core-catalog.json'],
             ['seven platform starter drafts', 'function buildDrafts(song)'],
             ['Bible-defined platform use cases', 'data-platform-usecase='],
-            ['whole-title editorial starter logic', 'function titleEditorial(title)'],
+            ['whole-title editorial starter logic', 'readPressAnchor(standard,"Title-led interpretation")'],
             ['explicit campaign voiceover selector', 'id="singleMp3Asset"'],
             ['song and voice lock for audio exports', 'function campaignAudioIdentity()'],
             ['selected-song lock required for Groq requests', 'if(campaignSong.id!==selected.id)throw Error'],
