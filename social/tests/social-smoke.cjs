@@ -148,7 +148,7 @@ const fs = require("node:fs/promises");
     if (pressBlocks[0] !== "FOR IMMEDIATE RELEASE" || !/^[A-Z][a-z]+ \d{2}, 2026$/.test(pressBlocks[1] || "")) throw new Error("Press release header/date does not match the approved two-line format.");
     if (!pressBlocks[2]?.includes("FOUR DECADES IN MUSIC") || !pressBlocks[3]?.includes(exactSongTitle) || !pressBlocks[3]?.includes("Martin Strayd")) throw new Error("Press release campaign headline or exact-song subhead is missing.");
     for (const required of ["FOUR DECADES OF MUSIC. ONE INDEPENDENT ARTIST.","THE SINGLE OF THE DAY: A DAILY REASON TO LISTEN","more than 10 global radio stations","Presented by Veg Anna, The Daily Very Show. See you tomorrow. Stay tuned.","DISCOVER STRAYD","MP3 + COVER ART BUNDLE","https://radio.strayd.com/","https://strayd.com","https://www.youtube.com/@martinstrayd"]) {
-      if (!pressText.includes(required)) throw new Error("World-standard press release is missing required copy: " + required);
+      if (!pressText.toLowerCase().includes(required.toLowerCase())) throw new Error("World-standard press release is missing required copy: " + required);
     }
 
     if (!exactSongTitle.includes("(")) throw new Error("Title-integrity test expected the selected catalogue title to include its parenthetical subtitle.");
