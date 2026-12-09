@@ -248,7 +248,7 @@ const fs = require("node:fs/promises");
         confirmedAngle: "",
         assets: {},
         djIntro: "Legacy DJ intro for migration test.",
-        press: "FOR IMMEDIATE RELEASE - December 08, 2026\\n\\nOld generic release for migration test.",
+        press: "FOR IMMEDIATE RELEASE - December 08, 2026\n\nOld generic release for migration test.",
         voice: "",
         delivery: "natural",
         approval: "draft - not approved",
@@ -265,7 +265,7 @@ const fs = require("node:fs/promises");
     await page.locator('[data-tab-target="production"]').click();
     if (!(await page.locator("#restoreLegacyPress").isVisible())) throw new Error("Legacy press copy was not preserved and exposed for recovery.");
     const migratedPress = await page.locator("#pressEditor").inputValue();
-    if (!migratedPress.startsWith("FOR IMMEDIATE RELEASE\\n") || !migratedPress.includes("FOUR DECADES OF MUSIC. ONE INDEPENDENT ARTIST.")) throw new Error("An old saved press draft was not upgraded to the daily Single of the Day standard.");
+    if (!migratedPress.startsWith("FOR IMMEDIATE RELEASE\n") || !migratedPress.includes("FOUR DECADES OF MUSIC. ONE INDEPENDENT ARTIST.")) throw new Error("An old saved press draft was not upgraded to the daily Single of the Day standard.");
     const savedStandard = await page.evaluate((songId) => JSON.parse(localStorage.getItem("strayd_stage1_campaign_v1_" + songId) || "{}").press || "", migrationSongId);
     if (!savedStandard.includes("THE SINGLE OF THE DAY: A DAILY REASON TO LISTEN")) throw new Error("The upgraded press release was not saved while preserving the previous copy separately.");
     await page.locator("#restoreLegacyPress").click();
