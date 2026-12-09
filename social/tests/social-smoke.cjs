@@ -146,16 +146,62 @@ const fs = require("node:fs/promises");
     const pressText = await page.locator("#pressEditor").inputValue();
     const pressBlocks = pressText.split(/\n\s*\n/).filter(Boolean);
     if (pressBlocks[0] !== "FOR IMMEDIATE RELEASE" || !/^[A-Z][a-z]+ \d{2}, 2026$/.test(pressBlocks[1] || "")) throw new Error("Press release header/date does not match the approved two-line format.");
-    if (!pressBlocks[2]?.includes("150+ SONGS") || !pressBlocks[3]?.includes(exactSongTitle) || !pressBlocks[3]?.includes("Martin Strayd")) throw new Error("Press release campaign headline or exact-song subhead is missing.");
-    for (const required of ["FOUR DECADES OF MUSIC. ONE INDEPENDENT ARTIST.","THE SINGLE OF THE DAY: A DAILY REASON TO LISTEN","more than 10 global radio stations","Presented by Veg Anna, The Daily Very Show. See you tomorrow. Stay tuned.","DISCOVER STRAYD","MP3 + COVER ART BUNDLE","https://radio.strayd.com/","https://strayd.com","https://www.youtube.com/@martinstrayd"]) {
-      if (!pressText.toLowerCase().includes(required.toLowerCase())) throw new Error("World-standard press release is missing required copy: " + required);
+    const bibleBase = "https://raw.githubusercontent.com/agent-anna/home/stage1-social-rebuild/bible/";
+    const [standardResponse, profileResponse, rightsResponse] = await Promise.all([
+      context.request.get(bibleBase + "standards/PRESS-RELEASE-STANDARD.md"),
+      context.request.get(bibleBase + "references/ARTIST-AND-RADIO-PROFILE.md"),
+      context.request.get(bibleBase + "references/STRAYD-LINKS-AND-RIGHTS.md")
+    ]);
+    if (!standardResponse.ok() || !profileResponse.ok() || !rightsResponse.ok()) throw new Error("The offline release test could not read its canonical Bible sources.");
+    const standard = await standardResponse.text();
+    const profile = await profileResponse.text();
+    const rights = await rightsResponse.text();
+    function bibleSection(source, heading) {
+      const lines = source.split("\n"), start = lines.findIndex(line => line.trim() === "## " + heading);
+      if (start < 0) return "";
+      const out = [];
+      for (const line of lines.slice(start + 1)) { if (line.trim().startsWith("## ")) break; if (line.trim()) out.push(line.trim()); }
+      return out.join(" ").trim();
     }
-    const approvedStandfirst = "A growing radio presence, a remarkable independent catalogue and a daily invitation to discover something unexpected: Australian artist Martin Strayd is putting his music in front of the world one song at a time.";
-    if (pressBlocks[4] !== approvedStandfirst) throw new Error("The offline press release standfirst does not match the approved campaign copy.");
-    if (!pressText.includes("What happens when an artist with more than four decades in music decides that the world should discover his catalogue one track at a time?")) throw new Error("The approved press-release opening question is missing.");
-    if (!pressText.includes("The complete title is presented as the artist’s work; its interpretation is left open to the listener.")) throw new Error("The title-led open-interpretation wording is missing.");
-    if (/\bStandfirst\s*:/i.test(pressText)) throw new Error("The visible press release must not print a Standfirst label.");
-
+    function bibleAnchor(label) {
+      const lines = standard.split("\n"), section = lines.findIndex(line => line.trim() === "## Approved daily copy anchors");
+      if (section < 0) return "";
+      const start = lines.findIndex((line, i) => i > section && line.trim() === "**" + label + "**");
+      if (start < 0) return "";
+      const value = lines.slice(start + 1).find(line => line.trim())?.trim() || "";
+      return value.startsWith('"') && value.endsWith('"') ? value.slice(1, -1).trim() : "";
+    }
+    const releaseMarker = bibleAnchor("Release marker");
+    const songSubhead = bibleAnchor("Song subhead template").replace("[exact complete song title]", "“" + exactSongTitle + "”");
+    const headline = bibleAnchor("Campaign headline");
+    const standfirst = bibleAnchor("Approved standfirst");
+    const opening = bibleAnchor("Opening question");
+    const intro = bibleAnchor("STRAYD introduction");
+    const discovery = bibleAnchor("Campaign statement");
+    const dailySeriesIntro = bibleAnchor("Single of the Day framing");
+    const listeningInvitation = bibleAnchor("Listening invitation");
+    const interpretation = bibleAnchor("Title-led interpretation");
+    const artistHeading = bibleAnchor("Artist section heading");
+    const singleHeading = bibleAnchor("Single of the Day section heading");
+    const signoff = bibleAnchor("Presenter sign-off");
+    const closing = bibleAnchor("Daily closing invitation");
+    const discoverHeading = bibleAnchor("Discovery destinations heading");
+    const singleLabel = bibleAnchor("Today's Single label");
+    const artistBio = bibleSection(profile, "Artist biography");
+    const catalogueScale = bibleSection(profile, "Verified catalogue scale");
+    const radioReach = bibleSection(profile, "Verified world radio reach");
+    const ownership = bibleSection(profile, "Approved ownership wording");
+    const ownershipFooter = bibleSection(rights, "Ownership footer");
+    const pressDestinations = bibleSection(rights, "Press release destinations");
+    const destinationUrls = [...pressDestinations.matchAll(/https?:\/\/\S+/g)].map(match => match[0]);
+    if (!catalogueScale.toLowerCase().includes("150+ songs")) throw new Error("The artist profile does not contain the 150+ song catalogue statement.");
+    if (pressBlocks[0] !== releaseMarker || pressBlocks[2] !== headline || pressBlocks[3] !== songSubhead) throw new Error("Press release headline or exact-song subhead does not match the Bible.");
+    if (pressBlocks[4] !== standfirst) throw new Error("The offline press release standfirst does not match the Bible.");
+    if (pressBlocks[5] !== opening || pressBlocks[6] !== intro || pressBlocks[8] !== discovery) throw new Error("The offline press release opening does not match the Bible.");
+    for (const required of [releaseMarker, songSubhead, artistHeading, artistBio, radioReach, ownership, singleHeading, dailySeriesIntro, interpretation, listeningInvitation, signoff, discoverHeading, singleLabel, closing, ownershipFooter, ...destinationUrls]) {
+      if (!pressText.toLowerCase().includes(required.toLowerCase())) throw new Error("World-standard press release is missing Bible/profile content: " + required);
+    }
+    if (/^\s*Standfirst\s*:/im.test(pressText)) throw new Error("The visible press release must not print a Standfirst label.");
 
     if (!exactSongTitle.includes("(")) throw new Error("Title-integrity test expected the selected catalogue title to include its parenthetical subtitle.");
     if (![starterCopy, starterExtras].every(value => value.includes(exactSongTitle))) throw new Error("Offline starter copy did not preserve the complete catalogue title.");
