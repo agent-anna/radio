@@ -1,8 +1,9 @@
 const { chromium } = require("playwright");
+const fs = require("node:fs/promises");
 
 (async () => {
   const browser = await chromium.launch({ headless: true });
-  const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, acceptDownloads: true });
   const page = await context.newPage();
   const errors = [];
   const failedRequests = [];
@@ -162,6 +163,19 @@ const { chromium } = require("playwright");
       return { total: urls.length, loaded: results.filter(Boolean).length, failed: urls.filter((url, i) => !results[i]).slice(0, 12) };
     });
     if (artworkAudit.loaded !== artworkAudit.total) throw new Error("Catalogue artwork audit failed: " + JSON.stringify(artworkAudit));
+    const platformPdfButton=page.locator("[data-pdf]").first();
+    const platformPdfDownloadPromise=page.waitForEvent("download",{timeout:10000});
+    await platformPdfButton.click();
+    const platformPdfDownload=await platformPdfDownloadPromise;
+    const platformPdfPath=await platformPdfDownload.path();
+    const platformPdfBytes=await fs.readFile(platformPdfPath);
+    if(platformPdfBytes.subarray(0,8).toString("ascii")!=="%PDF-1.4" || !platformPdfBytes.subarray(-20).toString("ascii").includes("%%EOF")) throw new Error("Platform SAVE PDF did not produce a valid PDF file.");
+    if(!platformPdfDownload.suggestedFilename().endsWith(".pdf")) throw new Error("Platform PDF filename did not end in .pdf.");
+    const pressPdfDownloadPromise=page.waitForEvent("download",{timeout:10000});
+    await page.locator("#pdfPress").click();
+    const pressPdfDownload=await pressPdfDownloadPromise;
+    const pressPdfBytes=await fs.readFile(await pressPdfDownload.path());
+    if(pressPdfBytes.subarray(0,8).toString("ascii")!=="%PDF-1.4" || !pressPdfBytes.subarray(-20).toString("ascii").includes("%%EOF")) throw new Error("Press release SAVE PDF did not produce a valid PDF file.");
     await page.locator("#previewPress").click();
     await page.locator("#pressPreviewWrap").waitFor({ state: "visible" });
     const preview = await page.locator("#pressPreview").innerText();
@@ -181,7 +195,8 @@ const { chromium } = require("playwright");
       verifiedVideos: 104,
       platformDrafts: assets,
       djIntro: "populated",
-      pressRelease: "populated and previewed",
+      pressRelease: "populated, previewed and exported as a real PDF",
+      pdfExport: "platform PDF and press-release PDF downloaded and passed PDF signature checks",
       artwork: "original cover loaded (" + cover.naturalWidth + "px); catalogue audit " + artworkAudit.loaded + "/" + artworkAudit.total,
       verifiedReleaseLink: "present",
       mobile: "PASS",
