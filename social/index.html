@@ -273,7 +273,7 @@ function voiceSearchRender(){
   return (gender==="all"||sex===gender)&&(name+" "+country+" "+sex+" "+v.LocaleName+" "+v.Locale).toLowerCase().includes(q);
  });
  const selected=edgeVoiceList.find(v=>v.ShortName===old);
- const choices=selected&&!filtered.some(v=>v.ShortName===old)?[selected,...filtered]:filtered;
+ const choices=selected&&!filtered.some(v=>v.ShortName===old)?[...filtered,selected]:filtered;
  sel.innerHTML=choices.map(v=>{
   const name=voiceChoiceName(v),country=voiceChoiceCountry(v),sex=v.Gender==="Female"?"Female":v.Gender==="Male"?"Male":"Not specified";
   const pinned=v.ShortName===old&&!filtered.some(item=>item.ShortName===old);
