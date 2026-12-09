@@ -160,6 +160,16 @@ function readProfileSection(text,heading){
  const out=[];for(let i=start+1;i<lines.length&&!/^##\s/.test(lines[i]);i++)if(lines[i].trim())out.push(lines[i].trim());
  return out.join(" ").replace(/\s+/g," ").trim();
 }
+function readPressAnchor(standard,label){
+ const lines=String(standard||"").split("\n");
+ const section=lines.findIndex(line=>line.trim()==="## Approved daily copy anchors");
+ if(section<0)return "";
+ const start=lines.findIndex((line,index)=>index>section&&line.trim()==="**"+label+"**");
+ if(start<0)return "";
+ const value=lines.slice(start+1).find(line=>line.trim())?.trim()||"";
+ const match=value.match(/^"([\s\S]*)"$/);
+ return match?match[1].trim():"";
+}
 function pressDestinations(rights){
  const text=String(rights||""),start=text.indexOf("## Press release destinations");
  if(start<0)return "";
@@ -174,36 +184,63 @@ function buildFallbackDjIntro(song){
 function buildFallbackPressRelease(song){
  const title=String(song.title||"").trim(),artist=catalogue.artist||"Martin Strayd";
  const date=new Intl.DateTimeFormat("en-US",{timeZone:"Asia/Bangkok",month:"long",day:"2-digit",year:"numeric"}).format(new Date());
- const profile=sources["bible/references/ARTIST-AND-RADIO-PROFILE.md"]?.text||"",rights=sources["bible/references/STRAYD-LINKS-AND-RIGHTS.md"]?.text||"";
- const bio=readProfileSection(profile,"Artist biography").replace(/\s*He retains ownership of his masters and publishing\.?$/i,""),reach=readProfileSection(profile,"Verified world radio reach");
- const confirmed=$("angle").value.trim(),genericAngle=/title-led editorial exploration grounded only/i.test(confirmed),songContext=(!genericAngle&&confirmed)||String(song.description||"").trim()||titleEditorial(title);
+ const profile=sources["bible/references/ARTIST-AND-RADIO-PROFILE.md"]?.text||"";
+ const rights=sources["bible/references/STRAYD-LINKS-AND-RIGHTS.md"]?.text||"";
+ const standard=sources["bible/standards/PRESS-RELEASE-STANDARD.md"]?.text||"";
+ const anchor=label=>readPressAnchor(standard,label);
+ const releaseMarker=anchor("Release marker");
+ const campaignHeadline=anchor("Campaign headline");
+ const songSubhead=anchor("Song subhead template").replace("[exact complete song title]","“"+title+"”");
+ const opening=anchor("Opening question");
+ const introduction=anchor("STRAYD introduction");
+ const standfirst=anchor("Approved standfirst");
+ const framing=anchor("Daily feature intro").replace("[exact complete title]","“"+title+"”");
+ const discovery=anchor("Campaign statement");
+ const titleInterpretation=anchor("Title-led interpretation");
+ const dailyReturn=anchor("Daily return");
+ const dailySeriesIntro=anchor("Single of the Day framing");
+ const listeningInvitation=anchor("Listening invitation");
+ const artistHeading=anchor("Artist section heading");
+ const singleHeading=anchor("Single of the Day section heading");
+ const closingInvitation=anchor("Daily closing invitation");
+ const presenterSignoff=anchor("Presenter sign-off");
+ const discoveryHeading=anchor("Discovery destinations heading");
+ const singleLabel=anchor("Today's Single label");
+ const bio=readProfileSection(profile,"Artist biography").replace(/\s*He retains ownership of his masters and publishing\.?$/i,"");
+ const reach=readProfileSection(profile,"Verified world radio reach");
+ const ownership=readProfileSection(profile,"Approved ownership wording");
+ const ownershipFooter=readProfileSection(rights,"Ownership footer");
+ const confirmed=$("angle").value.trim(),genericAngle=/title-led editorial exploration grounded only/i.test(confirmed);
+ const songContext=(!genericAngle&&confirmed)||String(song.description||"").trim()||titleEditorial(title);
  const destinationBlock=pressDestinations(rights).replace(/^SUPPORT & EXPLORE STRAYD\s*/,"").trim();
  const verifiedVideo=verifiedVideos[song.id];
  const destinations=[verifiedVideo?.youtubeUrl?"OFFICIAL SINGLE VIDEO: "+verifiedVideo.youtubeUrl:"",destinationBlock].filter(Boolean).join("\n");
+ const required=[releaseMarker,campaignHeadline,songSubhead,opening,introduction,standfirst,framing,discovery,titleInterpretation,dailyReturn,dailySeriesIntro,listeningInvitation,artistHeading,singleHeading,closingInvitation,presenterSignoff,discoveryHeading,singleLabel,bio,reach,ownership,ownershipFooter];
+ if(required.some(value=>!String(value||"").trim()))throw Error("The Bible's daily press-release standard or artist profile is incomplete. The offline release was not replaced.");
  const paragraphs=[
-  "FOR IMMEDIATE RELEASE",
+  releaseMarker,
   date,
-  "ONE ARTIST. FOUR DECADES IN MUSIC. A NEW STRAYD DISCOVERY EVERY DAY.",
-  artist+"’s “"+title+"” takes the spotlight in an international daily music-discovery series.",
-  "A growing radio presence, a remarkable independent catalogue and a daily invitation to discover something unexpected: Australian artist Martin Strayd is putting his music in front of the world one song at a time.",
-  "What happens when an artist with more than four decades in music decides that the world should discover his catalogue one track at a time?",
-  "Meet STRAYD - and the Single of the Day.",
-  "Today’s featured song is “"+title+"”, part of an ongoing daily spotlight presented by The Daily Very Show with Veg Anna on DVS Radio. Each day brings another STRAYD selection into focus: a fresh opportunity for listeners, presenters, music fans and curious discoverers to encounter a different part of an extensive independent catalogue.",
-  "This is not simply another song announcement. It is a continuing discovery campaign built around a simple idea: great music deserves more than one moment of attention.",
-  "FOUR DECADES OF MUSIC. ONE INDEPENDENT ARTIST.",
+  campaignHeadline,
+  songSubhead,
+  standfirst,
+  opening,
+  introduction,
+  framing,
+  discovery,
+  artistHeading,
   bio,
-  reach+" He retains ownership of his masters and publishing, keeping control of the music, the catalogue and the decisions surrounding its use.",
-  "THE SINGLE OF THE DAY: A DAILY REASON TO LISTEN",
-  "The Single of the Day gives one selected STRAYD song its own moment in the spotlight. Rather than treating a catalogue as an archive, the series turns it into a living programme of discovery.",
-  "Today’s selection is “"+title+"”. "+songContext+" The complete title is presented as the artist’s work; its interpretation is left open to the listener. No manufactured backstory is required. The invitation is to listen, make up your own mind and discover what else is waiting in the STRAYD catalogue.",
-  "Tomorrow brings another selection. Another title. Another opportunity to discover the music.",
-  "Presented by Veg Anna, The Daily Very Show. See you tomorrow. Stay tuned.",
-  "DISCOVER STRAYD",
-  "TODAY’S SINGLE OF THE DAY",
+  reach+" "+ownership,
+  singleHeading,
+  dailySeriesIntro,
+  "Today’s selection is “"+title+"”. "+songContext+" "+titleInterpretation+" "+listeningInvitation,
+  dailyReturn,
+  presenterSignoff,
+  discoveryHeading,
+  singleLabel,
   "“"+title+"” - Martin Strayd",
   destinations,
-  "A new day. A new STRAYD discovery. See you tomorrow.",
-  "© Martin Strayd - All music written and owned by the artist."
+  closingInvitation,
+  ownershipFooter
  ];
  return paragraphs.filter(Boolean).join("\n\n");
 }
@@ -243,9 +280,9 @@ updateOutputVisibility();refreshSingleMp3AssetOptions();}
 function updateCount(el){const p=platforms.find(x=>x.id===el.dataset.asset),rule=platformRule(p);$("count_"+p.id).textContent=el.value.length+" characters"+(rule.limit?" · max "+rule.limit:"")}
 function currentValues(){const values={};platforms.forEach(p=>{const el=$("asset_"+p.id);values[p.id]=el?el.value:""});return values}
 let saveTimer=null;function scheduleSave(){clearTimeout(saveTimer);saveTimer=setTimeout(saveDraft,350)}
-function draftPayload(){return{schemaVersion:1,pressTemplateVersion:2,savedAt:new Date().toISOString(),songId:selected?.id||null,objective:$("objective").value,confirmedAngle:$("angle").value,assets:currentValues(),djIntro:$("djIntro")?.value||"",press:$("pressEditor")?.value||"",voice:$("voiceSelect")?.value||"",delivery:$("delivery")?.value||"natural",approval:"draft - not approved",publishing:"manual only"}}
+function draftPayload(){return{schemaVersion:1,pressTemplateVersion:3,savedAt:new Date().toISOString(),songId:selected?.id||null,objective:$("objective").value,confirmedAngle:$("angle").value,assets:currentValues(),djIntro:$("djIntro")?.value||"",press:$("pressEditor")?.value||"",voice:$("voiceSelect")?.value||"",delivery:$("delivery")?.value||"natural",approval:"draft - not approved",publishing:"manual only"}}
 function saveDraft(){if(!selected)return;try{localStorage.setItem(DRAFT_KEY+"_"+selected.id,JSON.stringify(draftPayload()));localStorage.setItem(DRAFT_KEY+"_last",selected.id);$("saveStatus").textContent="Saved on this device at "+new Date().toLocaleTimeString()+". No online upload.";$("cacheState").textContent="Local save: active"}catch(e){$("saveStatus").textContent="Could not save locally: "+e.message}}
-function restoreDraft(songId){try{const targetId=songId||localStorage.getItem(DRAFT_KEY+"_last");if(!targetId)return false;const raw=localStorage.getItem(DRAFT_KEY+"_"+targetId);if(!raw)return false;const d=JSON.parse(raw);if(!d.songId||!catalogue.songs.some(s=>s.id===d.songId))return false;selected=catalogue.songs.find(s=>s.id===d.songId);selectSong(d.songId);$("objective").value=d.objective||"discovery";$("angle").value=d.confirmedAngle||"";renderAssets(d.assets||buildDrafts(selected));$("djIntro").value=d.djIntro||"";const savedPress=String(d.press||""),hasDailyStandard=savedPress.startsWith("FOR IMMEDIATE RELEASE\n")&&savedPress.includes("FOUR DECADES OF MUSIC. ONE INDEPENDENT ARTIST.")&&savedPress.includes("THE SINGLE OF THE DAY: A DAILY REASON TO LISTEN")&&savedPress.includes("DISCOVER STRAYD");if(hasDailyStandard){$("pressEditor").value=savedPress;}else{if(savedPress)localStorage.setItem(DRAFT_KEY+"_legacy_press_"+d.songId,savedPress);$("pressEditor").value=buildFallbackPressRelease(selected);d.press=$("pressEditor").value;d.pressTemplateVersion=2;localStorage.setItem(DRAFT_KEY+"_"+d.songId,JSON.stringify(d));$("saveStatus").textContent="Restored saved campaign and upgraded its press release to the current Single of the Day standard. Previous press copy is preserved locally; use VIEW PREVIOUS PRESS COPY if needed.";}const legacy=localStorage.getItem(DRAFT_KEY+"_legacy_press_"+d.songId);$("restoreLegacyPress").hidden=!legacy;if(d.voice){localStorage.setItem("strayd_stage1_voice",d.voice);if(edgeVoiceList.some(v=>v.ShortName===d.voice))$("voiceSelect").value=d.voice;}if(d.delivery){$("delivery").value=d.delivery;localStorage.setItem("strayd_stage1_delivery",d.delivery);}if(hasDailyStandard)$("saveStatus").textContent="Restored saved campaign from "+new Date(d.savedAt).toLocaleString();return true}catch(e){$("saveStatus").textContent="Saved draft could not be read: "+e.message;return false}}
+function restoreDraft(songId){try{const targetId=songId||localStorage.getItem(DRAFT_KEY+"_last");if(!targetId)return false;const raw=localStorage.getItem(DRAFT_KEY+"_"+targetId);if(!raw)return false;const d=JSON.parse(raw);if(!d.songId||!catalogue.songs.some(s=>s.id===d.songId))return false;selected=catalogue.songs.find(s=>s.id===d.songId);selectSong(d.songId);$("objective").value=d.objective||"discovery";$("angle").value=d.confirmedAngle||"";renderAssets(d.assets||buildDrafts(selected));$("djIntro").value=d.djIntro||"";const savedPress=String(d.press||""),pressStandard=sources["bible/standards/PRESS-RELEASE-STANDARD.md"]?.text||"",releaseMarker=readPressAnchor(pressStandard,"Release marker"),discoverHeading=readPressAnchor(pressStandard,"Discovery destinations heading"),hasDailyStandard=d.pressTemplateVersion===3&&!!releaseMarker&&!!discoverHeading&&savedPress.startsWith(releaseMarker+"\n")&&savedPress.includes(discoverHeading);if(hasDailyStandard){$("pressEditor").value=savedPress;}else{if(savedPress)localStorage.setItem(DRAFT_KEY+"_legacy_press_"+d.songId,savedPress);$("pressEditor").value=buildFallbackPressRelease(selected);d.press=$("pressEditor").value;d.pressTemplateVersion=3;localStorage.setItem(DRAFT_KEY+"_"+d.songId,JSON.stringify(d));$("saveStatus").textContent="Restored saved campaign and upgraded its press release to the current Single of the Day standard. Previous press copy is preserved locally; use VIEW PREVIOUS PRESS COPY if needed.";}const legacy=localStorage.getItem(DRAFT_KEY+"_legacy_press_"+d.songId);$("restoreLegacyPress").hidden=!legacy;if(d.voice){localStorage.setItem("strayd_stage1_voice",d.voice);if(edgeVoiceList.some(v=>v.ShortName===d.voice))$("voiceSelect").value=d.voice;}if(d.delivery){$("delivery").value=d.delivery;localStorage.setItem("strayd_stage1_delivery",d.delivery);}if(hasDailyStandard)$("saveStatus").textContent="Restored saved campaign from "+new Date(d.savedAt).toLocaleString();return true}catch(e){$("saveStatus").textContent="Saved draft could not be read: "+e.message;return false}}
 const outputCheckboxes={press:'outPress',tiktok:'outTiktok',x:'outX',youtube:'outYoutube',instagram:'outInstagram',facebook:'outFacebook',reels:'outReels',shorts:'outShorts',dj:'outDj'};
 function outputEnabled(id){const key=outputCheckboxes[id];return !key||$(key)?.checked!==false}
 function updateOutputVisibility(){platforms.forEach(p=>{const card=document.querySelector('[data-platform-card='+CSS.escape(p.id)+']');if(card)card.hidden=!outputEnabled(p.id)});if($('djAssetPanel'))$('djAssetPanel').hidden=!outputEnabled('dj');if($('pressAssetPanel'))$('pressAssetPanel').hidden=!outputEnabled('press');refreshSingleMp3AssetOptions()}
