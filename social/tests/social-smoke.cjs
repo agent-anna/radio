@@ -67,7 +67,7 @@ const { chromium } = require("playwright");
         dispatchUsesCampaignVoice: script.includes("voice:campaign.voice"),
         mp3UsesFrozenVoice: script.includes('voice:lock.voice'),
         selectedAssetMp3: script.includes('id=$("singleMp3Asset").value') && !script.includes("const first=allAudioItems()[0]"),
-        manualDownloadLink: script.includes('id="ttsDownloadLink"') && script.includes('link.download=name')
+        manualDownloadLink: !!document.getElementById("ttsDownloadLink") && script.includes('link.download=name')
       };
     });
     if (voiceImplementation.browserSpeech || !voiceImplementation.readUsesNeural || !voiceImplementation.campaignSongAndVoiceLocked || !voiceImplementation.dispatchUsesCampaignVoice || !voiceImplementation.mp3UsesFrozenVoice || !voiceImplementation.selectedAssetMp3 || !voiceImplementation.manualDownloadLink) {
