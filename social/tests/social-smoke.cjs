@@ -150,6 +150,12 @@ const fs = require("node:fs/promises");
     for (const required of ["FOUR DECADES OF MUSIC. ONE INDEPENDENT ARTIST.","THE SINGLE OF THE DAY: A DAILY REASON TO LISTEN","more than 10 global radio stations","Presented by Veg Anna, The Daily Very Show. See you tomorrow. Stay tuned.","DISCOVER STRAYD","MP3 + COVER ART BUNDLE","https://radio.strayd.com/","https://strayd.com","https://www.youtube.com/@martinstrayd"]) {
       if (!pressText.toLowerCase().includes(required.toLowerCase())) throw new Error("World-standard press release is missing required copy: " + required);
     }
+    const approvedStandfirst = "A growing radio presence, a remarkable independent catalogue and a daily invitation to discover something unexpected: Australian artist Martin Strayd is putting his music in front of the world one song at a time.";
+    if (pressBlocks[4] !== approvedStandfirst) throw new Error("The offline press release standfirst does not match the approved campaign copy.");
+    if (!pressText.includes("What happens when an artist with more than four decades in music decides that the world should discover his catalogue one track at a time?")) throw new Error("The approved press-release opening question is missing.");
+    if (!pressText.includes("The complete title is presented as the artist’s work; its interpretation is left open to the listener.")) throw new Error("The title-led open-interpretation wording is missing.");
+    if (/\\bStandfirst\\s*:/i.test(pressText)) throw new Error("The visible press release must not print a Standfirst label.");
+    if (/\\b(?:guitar lines?|guitar riffs?|synth(?:esizer)? textures?|drum patterns?|bass lines?|instrumentation|arrangement|tempo|recorded|recording|lyrics|melody|riff|chorus)\\b/i.test(pressText)) throw new Error("The offline press release contains an unverified song-sound claim.");
 
     if (!exactSongTitle.includes("(")) throw new Error("Title-integrity test expected the selected catalogue title to include its parenthetical subtitle.");
     if (![starterCopy, starterExtras].every(value => value.includes(exactSongTitle))) throw new Error("Offline starter copy did not preserve the complete catalogue title.");
