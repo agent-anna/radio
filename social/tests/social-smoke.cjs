@@ -155,7 +155,8 @@ const fs = require("node:fs/promises");
     if (!pressText.includes("What happens when an artist with more than four decades in music decides that the world should discover his catalogue one track at a time?")) throw new Error("The approved press-release opening question is missing.");
     if (!pressText.includes("The complete title is presented as the artist’s work; its interpretation is left open to the listener.")) throw new Error("The title-led open-interpretation wording is missing.");
     if (/\bStandfirst\s*:/i.test(pressText)) throw new Error("The visible press release must not print a Standfirst label.");
-    if (/\b(?:guitar lines?|guitar riffs?|synth(?:esizer)? textures?|drum patterns?|bass lines?|instrumentation|arrangement|tempo|recorded|recording|lyrics|melody|riff|chorus)\b/i.test(pressText)) throw new Error("The offline press release contains an unverified song-sound claim.");
+    const hasVerifiedSongContext = await page.evaluate(() => Boolean(String(campaignRequest().song.description || "").trim() || (document.querySelector("#angle")?.value.trim() && !/title-led editorial exploration grounded only/i.test(document.querySelector("#angle").value))));
+    if (!hasVerifiedSongContext && /\b(?:guitar lines?|guitar riffs?|synth(?:esizer)? textures?|drum patterns?|bass lines?|instrumentation|arrangement|tempo|recorded|recording|lyrics|melody|riff|chorus)\b/i.test(pressText)) throw new Error("The offline press release contains an unverified song-sound claim.");
 
     if (!exactSongTitle.includes("(")) throw new Error("Title-integrity test expected the selected catalogue title to include its parenthetical subtitle.");
     if (![starterCopy, starterExtras].every(value => value.includes(exactSongTitle))) throw new Error("Offline starter copy did not preserve the complete catalogue title.");
