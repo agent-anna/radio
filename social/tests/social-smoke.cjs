@@ -60,19 +60,18 @@ const { chromium } = require("playwright");
     await page.locator("#voiceGender").selectOption(preservedVoice.includes("Neural") ? "all" : "all");
     if (await page.locator("#voiceSelect").inputValue() !== preservedVoice) throw new Error("Clearing voice search silently changed the selected voice.");
     const voiceImplementation = await page.evaluate(() => {
-      const script = [...document.scripts].map(x => x.textContent || "").join("\\n");
+      const script = [...document.scripts].map(x => x.textContent || "").join("\n");
       return {
-        browserSpeech: /speechSynthesis\\s*\\./.test(script) || /new SpeechSynthesisUtterance/.test(script),
-        readUsesNeural: /function readAsset\\(text\\)\\{previewCampaignText\\(text,"READ",campaignVoice\\|\\|\\$\\("voiceSelect"\\)\\.value\\)/.test(script),
-        frozenCampaignVoice: /voice:campaignVoice\\|\\|\\$\\("voiceSelect"\\)\\.value/.test(script),
-        dispatchUsesCampaignVoice: /voice:campaign\\.voice/.test(script),
-        mp3UsesFrozenVoice: /const voice=campaignVoice\\|\\|\\$\\("voiceSelect"\\)\\.value,text=speechText\\(rawText\\)/.test(script)
+        browserSpeech: script.includes("speechSynthesis.") || script.includes("SpeechSynthesisUtterance"),
+        readUsesNeural: script.includes('function readAsset(text){previewCampaignText(text,"READ",campaignVoice||$("voiceSelect").value)'),
+        frozenCampaignVoice: script.includes('voice:campaignVoice||$("voiceSelect").value'),
+        dispatchUsesCampaignVoice: script.includes("voice:campaign.voice"),
+        mp3UsesFrozenVoice: script.includes('const voice=campaignVoice||$("voiceSelect").value,text=speechText(rawText)')
       };
     });
     if (voiceImplementation.browserSpeech || !voiceImplementation.readUsesNeural || !voiceImplementation.frozenCampaignVoice || !voiceImplementation.dispatchUsesCampaignVoice || !voiceImplementation.mp3UsesFrozenVoice) {
       throw new Error("Selected Neural voice is not consistently used by READ, campaign dispatch and MP3: " + JSON.stringify(voiceImplementation));
     }
-
 
     const outputSelectors = await page.evaluate(ids => ids.filter(id => !document.getElementById(id)), ["outPress","outTiktok","outX","outYoutube","outInstagram","outFacebook","outReels","outShorts","outDj"]);
     if (outputSelectors.length) throw new Error("Missing output selectors: " + outputSelectors.join(", "));
