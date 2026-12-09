@@ -148,9 +148,9 @@ const fs = require("node:fs/promises");
     if (pressBlocks[0] !== "FOR IMMEDIATE RELEASE" || !/^[A-Z][a-z]+ \d{2}, 2026$/.test(pressBlocks[1] || "")) throw new Error("Press release header/date does not match the approved two-line format.");
     const bibleBase = "https://raw.githubusercontent.com/agent-anna/home/stage1-social-rebuild/bible/";
     const [standardResponse, profileResponse, rightsResponse] = await Promise.all([
-      page.request.get(bibleBase + "standards/PRESS-RELEASE-STANDARD.md"),
-      page.request.get(bibleBase + "references/ARTIST-AND-RADIO-PROFILE.md"),
-      page.request.get(bibleBase + "references/STRAYD-LINKS-AND-RIGHTS.md")
+      context.request.get(bibleBase + "standards/PRESS-RELEASE-STANDARD.md"),
+      context.request.get(bibleBase + "references/ARTIST-AND-RADIO-PROFILE.md"),
+      context.request.get(bibleBase + "references/STRAYD-LINKS-AND-RIGHTS.md")
     ]);
     if (!standardResponse.ok() || !profileResponse.ok() || !rightsResponse.ok()) throw new Error("The offline release test could not read its canonical Bible sources.");
     const standard = await standardResponse.text();
