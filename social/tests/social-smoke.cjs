@@ -122,7 +122,7 @@ const fs = require("node:fs/promises");
     await page.waitForFunction(() => {
       const dj = document.querySelector("#djIntro")?.value || "";
       const press = document.querySelector("#pressEditor")?.value || "";
-      return dj.includes("Veg Anna") && press.startsWith("FOR IMMEDIATE RELEASE\\n") && press.includes("DISCOVER STRAYD");
+      return dj.includes("Veg Anna") && press.startsWith("FOR IMMEDIATE RELEASE\n") && press.includes("DISCOVER STRAYD");
     }, null, { timeout: 15000 });
     const assets = await page.locator("[data-asset]").count();
     if (await page.locator("[data-copy-open]").count() !== 7 || await page.locator("[data-read]").count() !== 7 || await page.locator("[data-txt]").count() !== 7 || await page.locator("[data-pdf]").count() !== 7 || await page.locator("[data-reset]").count() !== 7) throw new Error("A platform asset is missing one or more required actions.");
@@ -144,8 +144,8 @@ const fs = require("node:fs/promises");
     const starterCopy = await page.locator("[data-asset]").evaluateAll(nodes => nodes.map(node => node.value).join("\\n"));
     const starterExtras = await page.locator("#djIntro, #pressEditor").evaluateAll(nodes => nodes.map(node => node.value).join("\\n"));
     const pressText = await page.locator("#pressEditor").inputValue();
-    const pressBlocks = pressText.split(/\\n\\s*\\n/).filter(Boolean);
-    if (pressBlocks[0] !== "FOR IMMEDIATE RELEASE" || !/^[A-Z][a-z]+ \\d{2}, 2026$/.test(pressBlocks[1] || "")) throw new Error("Press release header/date does not match the approved two-line format.");
+    const pressBlocks = pressText.split(/\n\s*\n/).filter(Boolean);
+    if (pressBlocks[0] !== "FOR IMMEDIATE RELEASE" || !/^[A-Z][a-z]+ \d{2}, 2026$/.test(pressBlocks[1] || "")) throw new Error("Press release header/date does not match the approved two-line format.");
     if (!pressBlocks[2]?.includes("FOUR DECADES IN MUSIC") || !pressBlocks[3]?.includes(exactSongTitle) || !pressBlocks[3]?.includes("Martin Strayd")) throw new Error("Press release campaign headline or exact-song subhead is missing.");
     for (const required of ["FOUR DECADES OF MUSIC. ONE INDEPENDENT ARTIST.","THE SINGLE OF THE DAY: A DAILY REASON TO LISTEN","more than 10 global radio stations","Presented by Veg Anna, The Daily Very Show. See you tomorrow. Stay tuned.","DISCOVER STRAYD","MP3 + COVER ART BUNDLE","https://radio.strayd.com/","https://strayd.com","https://www.youtube.com/@martinstrayd"]) {
       if (!pressText.includes(required)) throw new Error("World-standard press release is missing required copy: " + required);
