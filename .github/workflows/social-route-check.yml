@@ -32,6 +32,12 @@ jobs:
             ['verified Stage 1 source branch', 'const BRANCH="stage1-social-rebuild"'],
             ['master catalogue path', 'strayd/core-catalog.json'],
             ['seven platform starter drafts', 'function buildDrafts(song)'],
+            ['Bible-defined platform use cases', 'data-platform-usecase='],
+            ['whole-title editorial starter logic', 'function titleEditorial(title)'],
+            ['explicit campaign voiceover selector', 'id="singleMp3Asset"'],
+            ['song and voice lock for audio exports', 'function campaignAudioIdentity()'],
+            ['manual audio download link', 'id="ttsDownloadLink"'],
+            ['direct Neural READ path', 'previewCampaignText(text,"READ",campaignVoice)'],
             ['separate offline DJ intro', 'function buildFallbackDjIntro(song)'],
             ['complete offline press release', 'function buildFallbackPressRelease(song)'],
             ['publication-ready release header', 'FOR IMMEDIATE RELEASE - '],
@@ -46,7 +52,8 @@ jobs:
             console.log('PASS ' + label);
           }
           const sw = fs.readFileSync('social/sw.js', 'utf8');
-          if (!sw.includes('strayd-stage1-shell-v3')) throw new Error('Service worker cache was not versioned');
+          if (!sw.includes('strayd-stage1-shell-v4')) throw new Error('Service worker cache was not versioned for the Neural READ update');
+          if (!sw.includes('if(isAppShell)')) throw new Error('App shell is not network-first; stale browser READ code could remain cached.');
           if (!sw.includes('k.startsWith("strayd-stage1-shell-")')) throw new Error('Service worker cache cleanup is not scoped');
           if (!sw.includes('self.skipWaiting()') || !sw.includes('self.clients.claim()')) throw new Error('Service worker update activation is incomplete');
           console.log('PASS scoped service worker update');
