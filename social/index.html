@@ -142,18 +142,6 @@ function selectSong(id){selected=catalogue.songs.find(s=>s.id===id);if(!selected
 function titlePrompt(title){
  return "the complete song title “"+String(title||"").trim()+"”, treated as one work identity";
 }
-function titleEditorial(title){
- const t=String(title||"").trim(),lower=t.toLowerCase(),quoted="“"+t+"”";
- if(/car|drive|road|ride/i.test(lower))return "The title opens a playful question about control, freedom and where the road might lead when the journey takes its own course. Its after-dark setting adds a hint of late-night possibility, but the meaning belongs to the listener.";
- if(/love|heart|kiss|desire|romance|lover/i.test(lower))return "The complete title "+quoted+" draws on the language of intimacy and desire. It gives the listener a recognisable human entry point without deciding whether the song's point of view is tender, playful or complicated.";
- if(/money|cash|crypto|rich|gold|algorithm|click|internet|censorship/i.test(lower))return "The complete title "+quoted+" touches the language of value, technology or modern life. It opens a question about what people chase, trust or choose to value, while leaving the song's own argument to the listener.";
- if(/devil|bad|rebel|anti|crazy|wasteland|apocalypse|x rated/i.test(lower))return "The complete title "+quoted+" carries a mischievous sense of defiance and disruption. It gives the listener room to decide whether the work is challenging a convention, laughing at it or taking another route entirely.";
- if(/alien|disclosure|space|ufo/i.test(lower))return "The complete title "+quoted+" opens a speculative door. It invites curiosity about what may sit beyond the familiar without presenting imagination as a confirmed event.";
- if(/down under|australia|land|andaman|paradise|bangkok/i.test(lower))return "The complete title "+quoted+" uses place and identity as its point of entry. It can call up landscape, belonging or memory, with the listener free to bring their own experience.";
- if(/friend|friendship|together|best friends/i.test(lower))return "The complete title "+quoted+" points towards connection and loyalty - subjects that can carry humour, history and personal meaning without prescribing one listener's experience.";
- if(/time|once upon|day|memory|remember|dejavu|déjà vu/i.test(lower))return "The complete title "+quoted+" brings time, recognition or memory into view. It gives the listener a way into the idea while leaving the song's meaning open.";
- return "The complete title "+quoted+" is the campaign's creative starting point. It gives the listener a phrase to carry into the first listen, but does not dictate the song's story, sound or meaning.";
-}
 function readProfileSection(text,heading){
  const lines=String(text||"").split("\n"),start=lines.findIndex(line=>line.trim()==="## "+heading);
  if(start<0)return "";
@@ -206,12 +194,12 @@ function buildFallbackPressRelease(song){
  const presenterSignoff=anchor("Presenter sign-off");
  const discoveryHeading=anchor("Discovery destinations heading");
  const singleLabel=anchor("Today's Single label");
- const bio=readProfileSection(profile,"Artist biography").replace(/\s*He retains ownership of his masters and publishing\.?$/i,"");
+ const bio=readProfileSection(profile,"Artist biography");
  const reach=readProfileSection(profile,"Verified world radio reach");
  const ownership=readProfileSection(profile,"Approved ownership wording");
  const ownershipFooter=readProfileSection(rights,"Ownership footer");
  const confirmed=$("angle").value.trim(),genericAngle=/title-led editorial exploration grounded only/i.test(confirmed);
- const songContext=(!genericAngle&&confirmed)||String(song.description||"").trim()||titleEditorial(title);
+ const songContext=(!genericAngle&&confirmed)||String(song.description||"").trim();
  const destinationBlock=pressDestinations(rights).replace(/^SUPPORT & EXPLORE STRAYD\s*/,"").trim();
  const verifiedVideo=verifiedVideos[song.id];
  const destinations=[verifiedVideo?.youtubeUrl?"OFFICIAL SINGLE VIDEO: "+verifiedVideo.youtubeUrl:"",destinationBlock].filter(Boolean).join("\n");
@@ -232,7 +220,7 @@ function buildFallbackPressRelease(song){
   reach+" "+ownership,
   singleHeading,
   dailySeriesIntro,
-  "Today’s selection is “"+title+"”. "+songContext+" "+titleInterpretation+" "+listeningInvitation,
+  "Today’s selection is “"+title+"”. "+(songContext?songContext+" ":"")+titleInterpretation+" "+listeningInvitation,
   dailyReturn,
   presenterSignoff,
   discoveryHeading,
@@ -251,7 +239,8 @@ function fillStarterExtras(){
 }function buildDrafts(song){
  const title=String(song.title||"").trim(),artist=catalogue.artist||"Martin Strayd",radio=radioUrl;
  const angle=String($("angle")?.value||"").trim(),description=String(song.description||"").trim();
- const premise=angle||description||titleEditorial(title);
+ const standard=sources["bible/standards/PRESS-RELEASE-STANDARD.md"]?.text||"";
+ const premise=angle||description||readPressAnchor(standard,"Title-led interpretation");
  const identity="“"+title+"”";
  return{
   tiktok:"Before the first listen, make one call on "+identity+". "+premise+" Now hear the track and tell us which part of your prediction survived. Find today's STRAYD feature: "+radio,
@@ -280,9 +269,9 @@ updateOutputVisibility();refreshSingleMp3AssetOptions();}
 function updateCount(el){const p=platforms.find(x=>x.id===el.dataset.asset),rule=platformRule(p);$("count_"+p.id).textContent=el.value.length+" characters"+(rule.limit?" · max "+rule.limit:"")}
 function currentValues(){const values={};platforms.forEach(p=>{const el=$("asset_"+p.id);values[p.id]=el?el.value:""});return values}
 let saveTimer=null;function scheduleSave(){clearTimeout(saveTimer);saveTimer=setTimeout(saveDraft,350)}
-function draftPayload(){return{schemaVersion:1,pressTemplateVersion:3,savedAt:new Date().toISOString(),songId:selected?.id||null,objective:$("objective").value,confirmedAngle:$("angle").value,assets:currentValues(),djIntro:$("djIntro")?.value||"",press:$("pressEditor")?.value||"",voice:$("voiceSelect")?.value||"",delivery:$("delivery")?.value||"natural",approval:"draft - not approved",publishing:"manual only"}}
+function draftPayload(){return{schemaVersion:1,pressTemplateVersion:4,savedAt:new Date().toISOString(),songId:selected?.id||null,objective:$("objective").value,confirmedAngle:$("angle").value,assets:currentValues(),djIntro:$("djIntro")?.value||"",press:$("pressEditor")?.value||"",voice:$("voiceSelect")?.value||"",delivery:$("delivery")?.value||"natural",approval:"draft - not approved",publishing:"manual only"}}
 function saveDraft(){if(!selected)return;try{localStorage.setItem(DRAFT_KEY+"_"+selected.id,JSON.stringify(draftPayload()));localStorage.setItem(DRAFT_KEY+"_last",selected.id);$("saveStatus").textContent="Saved on this device at "+new Date().toLocaleTimeString()+". No online upload.";$("cacheState").textContent="Local save: active"}catch(e){$("saveStatus").textContent="Could not save locally: "+e.message}}
-function restoreDraft(songId){try{const targetId=songId||localStorage.getItem(DRAFT_KEY+"_last");if(!targetId)return false;const raw=localStorage.getItem(DRAFT_KEY+"_"+targetId);if(!raw)return false;const d=JSON.parse(raw);if(!d.songId||!catalogue.songs.some(s=>s.id===d.songId))return false;selected=catalogue.songs.find(s=>s.id===d.songId);selectSong(d.songId);$("objective").value=d.objective||"discovery";$("angle").value=d.confirmedAngle||"";renderAssets(d.assets||buildDrafts(selected));$("djIntro").value=d.djIntro||"";const savedPress=String(d.press||""),pressStandard=sources["bible/standards/PRESS-RELEASE-STANDARD.md"]?.text||"",releaseMarker=readPressAnchor(pressStandard,"Release marker"),discoverHeading=readPressAnchor(pressStandard,"Discovery destinations heading"),hasDailyStandard=d.pressTemplateVersion===3&&!!releaseMarker&&!!discoverHeading&&savedPress.startsWith(releaseMarker+"\n")&&savedPress.includes(discoverHeading);if(hasDailyStandard){$("pressEditor").value=savedPress;}else{if(savedPress)localStorage.setItem(DRAFT_KEY+"_legacy_press_"+d.songId,savedPress);$("pressEditor").value=buildFallbackPressRelease(selected);d.press=$("pressEditor").value;d.pressTemplateVersion=3;localStorage.setItem(DRAFT_KEY+"_"+d.songId,JSON.stringify(d));$("saveStatus").textContent="Restored saved campaign and upgraded its press release to the current Single of the Day standard. Previous press copy is preserved locally; use VIEW PREVIOUS PRESS COPY if needed.";}const legacy=localStorage.getItem(DRAFT_KEY+"_legacy_press_"+d.songId);$("restoreLegacyPress").hidden=!legacy;if(d.voice){localStorage.setItem("strayd_stage1_voice",d.voice);if(edgeVoiceList.some(v=>v.ShortName===d.voice))$("voiceSelect").value=d.voice;}if(d.delivery){$("delivery").value=d.delivery;localStorage.setItem("strayd_stage1_delivery",d.delivery);}if(hasDailyStandard)$("saveStatus").textContent="Restored saved campaign from "+new Date(d.savedAt).toLocaleString();return true}catch(e){$("saveStatus").textContent="Saved draft could not be read: "+e.message;return false}}
+function restoreDraft(songId){try{const targetId=songId||localStorage.getItem(DRAFT_KEY+"_last");if(!targetId)return false;const raw=localStorage.getItem(DRAFT_KEY+"_"+targetId);if(!raw)return false;const d=JSON.parse(raw);if(!d.songId||!catalogue.songs.some(s=>s.id===d.songId))return false;selected=catalogue.songs.find(s=>s.id===d.songId);selectSong(d.songId);$("objective").value=d.objective||"discovery";$("angle").value=d.confirmedAngle||"";renderAssets(d.assets||buildDrafts(selected));$("djIntro").value=d.djIntro||"";const savedPress=String(d.press||""),pressStandard=sources["bible/standards/PRESS-RELEASE-STANDARD.md"]?.text||"",releaseMarker=readPressAnchor(pressStandard,"Release marker"),discoverHeading=readPressAnchor(pressStandard,"Discovery destinations heading"),hasDailyStandard=d.pressTemplateVersion===4&&!!releaseMarker&&!!discoverHeading&&savedPress.startsWith(releaseMarker+"\n")&&savedPress.includes(discoverHeading);if(hasDailyStandard){$("pressEditor").value=savedPress;}else{if(savedPress)localStorage.setItem(DRAFT_KEY+"_legacy_press_"+d.songId,savedPress);$("pressEditor").value=buildFallbackPressRelease(selected);d.press=$("pressEditor").value;d.pressTemplateVersion=4;localStorage.setItem(DRAFT_KEY+"_"+d.songId,JSON.stringify(d));$("saveStatus").textContent="Restored saved campaign and upgraded its press release to the current Single of the Day standard. Previous press copy is preserved locally; use VIEW PREVIOUS PRESS COPY if needed.";}const legacy=localStorage.getItem(DRAFT_KEY+"_legacy_press_"+d.songId);$("restoreLegacyPress").hidden=!legacy;if(d.voice){localStorage.setItem("strayd_stage1_voice",d.voice);if(edgeVoiceList.some(v=>v.ShortName===d.voice))$("voiceSelect").value=d.voice;}if(d.delivery){$("delivery").value=d.delivery;localStorage.setItem("strayd_stage1_delivery",d.delivery);}if(hasDailyStandard)$("saveStatus").textContent="Restored saved campaign from "+new Date(d.savedAt).toLocaleString();return true}catch(e){$("saveStatus").textContent="Saved draft could not be read: "+e.message;return false}}
 const outputCheckboxes={press:'outPress',tiktok:'outTiktok',x:'outX',youtube:'outYoutube',instagram:'outInstagram',facebook:'outFacebook',reels:'outReels',shorts:'outShorts',dj:'outDj'};
 function outputEnabled(id){const key=outputCheckboxes[id];return !key||$(key)?.checked!==false}
 function updateOutputVisibility(){platforms.forEach(p=>{const card=document.querySelector('[data-platform-card='+CSS.escape(p.id)+']');if(card)card.hidden=!outputEnabled(p.id)});if($('djAssetPanel'))$('djAssetPanel').hidden=!outputEnabled('dj');if($('pressAssetPanel'))$('pressAssetPanel').hidden=!outputEnabled('press');refreshSingleMp3AssetOptions()}
