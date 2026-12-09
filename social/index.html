@@ -174,7 +174,7 @@ function buildFallbackPressRelease(song){
  const title=String(song.title||"").trim(),artist=catalogue.artist||"Martin Strayd";
  const date=new Intl.DateTimeFormat("en-US",{timeZone:"Asia/Bangkok",month:"long",day:"2-digit",year:"numeric"}).format(new Date());
  const profile=sources["bible/references/ARTIST-AND-RADIO-PROFILE.md"]?.text||"",rights=sources["bible/references/STRAYD-LINKS-AND-RIGHTS.md"]?.text||"";
- const bio=readProfileSection(profile,"Artist biography").replace(/\\s*He retains ownership of his masters and publishing\\.?$/i,""),reach=readProfileSection(profile,"Verified world radio reach");
+ const bio=readProfileSection(profile,"Artist biography").replace(/\s*He retains ownership of his masters and publishing\.?$/i,""),reach=readProfileSection(profile,"Verified world radio reach");
  const confirmed=$("angle").value.trim(),songContext=confirmed||String(song.description||"").trim()||titleEditorial(title);
  const destinationBlock=pressDestinations(rights).replace(/^SUPPORT & EXPLORE STRAYD\s*/,"").trim();
  const verifiedVideo=verifiedVideos[song.id];
