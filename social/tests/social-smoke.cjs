@@ -191,7 +191,7 @@ const fs = require("node:fs/promises");
     const ownership = bibleSection(profile, "Approved ownership wording");
     const ownershipFooter = bibleSection(rights, "Ownership footer");
     const pressDestinations = bibleSection(rights, "Press release destinations");
-    const destinationUrls = [...pressDestinations.matchAll(/https?:\\/\\/\\S+/g)].map(match => match[0]);
+    const destinationUrls = [...pressDestinations.matchAll(/https?:\/\/\S+/g)].map(match => match[0]);
     if (!catalogueScale.toLowerCase().includes("150+ songs")) throw new Error("The artist profile does not contain the 150+ song catalogue statement.");
     if (pressBlocks[2] !== headline || !pressBlocks[3]?.includes(exactSongTitle) || !pressBlocks[3]?.includes("Martin Strayd")) throw new Error("Press release headline or exact-song subhead does not match the Bible.");
     if (pressBlocks[4] !== standfirst) throw new Error("The offline press release standfirst does not match the Bible.");
