@@ -28,6 +28,8 @@ jobs:
           const scripts = [...html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/gi)];
           if (!scripts.length) throw new Error('No application script found');
           new Function(scripts[scripts.length - 1][1]);
+          if ((html.match(/function downloadBlob\\(blob,name\\)/g) || []).length !== 1) throw new Error('There must be exactly one active MP3 download helper; duplicate declarations can override the automatic download.');
+          if (html.includes('select Save as PDF in the browser print window')) throw new Error('PDF helper copy still describes the removed print-to-PDF workaround.');
           const checks = [
             ['verified Stage 1 source branch', 'const BRANCH="stage1-social-rebuild"'],
             ['master catalogue path', 'strayd/core-catalog.json'],
