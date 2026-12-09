@@ -37,6 +37,8 @@ jobs:
             ['explicit campaign voiceover selector', 'id="singleMp3Asset"'],
             ['song and voice lock for audio exports', 'function campaignAudioIdentity()'],
             ['manual audio download link', 'id="ttsDownloadLink"'],
+            ['direct Neural MP3 export without Actions runner', 'async function saveCampaignMp3'],
+            ['PDF print visibility and Save-as-PDF guidance', 'body.printing-one #printOnly,body.printing-one #printOnly *{visibility:visible!important}'],
             ['direct Neural READ path', 'previewCampaignText(text,"READ",campaignVoice)'],
             ['separate offline DJ intro', 'function buildFallbackDjIntro(song)'],
             ['complete offline press release', 'function buildFallbackPressRelease(song)'],
