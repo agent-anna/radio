@@ -97,13 +97,14 @@ const { chromium } = require("playwright");
     if (assets !== 7) throw new Error("Expected 7 editable platform drafts; found " + assets);
     if (await page.locator("[data-platform-usecase]").count() !== 7) throw new Error("Each editable platform card must display its Bible-defined use case.");
     if (!(await page.locator("#singleMp3Asset").count()) || !(await page.locator("#ttsDownloadLink").count())) throw new Error("The explicit voiceover asset selector or manual download link is missing.");
-    const swScript = await page.evaluate(async () => await (await fetch("./sw.js", {cache:"no-store"})).text());
+    const swScript = await page.evaluate(async () => await (await fetch("./sw.js?smoke-test=1", {cache:"no-store"})).text());
     if (!swScript.includes("strayd-stage1-shell-v4") || !swScript.includes("if(isAppShell)") || !swScript.includes("fetch(event.request)")) throw new Error("The app shell service worker is not refreshed with network-first behaviour.");
     await page.locator("#loadStarter").click();
     const useCases = await page.locator("[data-platform-usecase]").evaluateAll(nodes => nodes.map(node => node.innerText));
     if (useCases.some(value => !value.includes("PLATFORM USE CASE / WRITING LAW") || value.length < 100)) throw new Error("A platform's Bible use-case guidance is missing or too short.");
+    const selectedTitleForAudio = await page.locator("#songDetails h3").innerText();
     const audioChoices = await page.locator("#singleMp3Asset option").evaluateAll(nodes => nodes.map(node => ({value:node.value,label:node.textContent})));
-    if (audioChoices.length < 9 || audioChoices.slice(1).some(item => !item.label.includes(await page.locator("#songDetails h3").innerText()))) throw new Error("Voiceover choices are not tied to the selected song: " + JSON.stringify(audioChoices));
+    if (audioChoices.length < 9 || audioChoices.slice(1).some(item => !item.label.includes(selectedTitleForAudio))) throw new Error("Voiceover choices are not tied to the selected song: " + JSON.stringify(audioChoices));
     await page.locator("#singleMp3Asset").selectOption("instagram");
     if (await page.locator("#singleMp3Asset").inputValue() !== "instagram") throw new Error("The voiceover asset selector did not preserve the chosen platform.");
     
