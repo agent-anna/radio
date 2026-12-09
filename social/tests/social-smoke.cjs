@@ -171,6 +171,8 @@ const fs = require("node:fs/promises");
       const value = lines.slice(start + 1).find(line => line.trim())?.trim() || "";
       return value.startsWith('"') && value.endsWith('"') ? value.slice(1, -1).trim() : "";
     }
+    const releaseMarker = bibleAnchor("Release marker");
+    const songSubhead = bibleAnchor("Song subhead template").replace("[exact complete song title]", "“" + exactSongTitle + "”");
     const headline = bibleAnchor("Campaign headline");
     const standfirst = bibleAnchor("Approved standfirst");
     const opening = bibleAnchor("Opening question");
@@ -193,10 +195,10 @@ const fs = require("node:fs/promises");
     const pressDestinations = bibleSection(rights, "Press release destinations");
     const destinationUrls = [...pressDestinations.matchAll(/https?:\/\/\S+/g)].map(match => match[0]);
     if (!catalogueScale.toLowerCase().includes("150+ songs")) throw new Error("The artist profile does not contain the 150+ song catalogue statement.");
-    if (pressBlocks[2] !== headline || !pressBlocks[3]?.includes(exactSongTitle) || !pressBlocks[3]?.includes("Martin Strayd")) throw new Error("Press release headline or exact-song subhead does not match the Bible.");
+    if (pressBlocks[0] !== releaseMarker || pressBlocks[2] !== headline || pressBlocks[3] !== songSubhead) throw new Error("Press release headline or exact-song subhead does not match the Bible.");
     if (pressBlocks[4] !== standfirst) throw new Error("The offline press release standfirst does not match the Bible.");
     if (pressBlocks[5] !== opening || pressBlocks[6] !== intro || pressBlocks[8] !== discovery) throw new Error("The offline press release opening does not match the Bible.");
-    for (const required of [artistHeading, artistBio, radioReach, ownership, singleHeading, dailySeriesIntro, interpretation, listeningInvitation, signoff, discoverHeading, singleLabel, closing, ownershipFooter, ...destinationUrls]) {
+    for (const required of [releaseMarker, songSubhead, artistHeading, artistBio, radioReach, ownership, singleHeading, dailySeriesIntro, interpretation, listeningInvitation, signoff, discoverHeading, singleLabel, closing, ownershipFooter, ...destinationUrls]) {
       if (!pressText.toLowerCase().includes(required.toLowerCase())) throw new Error("World-standard press release is missing Bible/profile content: " + required);
     }
     if (/^\s*Standfirst\s*:/im.test(pressText)) throw new Error("The visible press release must not print a Standfirst label.");
