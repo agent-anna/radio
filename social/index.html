@@ -239,7 +239,8 @@ function fillStarterExtras(){
 }function buildDrafts(song){
  const title=String(song.title||"").trim(),artist=catalogue.artist||"Martin Strayd",radio=radioUrl;
  const angle=String($("angle")?.value||"").trim(),description=String(song.description||"").trim();
- const premise=angle||description||titleEditorial(title);
+ const standard=sources["bible/standards/PRESS-RELEASE-STANDARD.md"]?.text||"";
+ const premise=angle||description||readPressAnchor(standard,"Title-led interpretation");
  const identity="“"+title+"”";
  return{
   tiktok:"Before the first listen, make one call on "+identity+". "+premise+" Now hear the track and tell us which part of your prediction survived. Find today's STRAYD feature: "+radio,
