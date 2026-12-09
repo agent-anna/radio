@@ -96,7 +96,7 @@ const { chromium } = require("playwright");
     if (await page.locator("[data-copy-open]").count() !== 7 || await page.locator("[data-read]").count() !== 7 || await page.locator("[data-txt]").count() !== 7 || await page.locator("[data-pdf]").count() !== 7 || await page.locator("[data-reset]").count() !== 7) throw new Error("A platform asset is missing one or more required actions.");
     if (assets !== 7) throw new Error("Expected 7 editable platform drafts; found " + assets);
     if (await page.locator("[data-platform-usecase]").count() !== 7) throw new Error("Each editable platform card must display its Bible-defined use case.");
-    if (!(await page.locator("#singleMp3Asset").count()) || !(await page.locator("#ttsDownloadLink").count())) throw new Error("The explicit voiceover asset selector or manual download link is missing.");
+    if (!(await page.locator("#singleMp3Asset").count()) || await page.locator("#tabProduce #ttsDownloadLink").count() !== 1 || await page.locator("#tabConfigure #ttsDownloadLink").count() !== 0 || !(await page.locator("#ttsDownloadStatus").count())) throw new Error("The explicit voiceover selector or visible production download/status area is missing.");
     const swScript = await page.evaluate(async () => await (await fetch("./sw.js?smoke-test=1", {cache:"no-store"})).text());
     if (!swScript.includes("strayd-stage1-shell-v4") || !swScript.includes("if(isAppShell)") || !swScript.includes("fetch(event.request)")) throw new Error("The app shell service worker is not refreshed with network-first behaviour.");
     await page.locator("#loadStarter").click();
