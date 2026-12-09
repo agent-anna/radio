@@ -168,16 +168,16 @@ const fs = require("node:fs/promises");
       if (section < 0) return "";
       const start = lines.findIndex((line, i) => i > section && line.trim() === "**" + label + "**");
       if (start < 0) return "";
-      const out = [];
-      for (const line of lines.slice(start + 1)) { if (line.trim().startsWith("## ") || (/^\*\*.+\*\*$/.test(line.trim()))) break; if (line.trim()) out.push(line.trim()); }
-      const value = out.join("\n").trim();
+      const value = lines.slice(start + 1).find(line => line.trim())?.trim() || "";
       return value.startsWith('"') && value.endsWith('"') ? value.slice(1, -1).trim() : "";
     }
     const headline = bibleAnchor("Campaign headline");
     const standfirst = bibleAnchor("Approved standfirst");
     const opening = bibleAnchor("Opening question");
     const intro = bibleAnchor("STRAYD introduction");
-    const discovery = bibleAnchor("Daily discovery statement");
+    const discovery = bibleAnchor("Campaign statement");
+    const dailySeriesIntro = bibleAnchor("Single of the Day framing");
+    const listeningInvitation = bibleAnchor("Listening invitation");
     const interpretation = bibleAnchor("Title-led interpretation");
     const artistHeading = bibleAnchor("Artist section heading");
     const singleHeading = bibleAnchor("Single of the Day section heading");
@@ -193,7 +193,7 @@ const fs = require("node:fs/promises");
     if (pressBlocks[2] !== headline || !pressBlocks[3]?.includes(exactSongTitle) || !pressBlocks[3]?.includes("Martin Strayd")) throw new Error("Press release headline or exact-song subhead does not match the Bible.");
     if (pressBlocks[4] !== standfirst) throw new Error("The offline press release standfirst does not match the Bible.");
     if (pressBlocks[5] !== opening || pressBlocks[6] !== intro || pressBlocks[8] !== discovery) throw new Error("The offline press release opening does not match the Bible.");
-    for (const required of [artistHeading, artistBio, radioReach, ownership, singleHeading, interpretation, signoff, discoverHeading, singleLabel, closing]) {
+    for (const required of [artistHeading, artistBio, radioReach, ownership, singleHeading, dailySeriesIntro, interpretation, listeningInvitation, signoff, discoverHeading, singleLabel, closing]) {
       if (!pressText.toLowerCase().includes(required.toLowerCase())) throw new Error("World-standard press release is missing Bible/profile content: " + required);
     }
     if (/^\s*Standfirst\s*:/im.test(pressText)) throw new Error("The visible press release must not print a Standfirst label.");
