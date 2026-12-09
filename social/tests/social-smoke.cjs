@@ -3,7 +3,7 @@ const fs = require("node:fs/promises");
 
 (async () => {
   const browser = await chromium.launch({ headless: true });
-  const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, acceptDownloads: true });
+  const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, acceptDownloads: true, userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0" });
   const page = await context.newPage();
   const errors = [];
   const failedRequests = [];
@@ -24,10 +24,16 @@ const fs = require("node:fs/promises");
     await firstCard.locator("img").click();
     if ((await page.locator("#songDetails h3").innerText()) !== firstTitle) throw new Error("Clicking record artwork did not select that song.");
     if ((await firstCard.getAttribute("aria-pressed")) !== "true") throw new Error("Selected artwork card did not announce its selected state.");
+    const firstPressCopy = await page.locator("#pressEditor").inputValue();
+    const firstDjCopy = await page.locator("#djIntro").inputValue();
+    if (!firstPressCopy.includes(firstTitle) || !firstDjCopy.includes(firstTitle)) throw new Error("Selecting a new song did not rebuild the press release and DJ intro for that exact song.");
     const secondCard = gallery.nth(1);
     const secondTitle = await secondCard.locator(".record-title").innerText();
     await secondCard.locator(".record-title").click();
     if ((await page.locator("#songDetails h3").innerText()) !== secondTitle) throw new Error("Clicking the song title did not select that song.");
+    const secondPressCopy = await page.locator("#pressEditor").inputValue();
+    const secondDjCopy = await page.locator("#djIntro").inputValue();
+    if (!secondPressCopy.includes(secondTitle) || !secondDjCopy.includes(secondTitle) || (firstTitle !== secondTitle && secondPressCopy.includes(firstTitle))) throw new Error("Changing songs left stale press-release or DJ copy from the previous selection.");
     await page.locator("#songGrid .record-card[data-song-id='" + initialSongId + "']").click();
     if ((await page.locator("#songDetails h3").innerText()) !== (await page.locator("#songGrid .record-card[data-song-id='" + initialSongId + "'] .record-title").innerText())) throw new Error("Visual gallery could not restore the original selected song.");
 
@@ -116,7 +122,7 @@ const fs = require("node:fs/promises");
     await page.waitForFunction(() => {
       const dj = document.querySelector("#djIntro")?.value || "";
       const press = document.querySelector("#pressEditor")?.value || "";
-      return dj.includes("Veg Anna") && press.includes("FOR IMMEDIATE RELEASE -") && press.includes("SUPPORT & EXPLORE STRAYD");
+      return dj.includes("Veg Anna") && press.startsWith("FOR IMMEDIATE RELEASE\\n") && press.includes("DISCOVER STRAYD");
     }, null, { timeout: 15000 });
     const assets = await page.locator("[data-asset]").count();
     if (await page.locator("[data-copy-open]").count() !== 7 || await page.locator("[data-read]").count() !== 7 || await page.locator("[data-txt]").count() !== 7 || await page.locator("[data-pdf]").count() !== 7 || await page.locator("[data-reset]").count() !== 7) throw new Error("A platform asset is missing one or more required actions.");
@@ -137,6 +143,14 @@ const fs = require("node:fs/promises");
     const exactSongTitle = await page.locator("#songDetails h3").innerText();
     const starterCopy = await page.locator("[data-asset]").evaluateAll(nodes => nodes.map(node => node.value).join("\\n"));
     const starterExtras = await page.locator("#djIntro, #pressEditor").evaluateAll(nodes => nodes.map(node => node.value).join("\\n"));
+    const pressText = await page.locator("#pressEditor").inputValue();
+    const pressBlocks = pressText.split(/\\n\\s*\\n/).filter(Boolean);
+    if (pressBlocks[0] !== "FOR IMMEDIATE RELEASE" || !/^[A-Z][a-z]+ \\d{2}, 2026$/.test(pressBlocks[1] || "")) throw new Error("Press release header/date does not match the approved two-line format.");
+    if (!pressBlocks[2]?.includes("FOUR DECADES IN MUSIC") || !pressBlocks[3]?.includes(exactSongTitle) || !pressBlocks[3]?.includes("Martin Strayd")) throw new Error("Press release campaign headline or exact-song subhead is missing.");
+    for (const required of ["FOUR DECADES OF MUSIC. ONE INDEPENDENT ARTIST.","THE SINGLE OF THE DAY: A DAILY REASON TO LISTEN","more than 10 global radio stations","Presented by Veg Anna, The Daily Very Show. See you tomorrow. Stay tuned.","DISCOVER STRAYD","MP3 + COVER ART BUNDLE","https://radio.strayd.com/","https://strayd.com","https://www.youtube.com/@martinstrayd"]) {
+      if (!pressText.includes(required)) throw new Error("World-standard press release is missing required copy: " + required);
+    }
+
     if (!exactSongTitle.includes("(")) throw new Error("Title-integrity test expected the selected catalogue title to include its parenthetical subtitle.");
     if (![starterCopy, starterExtras].every(value => value.includes(exactSongTitle))) throw new Error("Offline starter copy did not preserve the complete catalogue title.");
     const starterLines = await page.locator("[data-asset]").evaluateAll(nodes => nodes.map(node => node.value.trim().split("\\n")[0]));
@@ -196,6 +210,19 @@ const fs = require("node:fs/promises");
     const pressPdfDownloadPromise=page.waitForEvent("download",{timeout:10000});
     await page.locator("#pdfPress").click();
     const pressPdfDownload=await pressPdfDownloadPromise;
+    const shortMp3Copy = "Veg Anna introduces Martin Strayd and today's Single of the Day.";
+    await page.locator("#asset_x").fill(shortMp3Copy);
+    const mp3DownloadPromise = page.waitForEvent("download", { timeout: 45000 });
+    await page.locator('[data-mp3="x"]').click();
+    const mp3Download = await mp3DownloadPromise;
+    const mp3Path = await mp3Download.path();
+    const mp3Bytes = await fs.readFile(mp3Path);
+    if (!mp3Download.suggestedFilename().endsWith(".mp3") || mp3Bytes.length < 1000) throw new Error("SAVE MP3 did not create a non-empty downloadable MP3 file.");
+    await page.waitForFunction(() => {
+      const link = document.querySelector("#ttsDownloadLink");
+      return link && !link.hidden && link.textContent.includes("DOWNLOAD MP3 NOW") && link.href.startsWith("blob:");
+    }, null, { timeout: 5000 });
+    if (!/Download started/.test(await page.locator("#ttsDownloadStatus").innerText())) throw new Error("MP3 download status did not confirm the automatic download and visible fallback link.");
     const pressPdfBytes=await fs.readFile(await pressPdfDownload.path());
     if(pressPdfBytes.subarray(0,8).toString("ascii")!=="%PDF-1.4" || !pressPdfBytes.subarray(-20).toString("ascii").includes("%%EOF")) throw new Error("Press release SAVE PDF did not produce a valid PDF file.");
     await page.locator("#previewPress").click();
@@ -217,7 +244,8 @@ const fs = require("node:fs/promises");
       verifiedVideos: 104,
       platformDrafts: assets,
       djIntro: "populated",
-      pressRelease: "populated, previewed and exported as a real PDF",
+      pressRelease: "world-standard structure, populated, previewed and exported as a real PDF",
+      singleMp3: "direct Neural MP3 downloaded automatically; visible fallback link verified",
       pdfExport: "platform PDF and press-release PDF downloaded and passed PDF signature checks",
       artwork: "original cover loaded (" + cover.naturalWidth + "px); catalogue audit " + artworkAudit.loaded + "/" + artworkAudit.total,
       verifiedReleaseLink: "present",
