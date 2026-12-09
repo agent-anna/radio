@@ -67,7 +67,7 @@ const { chromium } = require("playwright");
         dispatchUsesCampaignVoice: script.includes("voice:campaign.voice"),
         mp3UsesFrozenVoice: script.includes('synthesizeEdgeMp3(text,lock.voice,()=>false,deliverySettings(),\"ttsDownloadStatus\")'),
         directMp3Export: script.includes('async function saveCampaignMp3') && !script.slice(script.indexOf('async function saveCampaignMp3'),script.indexOf('function audioFileSlug')).includes('runTts('),
-        pdfPrintVisibility: script.includes('body.printing-one #printOnly,body.printing-one #printOnly *{visibility:visible!important}'),
+        pdfPrintVisibility: document.documentElement.innerHTML.includes('body.printing-one #printOnly,body.printing-one #printOnly *{visibility:visible!important}'),
         pdfSaveAsGuidance: !!document.getElementById('pdfStatus') && script.includes('choose "Save as PDF"'),
         selectedAssetMp3: script.includes('id=$("singleMp3Asset").value') && !script.includes("const first=allAudioItems()[0]"),
         manualDownloadLink: !!document.getElementById("ttsDownloadLink") && script.includes('link.download=name')
