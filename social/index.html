@@ -59,8 +59,8 @@ footer{border-top:1px solid var(--line);padding:22px;color:var(--muted);text-ali
 <div class="section-kicker">STAGE 03 / CAMPAIGN PRODUCTION</div><div class="section-heading"><div><h2>Your campaign workspace</h2><p>Offline starter copy is ready immediately. Groq can replace it with Bible-governed campaign copy when requested.</p></div><span class="pill" id="campaignVoiceStatus">VOICE NOT LOCKED</span><span class="pill" id="runTimer">READY / 00:00</span></div>
 <div class="progress-console" aria-live="polite"><div class="progress-top"><strong id="progressLabel">STANDING BY</strong><span id="progressTime">00:00</span></div><div class="progress-track"><span id="progressFill"></span></div><div class="progress-steps"><span id="phaseBrief">01 · BRIEF</span><span id="phaseSocial">02 · SOCIAL COPY</span><span id="phasePress">03 · PRESS RELEASE</span><span id="phaseValidate">04 · VALIDATION</span><span id="phaseReady">05 · READY</span></div><p id="aiStatus" class="small" role="status" aria-live="polite">Offline starter drafts are ready. Select NEXT to begin the requested production workflow.</p></div>
 <div class="row production-tools"><button id="generateAi">RETRY / GENERATE WITH GROQ</button><button id="loadStarter" class="secondary">RESET ALL STARTER COPY</button><label class="small" for="singleMp3Asset">VOICEOVER ASSET TO SAVE</label><select id="singleMp3Asset"><option value="">Choose a campaign asset…</option></select><button id="singleMp3" class="secondary">MAKE SELECTED VOICEOVER MP3</button><button id="batchMp3" class="secondary">MAKE ALL SELECTED MP3s (ZIP)</button><button id="saveNow" class="secondary">SAVE CAMPAIGN</button><button id="exportText" class="secondary">EXPORT SELECTED TXT</button><button id="exportJson" class="secondary">EXPORT CAMPAIGN JSON</button><button id="restore" class="secondary">RESTORE LAST SAVE</button></div><p id="ttsDownloadStatus" class="small" role="status" aria-live="polite">Voiceover generation and downloads will appear here.</p><p id="pdfStatus" class="small" role="status" aria-live="polite">PDF: choose PRINT / SAVE PDF, then select Save as PDF in the browser print window.</p><a id="ttsDownloadLink" class="secondary" hidden>DOWNLOAD READY AUDIO</a>
-<div id="djAssetPanel"><div class="editor-heading"><div><div class="section-kicker">RADIO ASSET</div><h3>Veg Anna / DJ introduction</h3></div><span class="pill">GLOBAL VOICE</span></div><textarea id="djIntro" rows="5" placeholder="The generated DJ introduction appears here."></textarea><div class="row asset-actions"><button id="copyDj" class="secondary">COPY</button><button id="previewDj" class="secondary">NEURAL PREVIEW</button><button id="openDj" class="secondary">OPEN ↗</button><button id="copyOpenDj" class="secondary">COPY + OPEN ↗</button><button id="readDj" class="secondary">READ</button><button id="saveDj" class="secondary">SAVE TXT</button><button id="pdfDj" class="secondary">PRINT / SAVE PDF</button><button id="djMp3" class="secondary">SAVE MP3</button><button id="resetDj" class="secondary">RESET</button></div></div>
-<div id="pressAssetPanel"><div class="editor-heading"><div><div class="section-kicker">PUBLICATION ASSET</div><h3>Press release</h3></div><span class="pill">A4 / EDITABLE</span></div><textarea id="pressEditor" rows="12" placeholder="The generated press release appears here."></textarea><div class="row asset-actions"><button id="copyPress" class="secondary">COPY</button><button id="openPress" class="secondary">OPEN ↗</button><button id="copyOpenPress" class="secondary">COPY + OPEN ↗</button><button id="readPress" class="secondary">READ</button><button id="savePress" class="secondary">SAVE TXT</button><button id="pdfPress" class="secondary">PRINT / SAVE PDF</button><button id="pressMp3" class="secondary">SAVE MP3</button><button id="resetPress" class="secondary">RESET</button></div><div class="row"><button id="previewPress" class="secondary" type="button">PREVIEW PRESS RELEASE (A4)</button><button id="printPress" class="secondary" type="button">PRINT / SAVE PRESS PDF</button><span id="pressFit" class="press-fit" role="status" aria-live="polite">A4 layout not measured yet.</span></div><div id="pressPreviewWrap" class="press-preview-wrap" hidden><div id="pressPreview" class="press-sheet" role="document" aria-label="A4 press release preview"></div></div></div>
+<div id="djAssetPanel"><div class="editor-heading"><div><div class="section-kicker">RADIO ASSET</div><h3>Veg Anna / DJ introduction</h3></div><span class="pill">GLOBAL VOICE</span></div><textarea id="djIntro" rows="5" placeholder="The generated DJ introduction appears here."></textarea><div class="row asset-actions"><button id="copyDj" class="secondary">COPY</button><button id="previewDj" class="secondary">NEURAL PREVIEW</button><button id="openDj" class="secondary">OPEN ↗</button><button id="copyOpenDj" class="secondary">COPY + OPEN ↗</button><button id="readDj" class="secondary">READ</button><button id="saveDj" class="secondary">SAVE TXT</button><button id="pdfDj" class="secondary">SAVE PDF</button><button id="djMp3" class="secondary">SAVE MP3</button><button id="resetDj" class="secondary">RESET</button></div></div>
+<div id="pressAssetPanel"><div class="editor-heading"><div><div class="section-kicker">PUBLICATION ASSET</div><h3>Press release</h3></div><span class="pill">A4 / EDITABLE</span></div><textarea id="pressEditor" rows="12" placeholder="The generated press release appears here."></textarea><div class="row asset-actions"><button id="copyPress" class="secondary">COPY</button><button id="openPress" class="secondary">OPEN ↗</button><button id="copyOpenPress" class="secondary">COPY + OPEN ↗</button><button id="readPress" class="secondary">READ</button><button id="savePress" class="secondary">SAVE TXT</button><button id="pdfPress" class="secondary">SAVE PDF</button><button id="pressMp3" class="secondary">SAVE MP3</button><button id="resetPress" class="secondary">RESET</button></div><div class="row"><button id="previewPress" class="secondary" type="button">PREVIEW PRESS RELEASE (A4)</button><button id="printPress" class="secondary" type="button">SAVE PRESS PDF</button><span id="pressFit" class="press-fit" role="status" aria-live="polite">A4 layout not measured yet.</span></div><div id="pressPreviewWrap" class="press-preview-wrap" hidden><div id="pressPreview" class="press-sheet" role="document" aria-label="A4 press release preview"></div></div></div>
 <div class="editor-heading"><div><div class="section-kicker">PLATFORM ASSETS</div><h3>Selected social outputs</h3></div><span class="pill">BIBLE-DRIVEN / EDITABLE</span></div><div id="assets" class="cards"></div>
 <div class="row"><span id="saveStatus" class="small" role="status" aria-live="polite">Your work is saved locally on this device.</span></div><div class="tab-footer"><button type="button" class="secondary" data-go-tab="configure">← BACK TO CONFIGURATION</button><span class="small">03 / 03 · Review, edit, approve and publish manually.</span><button id="backToTop" type="button" class="secondary">BACK TO TOP ↑</button></div><div id="referenceStatus" class="small" hidden>Checking source references…</div>
 </section><div id="printOnly" aria-hidden="true"></div>
@@ -210,14 +210,14 @@ function fillStarterExtras(){
 }
 function platformRule(p){const bible=sources["social/SOCIAL-BIBLE.md"]?.text||"";const line=bible.split("\n").find(x=>x.startsWith("- "+p.ruleName+": **"));if(!line)return{law:"Platform rule not loaded",detail:"Check the Social Bible source.",limit:null,hashtags:null};const a=line.indexOf("**"),b=line.indexOf("**",a+2);const limitLine=bible.split("\n").find(x=>x.startsWith("- "+p.ruleName+": maximum "));const numbers=limitLine?limitLine.match(/maximum ([0-9,]+) characters; maximum ([0-9]+) hashtags/i):null;return{law:a>=0&&b>a?line.slice(a+2,b):p.ruleName,detail:b>=0?line.slice(b+2).trim():line,limit:numbers?Number(numbers[1].replace(/,/g,"")):null,hashtags:numbers?Number(numbers[2]):null}}
 function outputUrl(id){return({tiktok:"https://www.tiktok.com/upload",instagram:"https://www.instagram.com/",x:"https://x.com/compose/post",facebook:"https://www.facebook.com/",reels:"https://www.instagram.com/",shorts:"https://studio.youtube.com/",youtube:"https://studio.youtube.com/"})[id]||radioUrl}
-function renderAssets(values){$("assets").innerHTML=platforms.map(p=>{const value=values&&values[p.id]!==undefined?values[p.id]:"",rule=platformRule(p);return"<article class='asset' data-platform-card='"+p.id+"'><div class='law'>"+safe(rule.law)+"</div><h3>"+safe(p.name)+"</h3><p class='small' data-platform-usecase='"+p.id+"'><strong>PLATFORM USE CASE / WRITING LAW</strong> "+safe(rule.detail)+"</p><label for='asset_"+p.id+"'>EDITABLE CAMPAIGN COPY</label><textarea id='asset_"+p.id+"' data-asset='"+p.id+"' spellcheck='true'>"+safe(value)+"</textarea><div class='row'><span class='count' id='count_"+p.id+"'>"+value.length+" characters"+(rule.limit?" · max "+rule.limit:"")+"</span></div><div class='row asset-actions'><button type='button' class='secondary' data-copy='"+p.id+"'>COPY</button><button type='button' class='secondary' data-open='"+p.id+"'>OPEN ↗</button><button type='button' class='secondary' data-copy-open='"+p.id+"'>COPY + OPEN ↗</button><button type='button' class='secondary' data-read='"+p.id+"'>READ</button><button type='button' class='secondary' data-txt='"+p.id+"'>SAVE TXT</button><button type='button' class='secondary' data-pdf='"+p.id+"'>PRINT / SAVE PDF</button><button type='button' class='secondary' data-preview='"+p.id+"'>NEURAL PREVIEW</button><button type='button' class='secondary' data-mp3='"+p.id+"'>SAVE MP3</button><button type='button' class='secondary' data-reset='"+p.id+"'>RESET</button></div></article>"}).join("");
+function renderAssets(values){$("assets").innerHTML=platforms.map(p=>{const value=values&&values[p.id]!==undefined?values[p.id]:"",rule=platformRule(p);return"<article class='asset' data-platform-card='"+p.id+"'><div class='law'>"+safe(rule.law)+"</div><h3>"+safe(p.name)+"</h3><p class='small' data-platform-usecase='"+p.id+"'><strong>PLATFORM USE CASE / WRITING LAW</strong> "+safe(rule.detail)+"</p><label for='asset_"+p.id+"'>EDITABLE CAMPAIGN COPY</label><textarea id='asset_"+p.id+"' data-asset='"+p.id+"' spellcheck='true'>"+safe(value)+"</textarea><div class='row'><span class='count' id='count_"+p.id+"'>"+value.length+" characters"+(rule.limit?" · max "+rule.limit:"")+"</span></div><div class='row asset-actions'><button type='button' class='secondary' data-copy='"+p.id+"'>COPY</button><button type='button' class='secondary' data-open='"+p.id+"'>OPEN ↗</button><button type='button' class='secondary' data-copy-open='"+p.id+"'>COPY + OPEN ↗</button><button type='button' class='secondary' data-read='"+p.id+"'>READ</button><button type='button' class='secondary' data-txt='"+p.id+"'>SAVE TXT</button><button type='button' class='secondary' data-pdf='"+p.id+"'>SAVE PDF</button><button type='button' class='secondary' data-preview='"+p.id+"'>NEURAL PREVIEW</button><button type='button' class='secondary' data-mp3='"+p.id+"'>SAVE MP3</button><button type='button' class='secondary' data-reset='"+p.id+"'>RESET</button></div></article>"}).join("");
 document.querySelectorAll("[data-asset]").forEach(el=>el.addEventListener("input",()=>{updateCount(el);refreshSingleMp3AssetOptions();scheduleSave()}));
 document.querySelectorAll("[data-copy]").forEach(btn=>btn.addEventListener("click",()=>copyAsset(btn.dataset.copy)));
 document.querySelectorAll("[data-open]").forEach(btn=>btn.addEventListener("click",()=>window.open(outputUrl(btn.dataset.open),"_blank","noopener,noreferrer")));
 document.querySelectorAll("[data-copy-open]").forEach(btn=>btn.addEventListener("click",()=>{const id=btn.dataset.copyOpen;window.open(outputUrl(id),"_blank","noopener,noreferrer");copyAsset(id)}));
 document.querySelectorAll("[data-read]").forEach(btn=>btn.addEventListener("click",()=>readAsset($("asset_"+btn.dataset.read).value)));
 document.querySelectorAll("[data-txt]").forEach(btn=>btn.addEventListener("click",()=>{const id=btn.dataset.txt;download("STRAYD-"+(selected?.id||"CAMPAIGN")+"-"+id.toUpperCase()+".txt",$("asset_"+id).value,"text/plain;charset=utf-8")}));
-document.querySelectorAll("[data-pdf]").forEach(btn=>btn.addEventListener("click",()=>printOneAsset(platforms.find(p=>p.id===btn.dataset.pdf)?.name,$("asset_"+btn.dataset.pdf).value)));
+document.querySelectorAll("[data-pdf]").forEach(btn=>btn.addEventListener("click",()=>savePdf(platforms.find(p=>p.id===btn.dataset.pdf)?.name,$("asset_"+btn.dataset.pdf).value,btn.dataset.pdf.toUpperCase())));
 document.querySelectorAll("[data-reset]").forEach(btn=>btn.addEventListener("click",()=>{const id=btn.dataset.reset;if(!selected)return;$("asset_"+id).value=buildDrafts(selected)[id]||"";updateCount($("asset_"+id));refreshSingleMp3AssetOptions();scheduleSave()}));
 document.querySelectorAll("[data-preview]").forEach(btn=>btn.addEventListener("click",async()=>{try{await previewCampaignText($("asset_"+btn.dataset.preview).value,btn.dataset.preview.toUpperCase())}catch(e){$("ttsStatus").textContent="NEURAL PREVIEW ERROR: "+e.message}}));
 document.querySelectorAll("[data-mp3]").forEach(btn=>btn.addEventListener("click",async()=>{try{await saveCampaignMp3($("asset_"+btn.dataset.mp3).value,btn.dataset.mp3.toUpperCase())}catch(e){$("ttsStatus").textContent="MP3 ERROR: "+e.message}}));
@@ -242,7 +242,78 @@ function switchTab(name){
  panel.scrollIntoView({behavior:'smooth',block:'start'});
 }
 function readAsset(text){if(!campaignVoice||!campaignSong||!selected||campaignSong.id!==selected.id){$("ttsStatus").textContent="The campaign voice is not locked to the current song. Return to CONFIGURE and press NEXT before using READ.";$("ttsStatus").focus();return;}$("ttsDownloadStatus").textContent="READ is using the locked Neural voice "+campaignVoice+" for the current campaign song.";previewCampaignText(text,"READ",campaignVoice).then(()=>$("ttsDownloadStatus").textContent="READ finished using "+campaignVoice+".").catch(e=>{$("ttsDownloadStatus").textContent="DIRECT NEURAL READ ERROR: "+e.message;$("ttsDownloadStatus").focus();});}
-function printOneAsset(title,text){const node=$('printOnly');if(!String(text||"").trim()){$("pdfStatus").textContent="PDF not opened: this asset is empty.";return}node.innerHTML='<h1>STRAYD / '+safe(title)+'</h1><div class="print-body"></div><p>© Martin Strayd — All music written and owned by the artist.</p>';node.querySelector('.print-body').textContent=text;$("pdfStatus").textContent='Print window opened. In Destination, choose "Save as PDF", then activate Save.';document.body.classList.add('printing-one');try{window.print()}finally{document.body.classList.remove('printing-one');node.innerHTML=''}}
+function pdfTextWrap(ctx,text,maxWidth){
+ const words=String(text||"").split(/\s+/).filter(Boolean),lines=[];let line="";
+ for(const word of words){const candidate=line?line+" "+word:word;if(ctx.measureText(candidate).width<=maxWidth){line=candidate;continue}
+  if(line)lines.push(line);
+  if(ctx.measureText(word).width<=maxWidth){line=word;continue}
+  let part="";for(const char of word){if(ctx.measureText(part+char).width>maxWidth&&part){lines.push(part);part=char}else part+=char}line=part;
+ }
+ if(line)lines.push(line);return lines;
+}
+function makePdfBlob(title,text){
+ const pageW=1240,pageH=1754,margin=116,bottom=160,bodyWidth=pageW-margin*2,lineHeight=43;
+ const pages=[];let canvas=null,ctx=null,y=0,pageNo=0;
+ function newPage(continued=false){
+  canvas=document.createElement("canvas");canvas.width=pageW;canvas.height=pageH;ctx=canvas.getContext("2d",{alpha:false});
+  ctx.fillStyle="#ffffff";ctx.fillRect(0,0,pageW,pageH);
+  ctx.fillStyle="#FF1E9C";ctx.font="bold 48px Arial, sans-serif";ctx.fillText("STRAYD",margin,105);
+  ctx.fillStyle="#111111";ctx.font="bold 20px Arial, sans-serif";ctx.fillText("MARTIN STRAYD  /  CAMPAIGN STUDIO",margin,151);
+  ctx.strokeStyle="#FF1E9C";ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(margin,184);ctx.lineTo(pageW-margin,184);ctx.stroke();
+  ctx.fillStyle="#777777";ctx.font="bold 17px Arial, sans-serif";ctx.fillText(continued?"CAMPAIGN DOCUMENT  /  CONTINUED":"CAMPAIGN DOCUMENT",margin,235);
+  if(!continued){ctx.fillStyle="#111111";ctx.font="bold 38px Arial, sans-serif";const titleLines=pdfTextWrap(ctx,title,bodyWidth);let ty=300;for(const line of titleLines.slice(0,2)){ctx.fillText(line,margin,ty);ty+=48}y=Math.max(ty+42,385)}
+  else y=300;
+  pageNo++;
+ }
+ function finishPage(){
+  ctx.strokeStyle="#dddddd";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(margin,pageH-112);ctx.lineTo(pageW-margin,pageH-112);ctx.stroke();
+  ctx.fillStyle="#777777";ctx.font="16px Arial, sans-serif";ctx.fillText("© Martin Strayd — All music written and owned by the artist.",margin,pageH-76);
+  ctx.textAlign="right";ctx.fillText("STRAYD  /  "+pageNo,pageW-margin,pageH-76);ctx.textAlign="left";
+  const url=canvas.toDataURL("image/jpeg",0.9),raw=atob(url.split(",")[1]),bytes=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);
+  pages.push({bytes,width:pageW,height:pageH});
+ }
+ newPage(false);
+ const paragraphs=String(text||"").replace(/\r\n?/g,"\n").split("\n");
+ ctx.fillStyle="#171717";ctx.font="26px Arial, sans-serif";
+ for(const paragraph of paragraphs){
+  if(!paragraph.trim()){y+=24;continue}
+  const lines=pdfTextWrap(ctx,paragraph,bodyWidth);
+  for(const line of lines){if(y>pageH-bottom){finishPage();newPage(true);ctx.fillStyle="#171717";ctx.font="26px Arial, sans-serif"}ctx.fillText(line,margin,y);y+=lineHeight}
+  y+=15;
+ }
+ finishPage();
+ const enc=new TextEncoder(),chunks=[],offsets=[0];let total=0;
+ const push=(part)=>{const b=typeof part==="string"?enc.encode(part):part;chunks.push(b);total+=b.length};
+ const object=(id,body)=>{offsets[id]=total;push(id+" 0 obj\n"+body+"\nendobj\n")};
+ push("%PDF-1.4\n%\xE2\xE3\xCF\xD3\n");
+ object(1,"<< /Type /Catalog /Pages 2 0 R >>");
+ const kids=pages.map((_,i)=>(3+i*3)+" 0 R").join(" ");
+ object(2,"<< /Type /Pages /Kids ["+kids+"] /Count "+pages.length+" >>");
+ pages.forEach((page,i)=>{
+  const pageId=3+i*3,imgId=pageId+1,contentId=pageId+2;
+  object(pageId,"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Im0 "+imgId+" 0 R >> >> /Contents "+contentId+" 0 R >>");
+  offsets[imgId]=total;push(imgId+" 0 obj\n<< /Type /XObject /Subtype /Image /Width "+page.width+" /Height "+page.height+" /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length "+page.bytes.length+" >>\nstream\n");push(page.bytes);push("\nendstream\nendobj\n");
+  const stream="q\n595.28 0 0 841.89 0 0 cm\n/Im0 Do\nQ\n";
+  object(contentId,"<< /Length "+enc.encode(stream).length+" >>\nstream\n"+stream+"endstream");
+ });
+ const xref=total;push("xref\n0 "+(pages.length*3+3)+"\n0000000000 65535 f \n");
+ for(let id=1;id<=pages.length*3+2;id++)push(String(offsets[id]).padStart(10,"0")+" 00000 n \n");
+ push("trailer\n<< /Size "+(pages.length*3+3)+" /Root 1 0 R >>\nstartxref\n"+xref+"\n%%EOF");
+ return new Blob(chunks,{type:"application/pdf"});
+}
+function savePdf(title,text,kind){
+ if(!String(text||"").trim()){$("pdfStatus").textContent="PDF not created: this asset is empty.";return}
+ try{
+  const song=campaignSong||selected,slug=value=>String(value||"STRAYD").normalize("NFKD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-zA-Z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,70);
+  const filename="STRAYD_"+slug(song?.id||"CAMPAIGN")+"_"+slug(song?.title||"Campaign")+"_"+slug(kind||title)+".pdf";
+  const blob=makePdfBlob(title,text),url=URL.createObjectURL(blob),link=document.createElement("a");
+  link.href=url;link.download=filename;link.style.display="none";document.body.appendChild(link);link.click();link.remove();
+  $("pdfStatus").textContent="PDF CREATED: "+filename+" · "+blob.size.toLocaleString()+" bytes. Check your browser Downloads.";
+  setTimeout(()=>URL.revokeObjectURL(url),60000);
+ }catch(error){$("pdfStatus").textContent="PDF ERROR: "+error.message;throw error}
+}
+function printOneAsset(title,text){savePdf(title,text,"DJ-INTRODUCTION")}
+
 function selectedPlatformIds(){return platforms.filter(p=>outputEnabled(p.id)).map(p=>p.id)}
 function updateProgress(label,percent,phase){if($('progressLabel'))$('progressLabel').textContent=label;if($('progressFill'))$('progressFill').style.width=Math.max(0,Math.min(100,percent))+'%';['Brief','Social','Press','Validate','Ready'].forEach((name,i)=>{const el=$('phase'+name);if(el)el.classList.toggle('active',['brief','social','press','validate','ready'].indexOf(phase)>=i)});}
 let campaignProgressTimer=null,campaignStartedAt=0;
@@ -621,7 +692,7 @@ function renderPressPreview(){
 }
 let previewUrl="";
 $("previewPress").addEventListener("click",renderPressPreview);
-$("printPress").addEventListener("click",()=>{if(!$("pressEditor").value.trim()){$("pdfStatus").textContent="PDF not opened: the press release is empty.";return}if($("pressPreviewWrap").hidden)renderPressPreview();$("pdfStatus").textContent='Print window opened. In Destination, choose "Save as PDF", then activate Save.';window.print();});
+$("printPress").addEventListener("click",()=>savePdf("PRESS RELEASE",$("pressEditor").value,"PRESS-RELEASE"));
 $("previewDj").addEventListener("click",async()=>{const b=$("previewDj");b.disabled=true;try{await previewCampaignText($("djIntro").value||currentValues().tiktok,"DJ_ANNA_INTRO")}catch(e){$("ttsStatus").textContent="VOICE PREVIEW ERROR: "+e.message}finally{b.disabled=false}});
 $("djMp3").addEventListener("click",async()=>{const b=$("djMp3");b.disabled=true;try{await saveCampaignMp3($("djIntro").value,"DJ_ANNA_INTRO")}catch(e){$("ttsStatus").textContent="DJ MP3 ERROR: "+e.message}finally{b.disabled=false}});
 $("pressMp3").addEventListener("click",async()=>{const b=$("pressMp3");b.disabled=true;try{await saveCampaignMp3($("pressEditor").value,"PRESS_RELEASE")}catch(e){$("ttsStatus").textContent="PRESS MP3 ERROR: "+e.message}finally{b.disabled=false}});
@@ -650,7 +721,7 @@ $("resetDj").addEventListener("click",()=>{if(selected){$("djIntro").value=build
 $("openPress").addEventListener("click",()=>window.open(radioUrl,"_blank","noopener,noreferrer"));
 $("copyOpenPress").addEventListener("click",()=>{window.open(radioUrl,"_blank","noopener,noreferrer");navigator.clipboard?.writeText($("pressEditor").value)});
 $("readPress").addEventListener("click",()=>readAsset($("pressEditor").value));
-$("pdfPress").addEventListener("click",()=>{if(!$("pressEditor").value.trim()){$("pdfStatus").textContent="PDF not opened: the press release is empty.";return}renderPressPreview();$("pdfStatus").textContent='Print window opened. In Destination, choose "Save as PDF", then activate Save.';window.print()});
+$("pdfPress").addEventListener("click",()=>savePdf("PRESS RELEASE",$("pressEditor").value,"PRESS-RELEASE"));
 $("resetPress").addEventListener("click",()=>{if(selected){$("pressEditor").value=buildFallbackPressRelease(selected);scheduleSave()}});
 $("copyDj").addEventListener("click",()=>navigator.clipboard?.writeText($("djIntro").value).then(()=>$("aiStatus").textContent="DJ intro copied."));
 $("copyPress").addEventListener("click",()=>navigator.clipboard?.writeText($("pressEditor").value).then(()=>$("aiStatus").textContent="Press release copied."));
