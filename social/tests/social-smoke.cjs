@@ -96,7 +96,7 @@ const fs = require("node:fs/promises");
       };
     });
     const appSource = await fs.readFile("social/index.html", "utf8");
-    const speechMatch = appSource.match(/function speechText\\(text\\)\\{([\\s\\S]*?)\\n\\}/);
+    const speechMatch = appSource.match(/function speechText\(text\)\{([\s\S]*?)\n\}/);
     if (!speechMatch) throw new Error("Could not locate the spoken-only TTS name transformation.");
     const speechTextTest = new Function("text", speechMatch[1]);
     const spokenPresenterName = speechTextTest("Hello, I'm Veg Anna.");
