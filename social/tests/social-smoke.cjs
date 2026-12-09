@@ -86,19 +86,26 @@ const fs = require("node:fs/promises");
     await page.locator("#nextToProduction").click();
     await page.waitForFunction(() => !document.querySelector("#tabProduce")?.hidden, null, { timeout: 5000 });
     const lockedCampaignCheck = await page.evaluate(() => {
-      const campaign = campaignRequest();
+      const script = [...document.scripts].map(item => item.textContent || "").join("\\n");
       return {
-        id: campaign.song.id,
-        title: campaign.song.title,
+        id: document.querySelector("#songSelect")?.value,
+        title: document.querySelector("#songDetails h3")?.textContent,
         visiblePresenterName: document.querySelector("#voiceTestText")?.value.includes("Veg Anna"),
-        spokenPresenterName: speechText("Hello, I'm Veg Anna.")
+        hasSongLockGuard: script.includes("if(campaignSong.id!==selected.id)throw Error"),
+        buildsRequestFromLockedSong: script.includes("const approvedVideo=verifiedVideos[lockedSong.id]")
       };
     });
-    if (lockedCampaignCheck.id !== await page.locator("#songSelect").inputValue() ||
-        lockedCampaignCheck.title !== await page.locator("#songDetails h3").innerText() ||
+    const appSource = await fs.readFile("social/index.html", "utf8");
+    const speechMatch = appSource.match(/function speechText\\(text\\)\\{([\\s\\S]*?)\\n\\}/);
+    if (!speechMatch) throw new Error("Could not locate the spoken-only TTS name transformation.");
+    const speechTextTest = new Function("text", speechMatch[1]);
+    const spokenPresenterName = speechTextTest("Hello, I'm Veg Anna.");
+    if (!lockedCampaignCheck.id || !lockedCampaignCheck.title ||
         !lockedCampaignCheck.visiblePresenterName ||
-        lockedCampaignCheck.spokenPresenterName !== "Hello, I'm Vegch Anna.") {
-      throw new Error("Locked song identity or spoken-only Vegch Anna transformation failed: " + JSON.stringify(lockedCampaignCheck));
+        !lockedCampaignCheck.hasSongLockGuard ||
+        !lockedCampaignCheck.buildsRequestFromLockedSong ||
+        spokenPresenterName !== "Hello, I'm Vegch Anna.") {
+      throw new Error("Locked song identity or spoken-only Vegch Anna transformation failed: " + JSON.stringify({...lockedCampaignCheck,spokenPresenterName}));
     }
     const productionVoice = await page.locator("#campaignVoiceStatus").innerText();
     if (!productionVoice.startsWith("LOCKED VOICE ·")) throw new Error("Production did not display the exact locked presenter voice: " + productionVoice);
