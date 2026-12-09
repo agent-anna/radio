@@ -49,7 +49,7 @@ jobs:
             ['separate offline DJ intro', 'function buildFallbackDjIntro(song)'],
             ['complete offline press release', 'function buildFallbackPressRelease(song)'],
             ['publication-ready two-line release header', 'FOR IMMEDIATE RELEASE",'],
-            ['approved daily campaign headline', 'ONE ARTIST. FOUR DECADES IN MUSIC. A NEW STRAYD DISCOVERY EVERY DAY.'],
+            ['approved daily campaign headline', 'ONE ARTIST. 150+ SONGS. A NEW STRAYD DISCOVERY EVERY DAY.'],
             ['Single of the Day editorial section', 'THE SINGLE OF THE DAY: A DAILY REASON TO LISTEN'],
             ['song changes rebuild press and DJ copy', '$(\"pressEditor\").value=buildFallbackPressRelease(selected);'],
             ['MP3 download auto-clicks the visible link', 'link.click();'],
