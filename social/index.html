@@ -253,7 +253,7 @@ function download(name,text,type){const blob=new Blob([text],{type});const url=U
 function campaignText(){return"STRAYD SOCIAL CAMPAIGN - DRAFT ONLY\nSong: "+selected.title+"\nArtist: "+catalogue.artist+"\nCatalogue ID: "+selected.id+"\nCampaign date: "+new Date().toLocaleDateString()+"\nApproval: NOT APPROVED\nPublishing: MANUAL ONLY\n\n"+(outputEnabled("dj")?"===== DJ ANNA INTRO =====\n"+$("djIntro").value+"\n\n":"")+(outputEnabled("press")?"===== PRESS RELEASE =====\n"+$("pressEditor").value+"\n\n":"")+platforms.filter(p=>outputEnabled(p.id)).map(p=>"===== "+p.name+" =====\n"+currentValues()[p.id]).join("\n\n")}
 $("todayBtn").addEventListener("click",()=>{if(!dailySongId){$("dailyStatus").textContent="No verified scheduled single is available. Please select a song manually.";return;}if(selected)saveDraft();selectSong(dailySongId);if(!restoreDraft(dailySongId))renderAssets(buildDrafts(selected));fillStarterExtras();scheduleSave();$("dailyStatus").textContent="Loaded today’s scheduled single: "+selected.title;});
 $("songSearch").addEventListener("input",e=>renderSongList(e.target.value));
-function chooseSong(id){if(!id||!catalogue.songs.some(s=>s.id===id))return;if(selected)saveDraft();campaignSong=null;campaignVoice="";$("campaignVoiceStatus").textContent="VOICE NOT LOCKED";selectSong(id);if(!restoreDraft(selected.id))renderAssets(buildDrafts(selected));fillStarterExtras();scheduleSave();} $("songGrid").addEventListener("click",e=>{const card=e.target.closest("[data-song-id]");if(card)chooseSong(card.dataset.songId);}); $("songSelect").addEventListener("change",e=>chooseSong(e.target.value));
+function chooseSong(id){if(!id||!catalogue.songs.some(s=>s.id===id))return;if(selected)saveDraft();campaignSong=null;campaignVoice="";$("campaignVoiceStatus").textContent="VOICE NOT LOCKED";if(preparedAudioUrl){URL.revokeObjectURL(preparedAudioUrl);preparedAudioUrl=""}$("ttsDownloadLink").hidden=true;selectSong(id);if(!restoreDraft(selected.id))renderAssets(buildDrafts(selected));fillStarterExtras();scheduleSave();} $("songGrid").addEventListener("click",e=>{const card=e.target.closest("[data-song-id]");if(card)chooseSong(card.dataset.songId);}); $("songSelect").addEventListener("change",e=>chooseSong(e.target.value));
 $("loadStarter").addEventListener("click",()=>{if(!selected)return;renderAssets(buildDrafts(selected));$("djIntro").value=buildFallbackDjIntro(selected);$("pressEditor").value=buildFallbackPressRelease(selected);saveDraft();$("saveStatus").textContent="Starter copy reset for "+selected.title+". You can edit every field."});
 $("saveNow").addEventListener("click",saveDraft);$("restore").addEventListener("click",restoreDraft);
 $("objective").addEventListener("change",scheduleSave);$("angle").addEventListener("input",scheduleSave);
@@ -584,6 +584,13 @@ function campaignAudioIdentity(){
  if(!campaignSong||!selected||campaignSong.id!==selected.id)throw Error("The selected song changed. Return to CONFIGURE and press NEXT to lock the current song and voice again.");
  if(!campaignVoice)throw Error("The presenter voice is not locked. Choose the voice and press NEXT again.");
  return {song:campaignSong,voice:campaignVoice};
+}
+async function saveCampaignMp3(rawText,label){
+ const lock=campaignAudioIdentity(),text=speechText(rawText);if(!text)throw Error("There is no spoken text to save.");
+ const filename="STRAYD_"+audioFileSlug(lock.song.id)+"_"+audioFileSlug(lock.song.title)+"_"+audioFileSlug(label);
+ $("ttsStatus").textContent="Generating Neural MP3 for "+lock.song.title+" / "+label+" using "+lock.voice+"…";
+ const blob=await runTts({task:"generate_mp3",voice:lock.voice,text,filename});
+ downloadBlob(blob,filename+".mp3");
 }
 function audioFileSlug(value){return String(value||"").normalize("NFKD").replace(/[\\u0300-\\u036f]/g,"").replace(/[^A-Za-z0-9_-]+/g,"_").replace(/^_+|_+$/g,"").slice(0,72)||"UNTITLED";}
 let preparedAudioUrl="";
