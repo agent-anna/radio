@@ -65,12 +65,15 @@ const { chromium } = require("playwright");
         readUsesNeural: script.includes('previewCampaignText(text,"READ",campaignVoice)'),
         campaignSongAndVoiceLocked: script.includes("return {song:campaignSong,voice:campaignVoice}"),
         dispatchUsesCampaignVoice: script.includes("voice:campaign.voice"),
-        mp3UsesFrozenVoice: script.includes('voice:lock.voice'),
+        mp3UsesFrozenVoice: script.includes('synthesizeEdgeMp3(text,lock.voice,()=>false,deliverySettings(),\"ttsDownloadStatus\")'),
+        directMp3Export: script.includes('async function saveCampaignMp3') && !script.slice(script.indexOf('async function saveCampaignMp3'),script.indexOf('function audioFileSlug')).includes('runTts('),
+        pdfPrintVisibility: script.includes('body.printing-one #printOnly,body.printing-one #printOnly *{visibility:visible!important}'),
+        pdfSaveAsGuidance: !!document.getElementById('pdfStatus') && script.includes('choose "Save as PDF"'),
         selectedAssetMp3: script.includes('id=$("singleMp3Asset").value') && !script.includes("const first=allAudioItems()[0]"),
         manualDownloadLink: !!document.getElementById("ttsDownloadLink") && script.includes('link.download=name')
       };
     });
-    if (voiceImplementation.browserSpeech || !voiceImplementation.readUsesNeural || !voiceImplementation.campaignSongAndVoiceLocked || !voiceImplementation.dispatchUsesCampaignVoice || !voiceImplementation.mp3UsesFrozenVoice || !voiceImplementation.selectedAssetMp3 || !voiceImplementation.manualDownloadLink) {
+    if (voiceImplementation.browserSpeech || !voiceImplementation.readUsesNeural || !voiceImplementation.campaignSongAndVoiceLocked || !voiceImplementation.dispatchUsesCampaignVoice || !voiceImplementation.mp3UsesFrozenVoice || !voiceImplementation.directMp3Export || !voiceImplementation.pdfPrintVisibility || !voiceImplementation.pdfSaveAsGuidance || !voiceImplementation.selectedAssetMp3 || !voiceImplementation.manualDownloadLink) {
       throw new Error("Selected Neural voice is not consistently used by READ, campaign dispatch and MP3: " + JSON.stringify(voiceImplementation));
     }
 
