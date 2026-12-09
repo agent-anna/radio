@@ -237,6 +237,40 @@ const fs = require("node:fs/promises");
     await page.setViewportSize({ width: 390, height: 844 });
     const mobile = await page.evaluate(() => ({ width: document.documentElement.clientWidth, scroll: document.documentElement.scrollWidth, offenders:[...document.querySelectorAll("body *")].map(el=>{const r=el.getBoundingClientRect(),c=getComputedStyle(el);return{tag:el.tagName,id:el.id,className:typeof el.className==="string"?el.className:"",text:(el.innerText||"").slice(0,90),left:Math.round(r.left),right:Math.round(r.right),width:Math.round(r.width),scrollWidth:el.scrollWidth,overflowX:c.overflowX}}).filter(x=>x.right>document.documentElement.clientWidth+2||x.left< -2||x.scrollWidth>x.width+2).sort((a,b)=>Math.max(b.right,b.scrollWidth)-Math.max(a.right,a.scrollWidth)).slice(0,15),body:{width:document.body.clientWidth,scroll:document.body.scrollWidth},html:{width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth}}));
     if (mobile.scroll > mobile.width + 2) throw new Error("Mobile layout overflow: " + JSON.stringify(mobile));
+    await page.setViewportSize({ width: 1280, height: 900 });
+    const migrationSongId = await page.locator("#songSelect").inputValue();
+    await page.evaluate((songId) => {
+      const oldDraft = {
+        schemaVersion: 1,
+        savedAt: new Date().toISOString(),
+        songId,
+        objective: "discovery",
+        confirmedAngle: "",
+        assets: {},
+        djIntro: "Legacy DJ intro for migration test.",
+        press: "FOR IMMEDIATE RELEASE - December 08, 2026\\n\\nOld generic release for migration test.",
+        voice: "",
+        delivery: "natural",
+        approval: "draft - not approved",
+        publishing: "manual only"
+      };
+      localStorage.setItem("strayd_stage1_campaign_v1_" + songId, JSON.stringify(oldDraft));
+      localStorage.setItem("strayd_stage1_campaign_v1_last", songId);
+    }, migrationSongId);
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await page.waitForFunction(() => {
+      const press = document.querySelector("#pressEditor")?.value || "";
+      return press.includes("THE SINGLE OF THE DAY: A DAILY REASON TO LISTEN");
+    }, null, { timeout: 15000 });
+    await page.locator('[data-tab-target="production"]').click();
+    if (!(await page.locator("#restoreLegacyPress").isVisible())) throw new Error("Legacy press copy was not preserved and exposed for recovery.");
+    const migratedPress = await page.locator("#pressEditor").inputValue();
+    if (!migratedPress.startsWith("FOR IMMEDIATE RELEASE\\n") || !migratedPress.includes("FOUR DECADES OF MUSIC. ONE INDEPENDENT ARTIST.")) throw new Error("An old saved press draft was not upgraded to the daily Single of the Day standard.");
+    const savedStandard = await page.evaluate((songId) => JSON.parse(localStorage.getItem("strayd_stage1_campaign_v1_" + songId) || "{}").press || "", migrationSongId);
+    if (!savedStandard.includes("THE SINGLE OF THE DAY: A DAILY REASON TO LISTEN")) throw new Error("The upgraded press release was not saved while preserving the previous copy separately.");
+    await page.locator("#restoreLegacyPress").click();
+    if (!(await page.locator("#pressEditor").inputValue()).includes("Old generic release for migration test.")) throw new Error("The previous press copy cannot be restored for recovery.");
+
     if (errors.length) throw new Error("Browser runtime errors: " + errors.join(" | "));
     console.log(JSON.stringify({
       result: "PASS",
