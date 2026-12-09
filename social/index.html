@@ -519,11 +519,11 @@ function downloadBlob(blob,name){
  preparedAudioUrl=URL.createObjectURL(blob);
  const link=$("ttsDownloadLink"),isMp3=/\.mp3$/i.test(name);
  link.href=preparedAudioUrl;link.download=name;
- link.textContent=(isMp3?"DOWNLOAD MP3 NOW - ":"DOWNLOAD CAMPAIGN ZIP NOW - ")+name;
+ link.textContent=isMp3?"DOWNLOAD MP3 NOW":"DOWNLOAD CAMPAIGN ZIP NOW";link.title=name;
  link.setAttribute("aria-label",(isMp3?"Download MP3 now: ":"Download campaign ZIP now: ")+name);
  link.hidden=false;
  link.click();
- $("ttsDownloadStatus").textContent=(isMp3?"MP3 audio file":"Campaign audio ZIP")+" created ("+blob.size.toLocaleString()+" bytes). Download started. If it does not appear in your Downloads folder, activate the visible "+(isMp3?"DOWNLOAD MP3 NOW":"DOWNLOAD CAMPAIGN ZIP NOW")+" link below.";
+ $("ttsDownloadStatus").textContent=(isMp3?"MP3 audio file":"Campaign audio ZIP")+" created: "+name+" ("+blob.size.toLocaleString()+" bytes). Download started. If it does not appear in your Downloads folder, activate the visible "+(isMp3?"DOWNLOAD MP3 NOW":"DOWNLOAD CAMPAIGN ZIP NOW")+" link below.";
  link.focus();
  return link;
 }
