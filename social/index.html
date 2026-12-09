@@ -218,7 +218,7 @@ document.querySelectorAll("[data-copy-open]").forEach(btn=>btn.addEventListener(
 document.querySelectorAll("[data-read]").forEach(btn=>btn.addEventListener("click",()=>readAsset($("asset_"+btn.dataset.read).value)));
 document.querySelectorAll("[data-txt]").forEach(btn=>btn.addEventListener("click",()=>{const id=btn.dataset.txt;download("STRAYD-"+(selected?.id||"CAMPAIGN")+"-"+id.toUpperCase()+".txt",$("asset_"+id).value,"text/plain;charset=utf-8")}));
 document.querySelectorAll("[data-pdf]").forEach(btn=>btn.addEventListener("click",()=>printOneAsset(platforms.find(p=>p.id===btn.dataset.pdf)?.name,$("asset_"+btn.dataset.pdf).value)));
-document.querySelectorAll("[data-reset]").forEach(btn=>btn.addEventListener("click",()=>{const id=btn.dataset.reset;if(!selected)return;$("asset_"+id).value=buildDrafts(selected)[id]||"";updateCount($("asset_"+id));scheduleSave()}));
+document.querySelectorAll("[data-reset]").forEach(btn=>btn.addEventListener("click",()=>{const id=btn.dataset.reset;if(!selected)return;$("asset_"+id).value=buildDrafts(selected)[id]||"";updateCount($("asset_"+id));refreshSingleMp3AssetOptions();scheduleSave()}));
 document.querySelectorAll("[data-preview]").forEach(btn=>btn.addEventListener("click",async()=>{try{await previewCampaignText($("asset_"+btn.dataset.preview).value,btn.dataset.preview.toUpperCase())}catch(e){$("ttsStatus").textContent="NEURAL PREVIEW ERROR: "+e.message}}));
 document.querySelectorAll("[data-mp3]").forEach(btn=>btn.addEventListener("click",async()=>{try{await saveCampaignMp3($("asset_"+btn.dataset.mp3).value,btn.dataset.mp3.toUpperCase())}catch(e){$("ttsStatus").textContent="MP3 ERROR: "+e.message}}));
 updateOutputVisibility();refreshSingleMp3AssetOptions();}
@@ -592,7 +592,7 @@ async function saveCampaignMp3(rawText,label){
  const blob=await runTts({task:"generate_mp3",voice:lock.voice,text,filename});
  downloadBlob(blob,filename+".mp3");
 }
-function audioFileSlug(value){return String(value||"").normalize("NFKD").replace(/[\\u0300-\\u036f]/g,"").replace(/[^A-Za-z0-9_-]+/g,"_").replace(/^_+|_+$/g,"").slice(0,72)||"UNTITLED";}
+function audioFileSlug(value){return String(value||"").normalize("NFKD").replace(/[^A-Za-z0-9_-]+/g,"_").replace(/^_+|_+$/g,"").slice(0,72)||"UNTITLED";}
 let preparedAudioUrl="";
 function downloadBlob(blob,name){
  if(preparedAudioUrl)URL.revokeObjectURL(preparedAudioUrl);
