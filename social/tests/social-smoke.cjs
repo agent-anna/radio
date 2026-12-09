@@ -62,13 +62,15 @@ const { chromium } = require("playwright");
       const script = [...document.scripts].map(x => x.textContent || "").join("\n");
       return {
         browserSpeech: script.includes("speechSynthesis.") || script.includes("SpeechSynthesisUtterance"),
-        readUsesNeural: script.includes('function readAsset(text){previewCampaignText(text,"READ",campaignVoice||$("voiceSelect").value)'),
-        frozenCampaignVoice: script.includes('voice:campaignVoice||$("voiceSelect").value'),
+        readUsesNeural: script.includes('previewCampaignText(text,"READ",campaignVoice)'),
+        campaignSongAndVoiceLocked: script.includes("return {song:campaignSong,voice:campaignVoice}"),
         dispatchUsesCampaignVoice: script.includes("voice:campaign.voice"),
-        mp3UsesFrozenVoice: script.includes('const voice=campaignVoice||$("voiceSelect").value,text=speechText(rawText)')
+        mp3UsesFrozenVoice: script.includes('voice:lock.voice'),
+        selectedAssetMp3: script.includes('id=$("singleMp3Asset").value') && !script.includes("const first=allAudioItems()[0]"),
+        manualDownloadLink: script.includes('id="ttsDownloadLink"') && script.includes('link.download=name')
       };
     });
-    if (voiceImplementation.browserSpeech || !voiceImplementation.readUsesNeural || !voiceImplementation.frozenCampaignVoice || !voiceImplementation.dispatchUsesCampaignVoice || !voiceImplementation.mp3UsesFrozenVoice) {
+    if (voiceImplementation.browserSpeech || !voiceImplementation.readUsesNeural || !voiceImplementation.campaignSongAndVoiceLocked || !voiceImplementation.dispatchUsesCampaignVoice || !voiceImplementation.mp3UsesFrozenVoice || !voiceImplementation.selectedAssetMp3 || !voiceImplementation.manualDownloadLink) {
       throw new Error("Selected Neural voice is not consistently used by READ, campaign dispatch and MP3: " + JSON.stringify(voiceImplementation));
     }
 
@@ -93,12 +95,26 @@ const { chromium } = require("playwright");
     const assets = await page.locator("[data-asset]").count();
     if (await page.locator("[data-copy-open]").count() !== 7 || await page.locator("[data-read]").count() !== 7 || await page.locator("[data-txt]").count() !== 7 || await page.locator("[data-pdf]").count() !== 7 || await page.locator("[data-reset]").count() !== 7) throw new Error("A platform asset is missing one or more required actions.");
     if (assets !== 7) throw new Error("Expected 7 editable platform drafts; found " + assets);
+    if (await page.locator("[data-platform-usecase]").count() !== 7) throw new Error("Each editable platform card must display its Bible-defined use case.");
+    if (!(await page.locator("#singleMp3Asset").count()) || !(await page.locator("#ttsDownloadLink").count())) throw new Error("The explicit voiceover asset selector or manual download link is missing.");
+    const swScript = await page.evaluate(async () => await (await fetch("./sw.js", {cache:"no-store"})).text());
+    if (!swScript.includes("strayd-stage1-shell-v4") || !swScript.includes("if(isAppShell)") || !swScript.includes("fetch(event.request)")) throw new Error("The app shell service worker is not refreshed with network-first behaviour.");
     await page.locator("#loadStarter").click();
+    const useCases = await page.locator("[data-platform-usecase]").evaluateAll(nodes => nodes.map(node => node.innerText));
+    if (useCases.some(value => !value.includes("PLATFORM USE CASE / WRITING LAW") || value.length < 100)) throw new Error("A platform's Bible use-case guidance is missing or too short.");
+    const audioChoices = await page.locator("#singleMp3Asset option").evaluateAll(nodes => nodes.map(node => ({value:node.value,label:node.textContent})));
+    if (audioChoices.length < 9 || audioChoices.slice(1).some(item => !item.label.includes(await page.locator("#songDetails h3").innerText()))) throw new Error("Voiceover choices are not tied to the selected song: " + JSON.stringify(audioChoices));
+    await page.locator("#singleMp3Asset").selectOption("instagram");
+    if (await page.locator("#singleMp3Asset").inputValue() !== "instagram") throw new Error("The voiceover asset selector did not preserve the chosen platform.");
+    
     const exactSongTitle = await page.locator("#songDetails h3").innerText();
     const starterCopy = await page.locator("[data-asset]").evaluateAll(nodes => nodes.map(node => node.value).join("\\n"));
     const starterExtras = await page.locator("#djIntro, #pressEditor").evaluateAll(nodes => nodes.map(node => node.value).join("\\n"));
     if (!exactSongTitle.includes("(")) throw new Error("Title-integrity test expected the selected catalogue title to include its parenthetical subtitle.");
     if (![starterCopy, starterExtras].every(value => value.includes(exactSongTitle))) throw new Error("Offline starter copy did not preserve the complete catalogue title.");
+    const starterLines = await page.locator("[data-asset]").evaluateAll(nodes => nodes.map(node => node.value.trim().split("\\n")[0]));
+    if (new Set(starterLines).size !== 7) throw new Error("Offline platform starters share an opening instead of serving distinct platform roles: " + JSON.stringify(starterLines));
+    if (/Quick question before you listen|Not every song needs explaining|the title starts the introduction/i.test(starterCopy)) throw new Error("Generic boilerplate starter copy has returned.");
     if (/second thought|places .{0,30} beside|contrast between|shift from .{0,30} to/i.test(starterCopy + "\\n" + starterExtras)) {
       throw new Error("Offline starter copy incorrectly split or compared the song title and its subtitle.");
     }
