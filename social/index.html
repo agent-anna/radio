@@ -373,7 +373,11 @@ async function loadGlobalVoices(){
 }
 function campaignRequest(){
  if(!selected)throw Error("Select a catalogue song first.");
- const approvedVideo=verifiedVideos[selected.id];const song={...selected,youtube:approvedVideo?(approvedVideo.youtubeUrl||("https://www.youtube.com/watch?v="+approvedVideo.youtubeVideoId)):selected.youtube,videoApproval:approvedVideo?approvedVideo.trackType:null};
+ if(!campaignSong)throw Error("The song is not locked. Return to CONFIGURE and press NEXT to lock the selected song and voice.");
+ if(campaignSong.id!==selected.id)throw Error("The selected song changed after the campaign was locked. Return to CONFIGURE and press NEXT again; no campaign will be generated for a different song.");
+ const lockedSong=catalogue.songs.find(item=>item.id===campaignSong.id);
+ if(!lockedSong||lockedSong.title!==campaignSong.title)throw Error("The locked song no longer matches the master catalogue. Re-select it before generating.");
+ const approvedVideo=verifiedVideos[lockedSong.id];const song={...lockedSong,youtube:approvedVideo?(approvedVideo.youtubeUrl||("https://www.youtube.com/watch?v="+approvedVideo.youtubeVideoId)):lockedSong.youtube,videoApproval:approvedVideo?approvedVideo.trackType:null};
  const rights=sources["bible/references/STRAYD-LINKS-AND-RIGHTS.md"].text;
  const profile=sources["bible/references/ARTIST-AND-RADIO-PROFILE.md"].text;
  const readSection=(txt,heading)=>{const lines=txt.split("\n");let on=false,out=[];for(const line of lines){const h=line.match(/^##\s+(.+)/);if(h){if(on)break;on=h[1].trim()===heading;continue;}if(on&&line.trim())out.push(line.trim());}return out.join(" ");};
@@ -414,7 +418,7 @@ function campaignRequest(){
 }
 async function runGroqCampaign(){
  if(!sessionToken())throw Error("Paste your GitHub token first. It is used only in this browser session.");
- const campaign=campaignRequest(),started=Date.now(),headers=apiHeaders();startProgress();updateProgress("SENDING CAMPAIGN BRIEF",12,"brief");
+ const campaign=campaignRequest(),expectedSongId=String(campaign.song.id||""),expectedSongTitle=String(campaign.song.title||""),started=Date.now(),headers=apiHeaders();startProgress();updateProgress("SENDING CAMPAIGN BRIEF",12,"brief");
  const body={ref:BRANCH_NAME,inputs:{mode:"text_only",song_index:"0",angle:campaign.angle||"",voice:campaign.voice,seed:String(Date.now()),campaign_json:JSON.stringify(campaign)}};
  const d=await fetch(REPO_API+"/actions/workflows/dahl-dispatch.yml/dispatches",{method:"POST",headers,body:JSON.stringify(body)});
  if(!d.ok)throw Error("GitHub rejected the Groq request ("+d.status+"): "+(await d.text()).slice(0,300));
@@ -441,6 +445,8 @@ async function runGroqCampaign(){
  if(!cr.ok)throw Error("Groq succeeded but the isolated campaign JSON could not be read ("+cr.status+").");
  const file=await cr.json(),raw=atob(file.content.replace(/\s/g,"")),bytes=Uint8Array.from(raw,c=>c.charCodeAt(0));
  const result=JSON.parse(new TextDecoder().decode(bytes)),dispatch=result.dispatch||{};
+ if(!campaignSong||!selected||campaignSong.id!==expectedSongId||selected.id!==expectedSongId)throw Error("The selected song changed while Groq was working. The returned campaign was not applied; select the intended song and press NEXT again.");
+ if(String(result.catalog_id||"")!==expectedSongId||String(result.track||"")!==expectedSongTitle)throw Error("Groq returned a different song than the locked selection. Expected "+expectedSongTitle+" ["+expectedSongId+"], received "+String(result.track||"unknown")+" ["+String(result.catalog_id||"unknown")+"]. The result was rejected and your existing drafts were preserved.");
  const map={x:"x",tiktok:"tiktok",instagram:"instagram",facebook:"facebook",reels:"reels",shorts:"shorts"};
  const next={};for(const p of platforms)next[p.id]=dispatch[map[p.id]]||"";
  if(dispatch.ytTitle||dispatch.ytDesc)next.youtube=[dispatch.ytTitle,dispatch.ytDesc].filter(Boolean).join("\n\n");
@@ -452,7 +458,7 @@ async function runGroqCampaign(){
  $("aiStatus").textContent="AI campaign loaded and saved locally. Seven posts, DJ intro and press release are editable. Nothing was published.";updateProgress("CAMPAIGN VALIDATED / READY FOR YOUR REVIEW",100,"ready");finishProgress(true);updateOutputVisibility();
 }
 function speechText(text){
- return String(text||"").replace(/^FOR IMMEDIATE RELEASE[^\n]*\n?/gim,"").replace(/^© Martin Strayd[^\n]*$/gim,"").replace(/^SUPPORT & EXPLORE STRAYD[\s\S]*$/gim,"").replace(/https?:\/\/\S+/g,"").replace(/#[\p{L}\p{N}_]+/gu,"").replace(/\bSTRAYD\b/gi,"Strayed").replace(/\bVeg Anna\b/gi,"Vech-Anna").replace(/\s+/g," ").trim();
+ return String(text||"").replace(/^FOR IMMEDIATE RELEASE[^\n]*\n?/gim,"").replace(/^© Martin Strayd[^\n]*$/gim,"").replace(/^SUPPORT & EXPLORE STRAYD[\s\S]*$/gim,"").replace(/https?:\/\/\S+/g,"").replace(/#[\p{L}\p{N}_]+/gu,"").replace(/\bSTRAYD\b/gi,"Strayed").replace(/\bVeg\s+Anna\b/gi,"Vegch Anna").replace(/\s+/g," ").trim();
 }
 function zipFind(bytes,accept){
  const view=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);let eocd=-1;
