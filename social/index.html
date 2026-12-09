@@ -144,6 +144,7 @@ function titlePrompt(title){
 }
 function titleEditorial(title){
  const t=String(title||"").trim(),lower=t.toLowerCase(),quoted="“"+t+"”";
+ if(/car|drive|road|ride/i.test(lower))return "The title opens a playful question about control, freedom and where the road might lead when the journey takes its own course. Its after-dark setting adds a hint of late-night possibility, but the meaning belongs to the listener.";
  if(/love|heart|kiss|desire|romance|lover/i.test(lower))return "The complete title "+quoted+" draws on the language of intimacy and desire. It gives the listener a recognisable human entry point without deciding whether the song's point of view is tender, playful or complicated.";
  if(/money|cash|crypto|rich|gold|algorithm|click|internet|censorship/i.test(lower))return "The complete title "+quoted+" touches the language of value, technology or modern life. It opens a question about what people chase, trust or choose to value, while leaving the song's own argument to the listener.";
  if(/devil|bad|rebel|anti|crazy|wasteland|apocalypse|x rated/i.test(lower))return "The complete title "+quoted+" carries a mischievous sense of defiance and disruption. It gives the listener room to decide whether the work is challenging a convention, laughing at it or taking another route entirely.";
@@ -175,7 +176,7 @@ function buildFallbackPressRelease(song){
  const date=new Intl.DateTimeFormat("en-US",{timeZone:"Asia/Bangkok",month:"long",day:"2-digit",year:"numeric"}).format(new Date());
  const profile=sources["bible/references/ARTIST-AND-RADIO-PROFILE.md"]?.text||"",rights=sources["bible/references/STRAYD-LINKS-AND-RIGHTS.md"]?.text||"";
  const bio=readProfileSection(profile,"Artist biography").replace(/\s*He retains ownership of his masters and publishing\.?$/i,""),reach=readProfileSection(profile,"Verified world radio reach");
- const confirmed=$("angle").value.trim(),songContext=confirmed||String(song.description||"").trim()||titleEditorial(title);
+ const confirmed=$("angle").value.trim(),genericAngle=/title-led editorial exploration grounded only/i.test(confirmed),songContext=(!genericAngle&&confirmed)||String(song.description||"").trim()||titleEditorial(title);
  const destinationBlock=pressDestinations(rights).replace(/^SUPPORT & EXPLORE STRAYD\s*/,"").trim();
  const verifiedVideo=verifiedVideos[song.id];
  const destinations=[verifiedVideo?.youtubeUrl?"OFFICIAL SINGLE VIDEO: "+verifiedVideo.youtubeUrl:"",destinationBlock].filter(Boolean).join("\n");
@@ -184,8 +185,8 @@ function buildFallbackPressRelease(song){
   date,
   "ONE ARTIST. FOUR DECADES IN MUSIC. A NEW STRAYD DISCOVERY EVERY DAY.",
   artist+"’s “"+title+"” takes the spotlight in an international daily music-discovery series.",
-  "A growing radio presence, a substantial independent catalogue and a daily invitation to discover something unexpected: Australian artist Martin Strayd is putting his music in front of the world one song at a time.",
-  "What happens when an artist with more than four decades in music invites the world to discover his catalogue one track at a time?",
+  "A growing radio presence, a remarkable independent catalogue and a daily invitation to discover something unexpected: Australian artist Martin Strayd is putting his music in front of the world one song at a time.",
+  "What happens when an artist with more than four decades in music decides that the world should discover his catalogue one track at a time?",
   "Meet STRAYD - and the Single of the Day.",
   "Today’s featured song is “"+title+"”, part of an ongoing daily spotlight presented by The Daily Very Show with Veg Anna on DVS Radio. Each day brings another STRAYD selection into focus: a fresh opportunity for listeners, presenters, music fans and curious discoverers to encounter a different part of an extensive independent catalogue.",
   "This is not simply another song announcement. It is a continuing discovery campaign built around a simple idea: great music deserves more than one moment of attention.",
@@ -194,7 +195,7 @@ function buildFallbackPressRelease(song){
   reach+" He retains ownership of his masters and publishing, keeping control of the music, the catalogue and the decisions surrounding its use.",
   "THE SINGLE OF THE DAY: A DAILY REASON TO LISTEN",
   "The Single of the Day gives one selected STRAYD song its own moment in the spotlight. Rather than treating a catalogue as an archive, the series turns it into a living programme of discovery.",
-  "Today’s selection is “"+title+"”. "+songContext+" The complete catalogue title is presented as one work; its interpretation is left open to the listener. No manufactured backstory is required. The invitation is to listen, make up your own mind and discover what else is waiting in the STRAYD catalogue.",
+  "Today’s selection is “"+title+"”. "+songContext+" The complete title is presented as the artist’s work; its interpretation is left open to the listener. No manufactured backstory is required. The invitation is to listen, make up your own mind and discover what else is waiting in the STRAYD catalogue.",
   "Tomorrow brings another selection. Another title. Another opportunity to discover the music.",
   "Presented by Veg Anna, The Daily Very Show. See you tomorrow. Stay tuned.",
   "DISCOVER STRAYD",
