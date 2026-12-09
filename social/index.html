@@ -202,15 +202,19 @@ function buildFallbackPressRelease(song){
  const artistHeading=anchor("Artist section heading");
  const singleHeading=anchor("Single of the Day section heading");
  const closingInvitation=anchor("Daily closing invitation");
+ const presenterSignoff=anchor("Presenter sign-off");
+ const discoveryHeading=anchor("Discovery destinations heading");
+ const singleLabel=anchor("Today's Single label");
  const bio=readProfileSection(profile,"Artist biography").replace(/\s*He retains ownership of his masters and publishing\.?$/i,"");
  const reach=readProfileSection(profile,"Verified world radio reach");
  const ownership=readProfileSection(profile,"Approved ownership wording");
+ const ownershipFooter=readProfileSection(rights,"Ownership footer");
  const confirmed=$("angle").value.trim(),genericAngle=/title-led editorial exploration grounded only/i.test(confirmed);
  const songContext=(!genericAngle&&confirmed)||String(song.description||"").trim()||titleEditorial(title);
  const destinationBlock=pressDestinations(rights).replace(/^SUPPORT & EXPLORE STRAYD\s*/,"").trim();
  const verifiedVideo=verifiedVideos[song.id];
  const destinations=[verifiedVideo?.youtubeUrl?"OFFICIAL SINGLE VIDEO: "+verifiedVideo.youtubeUrl:"",destinationBlock].filter(Boolean).join("\n");
- const required=[campaignHeadline,opening,introduction,standfirst,framing,discovery,titleInterpretation,dailyReturn,artistHeading,singleHeading,closingInvitation,bio,reach,ownership];
+ const required=[campaignHeadline,opening,introduction,standfirst,framing,discovery,titleInterpretation,dailyReturn,artistHeading,singleHeading,closingInvitation,presenterSignoff,discoveryHeading,singleLabel,bio,reach,ownership,ownershipFooter];
  if(required.some(value=>!String(value||"").trim()))throw Error("The Bible's daily press-release standard or artist profile is incomplete. The offline release was not replaced.");
  const paragraphs=[
   "FOR IMMEDIATE RELEASE",
@@ -229,13 +233,13 @@ function buildFallbackPressRelease(song){
   "The Single of the Day gives one selected STRAYD song its own moment in the spotlight. Rather than treating a catalogue as an archive, the series turns it into a living programme of discovery.",
   "Today’s selection is “"+title+"”. "+songContext+" "+titleInterpretation,
   dailyReturn,
-  "Presented by Veg Anna, The Daily Very Show. See you tomorrow. Stay tuned.",
-  "DISCOVER STRAYD",
-  "TODAY’S SINGLE OF THE DAY",
+  presenterSignoff,
+  discoveryHeading,
+  singleLabel,
   "“"+title+"” - Martin Strayd",
   destinations,
   closingInvitation,
-  "© Martin Strayd - All music written and owned by the artist."
+  ownershipFooter
  ];
  return paragraphs.filter(Boolean).join("\n\n");
 }
