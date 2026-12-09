@@ -33,16 +33,55 @@ const { chromium } = require("playwright");
     await page.locator('[data-tab-target="configure"]').click();
     const configureFocus = await page.evaluate(() => ({panel:document.activeElement?.closest('[data-tab-panel]')?.id,heading:document.activeElement?.tagName,visible:!document.querySelector("#tabConfigure")?.hidden,role:document.querySelector("#tabButtonConfigure")?.getAttribute("aria-selected")}));
     if (configureFocus.panel !== "tabConfigure" || configureFocus.heading !== "H2" || !configureFocus.visible || configureFocus.role !== "true") throw new Error("Configure tab did not move focus into its content: " + JSON.stringify(configureFocus));
-    const hasPlayPreview = await page.evaluate(() => !!document.getElementById("playPreview"));
-    if (!hasPlayPreview) throw new Error("Explicit accessible Neural preview playback control is missing.");
+    // The user requested a single TEST VOICE action with no redundant player or second playback button.
     const directVoice = await page.evaluate(() => ({direct:document.querySelector("script")?.textContent?.includes("async function synthesizeEdgeMp3"),previewUsesDirect:document.querySelector("script")?.textContent?.includes("synthesizeEdgeMp3(text,voice"),previewMentionsPat:document.querySelector("script")?.textContent?.includes("PAT REQUIRED: enter your GitHub PAT in the CONFIGURE tab before testing")}));
     if (!directVoice.direct || !directVoice.previewUsesDirect || directVoice.previewMentionsPat) throw new Error("Selected Neural voice audition is not using the direct no-PAT preview path: " + JSON.stringify(directVoice));
     await page.waitForFunction(() => document.querySelectorAll("#voiceSelect option").length > 0, null, { timeout: 20000 });
     const voiceDiagnostics = await page.evaluate(() => ({count:document.querySelectorAll("#voiceSelect option").length,status:document.querySelector("#voiceStatus")?.textContent,selected:document.querySelector("#voiceSelect")?.value}));
     if (voiceDiagnostics.count < 300 || !voiceDiagnostics.selected) throw new Error("Full international Neural voice catalogue did not load: " + JSON.stringify(voiceDiagnostics));
+    const voiceUi = await page.evaluate(() => {
+      const select=document.querySelector("#voiceSelect"),first=select?.options[0];
+      const audio=document.querySelector("#audioPreview"),player=document.querySelector("#playPreview");
+      return {label:document.querySelector("#testVoice")?.textContent.trim(),option:first?.textContent||"",genderFilter:!!document.querySelector("#voiceGender"),audioControls:audio?.hasAttribute("controls"),playButtonVisible:!!player&&!player.hidden&&getComputedStyle(player).display!=="none"};
+    });
+    if (voiceUi.label !== "TEST VOICE" || !voiceUi.genderFilter || !voiceUi.option || /Microsoft/i.test(voiceUi.option) || !/ · .* · (Female|Male)$/.test(voiceUi.option) || voiceUi.audioControls || voiceUi.playButtonVisible) throw new Error("Voice selector presentation is not the simplified name/country/gender layout: " + JSON.stringify(voiceUi));
+    await page.locator("#voiceGender").selectOption("Female");
+    const femaleVoice = await page.locator("#voiceSelect option").first().innerText();
+    if (!/ · .* · Female$/.test(femaleVoice)) throw new Error("Female voice filter did not filter the catalogue.");
+    await page.locator("#voiceGender").selectOption("Male");
+    const maleVoice = await page.locator("#voiceSelect option").first().innerText();
+    if (!/ · .* · Male$/.test(maleVoice)) throw new Error("Male voice filter did not filter the catalogue.");
+    await page.locator("#voiceGender").selectOption("all");
+    const preservedVoice = await page.locator("#voiceSelect").inputValue();
+    await page.locator("#voiceSearch").fill("zz-no-matching-voice");
+    if (await page.locator("#voiceSelect").inputValue() !== preservedVoice) throw new Error("Searching with no match silently changed the selected voice.");
+    await page.locator("#voiceSearch").fill("");
+    await page.locator("#voiceGender").selectOption(preservedVoice.includes("Neural") ? "all" : "all");
+    if (await page.locator("#voiceSelect").inputValue() !== preservedVoice) throw new Error("Clearing voice search silently changed the selected voice.");
+    const voiceImplementation = await page.evaluate(() => {
+      const script = [...document.scripts].map(x => x.textContent || "").join("\n");
+      return {
+        browserSpeech: script.includes("speechSynthesis.") || script.includes("SpeechSynthesisUtterance"),
+        readUsesNeural: script.includes('function readAsset(text){previewCampaignText(text,"READ",campaignVoice||$("voiceSelect").value)'),
+        frozenCampaignVoice: script.includes('voice:campaignVoice||$("voiceSelect").value'),
+        dispatchUsesCampaignVoice: script.includes("voice:campaign.voice"),
+        mp3UsesFrozenVoice: script.includes('const voice=campaignVoice||$("voiceSelect").value,text=speechText(rawText)')
+      };
+    });
+    if (voiceImplementation.browserSpeech || !voiceImplementation.readUsesNeural || !voiceImplementation.frozenCampaignVoice || !voiceImplementation.dispatchUsesCampaignVoice || !voiceImplementation.mp3UsesFrozenVoice) {
+      throw new Error("Selected Neural voice is not consistently used by READ, campaign dispatch and MP3: " + JSON.stringify(voiceImplementation));
+    }
+
+    const lockedVoiceUi = await page.evaluate(() => ({exists:!!document.getElementById("campaignVoiceStatus"),initial:document.getElementById("campaignVoiceStatus")?.textContent}));
+    if (!lockedVoiceUi.exists || lockedVoiceUi.initial !== "VOICE NOT LOCKED") throw new Error("Campaign voice lock indicator is missing or unclear.");
     const outputSelectors = await page.evaluate(ids => ids.filter(id => !document.getElementById(id)), ["outPress","outTiktok","outX","outYoutube","outInstagram","outFacebook","outReels","outShorts","outDj"]);
     if (outputSelectors.length) throw new Error("Missing output selectors: " + outputSelectors.join(", "));
-    await page.locator('[data-tab-target="produce"]').click();
+    const selectedVoiceBeforeProduction = await page.locator("#voiceSelect").inputValue();
+    await page.locator("#nextToProduction").click();
+    await page.waitForFunction(() => !document.querySelector("#tabProduce")?.hidden, null, { timeout: 5000 });
+    const productionVoice = await page.locator("#campaignVoiceStatus").innerText();
+    if (!productionVoice.startsWith("LOCKED VOICE ·")) throw new Error("Production did not display the exact locked presenter voice: " + productionVoice);
+    if (await page.locator("#voiceSelect").inputValue() !== selectedVoiceBeforeProduction) throw new Error("Production transition changed the selected presenter voice.");
     const produceFocus = await page.evaluate(() => ({panel:document.activeElement?.closest('[data-tab-panel]')?.id,heading:document.activeElement?.tagName,visible:!document.querySelector("#tabProduce")?.hidden}));
     if (produceFocus.panel !== "tabProduce" || produceFocus.heading !== "H2" || !produceFocus.visible) throw new Error("Produce tab did not move focus into its content: " + JSON.stringify(produceFocus));
     if (!/104 verified videos/.test(sourceDiagnostics.video || "")) throw new Error("Verified video register not loaded: " + JSON.stringify(sourceDiagnostics));
