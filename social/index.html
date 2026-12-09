@@ -188,7 +188,9 @@ function buildFallbackPressRelease(song){
  const rights=sources["bible/references/STRAYD-LINKS-AND-RIGHTS.md"]?.text||"";
  const standard=sources["bible/standards/PRESS-RELEASE-STANDARD.md"]?.text||"";
  const anchor=label=>readPressAnchor(standard,label);
+ const releaseMarker=anchor("Release marker");
  const campaignHeadline=anchor("Campaign headline");
+ const songSubhead=anchor("Song subhead template").replace("[exact complete song title]","“"+title+"”");
  const opening=anchor("Opening question");
  const introduction=anchor("STRAYD introduction");
  const standfirst=anchor("Approved standfirst");
@@ -213,13 +215,13 @@ function buildFallbackPressRelease(song){
  const destinationBlock=pressDestinations(rights).replace(/^SUPPORT & EXPLORE STRAYD\s*/,"").trim();
  const verifiedVideo=verifiedVideos[song.id];
  const destinations=[verifiedVideo?.youtubeUrl?"OFFICIAL SINGLE VIDEO: "+verifiedVideo.youtubeUrl:"",destinationBlock].filter(Boolean).join("\n");
- const required=[campaignHeadline,opening,introduction,standfirst,framing,discovery,titleInterpretation,dailyReturn,dailySeriesIntro,listeningInvitation,artistHeading,singleHeading,closingInvitation,presenterSignoff,discoveryHeading,singleLabel,bio,reach,ownership,ownershipFooter];
+ const required=[releaseMarker,campaignHeadline,songSubhead,opening,introduction,standfirst,framing,discovery,titleInterpretation,dailyReturn,dailySeriesIntro,listeningInvitation,artistHeading,singleHeading,closingInvitation,presenterSignoff,discoveryHeading,singleLabel,bio,reach,ownership,ownershipFooter];
  if(required.some(value=>!String(value||"").trim()))throw Error("The Bible's daily press-release standard or artist profile is incomplete. The offline release was not replaced.");
  const paragraphs=[
-  "FOR IMMEDIATE RELEASE",
+  releaseMarker,
   date,
   campaignHeadline,
-  artist+"’s “"+title+"” takes the spotlight in an international daily music-discovery series.",
+  songSubhead,
   standfirst,
   opening,
   introduction,
