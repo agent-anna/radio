@@ -231,7 +231,7 @@ function switchTab(name){
  heading.focus({preventScroll:true});
  panel.scrollIntoView({behavior:'smooth',block:'start'});
 }
-function readAsset(text){if(!('speechSynthesis'in window)){$('ttsStatus').textContent='Browser read-aloud is unavailable. Use TEST VOICE for Neural preview.';return}speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(speechText(text));const chosen=edgeVoiceList.find(v=>v.ShortName===$('voiceSelect').value);if(chosen){const match=speechSynthesis.getVoices().find(v=>v.lang.toLowerCase().startsWith(String(chosen.Locale||'en').toLowerCase()));if(match)utterance.voice=match;}speechSynthesis.speak(utterance);$('ttsStatus').textContent='Reading with an available browser voice. Use Neural Preview for the selected Microsoft Neural voice.'}
+function readAsset(text){previewCampaignText(text,"READ",campaignVoice||$("voiceSelect").value).catch(e=>{$("ttsStatus").textContent="NEURAL READ ERROR: "+e.message;$("ttsStatus").focus();});}
 function printOneAsset(title,text){const node=$('printOnly');node.innerHTML='<h1>STRAYD / '+safe(title)+'</h1><div class="print-body"></div><p>© Martin Strayd — All music written and owned by the artist.</p>';node.querySelector('.print-body').textContent=text;document.body.classList.add('printing-one');window.print();setTimeout(()=>{document.body.classList.remove('printing-one');node.innerHTML=''},700)}
 function selectedPlatformIds(){return platforms.filter(p=>outputEnabled(p.id)).map(p=>p.id)}
 function updateProgress(label,percent,phase){if($('progressLabel'))$('progressLabel').textContent=label;if($('progressFill'))$('progressFill').style.width=Math.max(0,Math.min(100,percent))+'%';['Brief','Social','Press','Validate','Ready'].forEach((name,i)=>{const el=$('phase'+name);if(el)el.classList.toggle('active',['brief','social','press','validate','ready'].indexOf(phase)>=i)});}
@@ -254,6 +254,7 @@ if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serv
 const REPO_API="https://api.github.com/repos/agent-anna/home";
 const BRANCH_NAME="stage1-social-rebuild";
 let edgeVoiceList=[];
+let campaignVoice="";
 const sessionToken=()=>$("ghPat").value.trim();
 const apiHeaders=()=>({Accept:"application/vnd.github+json",Authorization:"Bearer "+sessionToken(),"X-GitHub-Api-Version":"2022-11-28","Content-Type":"application/json"});
 function voiceChoiceName(v){
@@ -266,18 +267,20 @@ function voiceChoiceCountry(v){
  return match?match[1]:label||"Country unavailable";
 }
 function voiceSearchRender(){
- const q=$("voiceSearch").value.trim().toLowerCase(),sel=$("voiceSelect"),old=sel.value,gender=$("voiceGender").value;
+ const q=$("voiceSearch").value.trim().toLowerCase(),sel=$("voiceSelect"),old=sel.value||campaignVoice||localStorage.getItem("strayd_stage1_voice")||"",gender=$("voiceGender").value;
  const filtered=edgeVoiceList.filter(v=>{
   const name=voiceChoiceName(v),country=voiceChoiceCountry(v),sex=String(v.Gender||"");
   return (gender==="all"||sex===gender)&&(name+" "+country+" "+sex+" "+v.LocaleName+" "+v.Locale).toLowerCase().includes(q);
  });
- sel.innerHTML=filtered.map(v=>{
+ const selected=edgeVoiceList.find(v=>v.ShortName===old);
+ const choices=selected&&!filtered.some(v=>v.ShortName===old)?[selected,...filtered]:filtered;
+ sel.innerHTML=choices.map(v=>{
   const name=voiceChoiceName(v),country=voiceChoiceCountry(v),sex=v.Gender==="Female"?"Female":v.Gender==="Male"?"Male":"Not specified";
-  return "<option value='"+safe(v.ShortName)+"'>"+safe(name+" · "+country+" · "+sex)+"</option>";
+  const pinned=v.ShortName===old&&!filtered.some(item=>item.ShortName===old);
+  return "<option value='"+safe(v.ShortName)+"'>"+safe((pinned?"CURRENT SELECTION · ":"")+name+" · "+country+" · "+sex)+"</option>";
  }).join("");
- if(filtered.some(v=>v.ShortName===old))sel.value=old;
- else if(filtered.length)sel.selectedIndex=0;
- $("voiceStatus").textContent=filtered.length+" voices shown · "+edgeVoiceList.length+" total. Each choice shows name, country and voice type.";
+ if(old&&choices.some(v=>v.ShortName===old))sel.value=old;
+ $("voiceStatus").textContent=filtered.length+" matching voices · "+edgeVoiceList.length+" total. Your current selection is preserved when filters change.";
 }
 async function loadGlobalVoices(){
  $("voiceStatus").textContent="Loading international voices…";
@@ -325,12 +328,12 @@ function campaignRequest(){
   const titleRequired=id==="youtube"&&/use a clear title/i.test(youtubeLawLine||"");
   return {id,name,objective:law.objective,...limits,title_required:titleRequired,title_character_limit:titleRequired&&titleMatch?Number(titleMatch[1].replace(/,/g,"")):null};
  });
- return {schema:"strayd.dahl.campaign.v1",song,artist:catalogue.artist||"Martin Strayd",objective:$("objective").value,audience:"International music listeners discovering Martin Strayd's independent catalogue",angle:$("aiAngle").value||$("angle").value,artist_context:readSection(profile,"Artist biography"),confirmed_facts:$("aiFacts").value.trim()||song.description||"",radio_reach:readSection(profile,"Verified world radio reach"),artist_hub:linkLine?linkLine.slice(linkLine.indexOf(":")+1).trim():"",platforms:specs};
+ return {schema:"strayd.dahl.campaign.v1",song,artist:catalogue.artist||"Martin Strayd",objective:$("objective").value,audience:"International music listeners discovering Martin Strayd's independent catalogue",angle:$("aiAngle").value||$("angle").value,artist_context:readSection(profile,"Artist biography"),confirmed_facts:$("aiFacts").value.trim()||song.description||"",radio_reach:readSection(profile,"Verified world radio reach"),artist_hub:linkLine?linkLine.slice(linkLine.indexOf(":")+1).trim():"",voice:campaignVoice||$("voiceSelect").value,platforms:specs};
 }
 async function runGroqCampaign(){
  if(!sessionToken())throw Error("Paste your GitHub token first. It is used only in this browser session.");
  const campaign=campaignRequest(),started=Date.now(),headers=apiHeaders();startProgress();updateProgress("SENDING CAMPAIGN BRIEF",12,"brief");
- const body={ref:BRANCH_NAME,inputs:{mode:"text_only",song_index:"0",angle:campaign.angle||"",voice:$("voiceSelect").value||"en-AU-NatashaNeural",seed:String(Date.now()),campaign_json:JSON.stringify(campaign)}};
+ const body={ref:BRANCH_NAME,inputs:{mode:"text_only",song_index:"0",angle:campaign.angle||"",voice:campaign.voice,seed:String(Date.now()),campaign_json:JSON.stringify(campaign)}};
  const d=await fetch(REPO_API+"/actions/workflows/dahl-dispatch.yml/dispatches",{method:"POST",headers,body:JSON.stringify(body)});
  if(!d.ok)throw Error("GitHub rejected the Groq request ("+d.status+"): "+(await d.text()).slice(0,300));
  $("aiStatus").textContent="Groq request accepted. Waiting for the isolated branch workflow…";updateProgress("GROQ ACCEPTED / WAITING FOR RUNNER",20,"social");
@@ -544,8 +547,8 @@ async function synthesizeEdgeMp3(text,voice,isCancelled=()=>false){
  });
 }
 let activePreviewSocket=null,previewRequestId=0;
-async function previewCampaignText(rawText,label){
- const voice=$("voiceSelect").value,text=speechText(rawText);
+async function previewCampaignText(rawText,label,voiceOverride){
+ const voice=voiceOverride||$("voiceSelect").value,text=speechText(rawText);
  if(!voice)throw Error("Choose one global Neural voice.");
  if(!text)throw Error("There is no spoken text to preview.");
  const chosen=edgeVoiceList.find(v=>v.ShortName===voice);
@@ -567,7 +570,7 @@ async function previewCampaignText(rawText,label){
  }
 }
 async function saveCampaignMp3(rawText,label){
- const voice=$("voiceSelect").value,text=speechText(rawText);if(!voice)throw Error("Choose one global Neural voice.");if(!text)throw Error("There is no spoken text to save.");
+ const voice=campaignVoice||$("voiceSelect").value,text=speechText(rawText);if(!voice)throw Error("Choose one global Neural voice.");if(!text)throw Error("There is no spoken text to save.");
  $("ttsStatus").textContent="Generating Neural MP3 for "+label+"…";
  const blob=await runTts({task:"generate_mp3",voice,text,filename:"STRAYD_"+(selected?.id||"CAMPAIGN")+"_"+label});
  downloadBlob(blob,"STRAYD_"+(selected?.id||"CAMPAIGN")+"_"+label+".mp3");
@@ -600,13 +603,13 @@ $("voiceSearch").addEventListener("input",voiceSearchRender);
 $("voiceGender").addEventListener("change",voiceSearchRender);
 $("refreshVoices").addEventListener("click",loadGlobalVoices);
 $("testVoice").addEventListener("click",async()=>{const b=$("testVoice");b.disabled=true;try{await previewCampaignText($("voiceTestText").value,"VOICE_TEST")}catch(e){$("ttsStatus").textContent="NEURAL VOICE TEST ERROR: "+e.message; $("ttsStatus").focus?.()}finally{b.disabled=false}});
-$("voiceSelect").addEventListener("change",()=>{try{localStorage.setItem("strayd_stage1_voice",$("voiceSelect").value)}catch(e){}scheduleSave()});
+$("voiceSelect").addEventListener("change",()=>{campaignVoice="";try{localStorage.setItem("strayd_stage1_voice",$("voiceSelect").value)}catch(e){}scheduleSave()});
 $("delivery").addEventListener("change",()=>{try{localStorage.setItem("strayd_stage1_delivery",$("delivery").value)}catch(e){}scheduleSave()});
 $("djIntro").addEventListener("input",scheduleSave);$("pressEditor").addEventListener("input",scheduleSave);
 Object.entries(outputCheckboxes).forEach(([key,id])=>{try{const saved=localStorage.getItem("strayd_stage1_output_"+key);if(saved!==null)$(id).checked=saved==="true"}catch(e){}$(id).addEventListener("change",()=>{try{localStorage.setItem("strayd_stage1_output_"+key,String($(id).checked))}catch(e){}updateOutputVisibility();scheduleSave()})});
 document.querySelectorAll("[data-tab-target]").forEach(btn=>btn.addEventListener("click",()=>switchTab(btn.dataset.tabTarget)));
 document.querySelectorAll("[data-go-tab]").forEach(btn=>btn.addEventListener("click",()=>switchTab(btn.dataset.goTab)));
-$("nextToProduction").addEventListener("click",async()=>{if(!selected){switchTab("select");return}fillStarterExtras();renderAssets(currentValues());updateOutputVisibility();switchTab("produce");if(sessionToken()){const b=$("nextToProduction");b.disabled=true;try{await runGroqCampaign()}catch(e){finishProgress(false);$("aiStatus").textContent="GROQ ERROR: "+e.message+" Your offline starter drafts remain ready to edit."}finally{b.disabled=false}}else{$("aiStatus").textContent="Offline starter drafts are ready now. Add your PAT in CONFIGURE to request Groq generation. Nothing has been lost.";updateProgress("OFFLINE DRAFTS READY",100,"ready");$("runTimer").textContent="OFFLINE / READY"}});
+$("nextToProduction").addEventListener("click",async()=>{if(!selected){switchTab("select");return}campaignVoice=$("voiceSelect").value;if(!campaignVoice){$("ttsStatus").textContent="Choose a Neural voice before starting production.";switchTab("configure");return}fillStarterExtras();renderAssets(currentValues());updateOutputVisibility();switchTab("produce");if(sessionToken()){const b=$("nextToProduction");b.disabled=true;try{await runGroqCampaign()}catch(e){finishProgress(false);$("aiStatus").textContent="GROQ ERROR: "+e.message+" Your offline starter drafts remain ready to edit."}finally{b.disabled=false}}else{$("aiStatus").textContent="Offline starter drafts are ready now. Add your PAT in CONFIGURE to request Groq generation. Nothing has been lost.";updateProgress("OFFLINE DRAFTS READY",100,"ready");$("runTimer").textContent="OFFLINE / READY"}});
 $("backToTop").addEventListener("click",()=>switchTab("select"));
 $("openDj").addEventListener("click",()=>window.open(radioUrl,"_blank","noopener,noreferrer"));
 $("copyOpenDj").addEventListener("click",()=>{window.open(radioUrl,"_blank","noopener,noreferrer");navigator.clipboard?.writeText($("djIntro").value)});
