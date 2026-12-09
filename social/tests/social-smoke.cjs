@@ -72,6 +72,8 @@ const { chromium } = require("playwright");
       throw new Error("Selected Neural voice is not consistently used by READ, campaign dispatch and MP3: " + JSON.stringify(voiceImplementation));
     }
 
+    const lockedVoiceUi = await page.evaluate(() => ({exists:!!document.getElementById("campaignVoiceStatus"),initial:document.getElementById("campaignVoiceStatus")?.textContent}));
+    if (!lockedVoiceUi.exists || lockedVoiceUi.initial !== "VOICE NOT LOCKED") throw new Error("Campaign voice lock indicator is missing or unclear.");
     const outputSelectors = await page.evaluate(ids => ids.filter(id => !document.getElementById(id)), ["outPress","outTiktok","outX","outYoutube","outInstagram","outFacebook","outReels","outShorts","outDj"]);
     if (outputSelectors.length) throw new Error("Missing output selectors: " + outputSelectors.join(", "));
     await page.locator('[data-tab-target="produce"]').click();
