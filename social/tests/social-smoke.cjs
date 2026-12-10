@@ -207,7 +207,7 @@ const fs = require("node:fs/promises");
     const singleHeading = bibleAnchor("Single of the Day section heading");
     const signoff = bibleAnchor("Presenter sign-off");
     const closing = bibleAnchor("Daily closing invitation");
-    const storyRange = standard.match(/song-specific editorial story should normally be two concise, substantial paragraphs totalling approximately (\\d+)[–-](\\d+) words/i);
+    const storyRange = standard.match(/song-specific editorial story should normally be two concise, substantial paragraphs totalling approximately (\d+)[–-](\d+) words/i);
     if (!storyRange) throw new Error("The Bible does not define the approved song-story word range.");
     const discoverHeading = bibleAnchor("Discovery destinations heading");
     const singleLabel = bibleAnchor("Today's Single label");
