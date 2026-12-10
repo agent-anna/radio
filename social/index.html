@@ -501,7 +501,7 @@ async function runGroqCampaign(){
  $("aiStatus").textContent="AI campaign loaded and saved locally. Seven posts, DJ intro and press release are editable. Nothing was published.";updateProgress("CAMPAIGN VALIDATED / READY FOR YOUR REVIEW",100,"ready");finishProgress(true);updateOutputVisibility();
 }
 function speechText(text){
- return String(text||"").replace(/^FOR IMMEDIATE RELEASE[^\n]*\n?/gim,"").replace(/^© Martin Strayd[^\n]*$/gim,"").replace(/^SUPPORT & EXPLORE STRAYD[\s\S]*$/gim,"").replace(/https?:\/\/\S+/g,"").replace(/#[\p{L}\p{N}_]+/gu,"").replace(/\bSTRAYD\b/gi,"Strayed").replace(/\bVeg\s+Anna\b/gi,"Vegch Anna").replace(/\s+/g," ").trim();
+ return String(text||"").replace(/^FOR IMMEDIATE RELEASE[^\n]*\r?\n(?:\s*\r?\n)?(?:[A-Za-z]+\s+\d{1,2},\s+\d{4}\r?\n?)?/gim,"").replace(/^© Martin Strayd[^\n]*$/gim,"").replace(/^(?:DISCOVER STRAYD|SUPPORT & EXPLORE STRAYD)[\s\S]*$/gim,"").replace(/https?:\/\/\S+/g,"").replace(/#[\p{L}\p{N}_]+/gu,"").replace(/\bSTRAYD\b/gi,"Strayed").replace(/\bVeg\s+Anna\b/gi,"Vegch Anna").replace(/\s+/g," ").trim();
 }
 function zipFind(bytes,accept){
  const view=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);let eocd=-1;
