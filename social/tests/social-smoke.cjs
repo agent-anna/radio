@@ -163,7 +163,7 @@ const fs = require("node:fs/promises");
     const pressText = await page.locator("#pressEditor").inputValue();
     const pressBlocks = pressText.split(/\n\s*\n/).filter(Boolean);
     if (pressBlocks[0] !== "FOR IMMEDIATE RELEASE" || !/^[A-Z][a-z]+ \d{2}, 2026$/.test(pressBlocks[1] || "")) throw new Error("Press release header/date does not match the approved two-line format.");
-    const bibleBase = "https://raw.githubusercontent.com/agent-anna/home/stage1-social-rebuild/bible/";
+    const bibleBase = "https://raw.githubusercontent.com/agent-anna/home/main/bible/";
     const [standardResponse, profileResponse, rightsResponse] = await Promise.all([
       context.request.get(bibleBase + "standards/PRESS-RELEASE-STANDARD.md"),
       context.request.get(bibleBase + "references/ARTIST-AND-RADIO-PROFILE.md"),
@@ -194,10 +194,8 @@ const fs = require("node:fs/promises");
     const standfirst = bibleAnchor("Approved standfirst");
     const opening = bibleAnchor("Opening question");
     const intro = bibleAnchor("STRAYD introduction");
-    const discovery = bibleAnchor("Campaign statement");
-    const dailySeriesIntro = bibleAnchor("Single of the Day framing");
-    const listeningInvitation = bibleAnchor("Listening invitation");
-    const interpretation = bibleAnchor("Title-led interpretation");
+    const dailyIntro = bibleAnchor("Daily feature intro").replace("[exact complete title]", "“" + exactSongTitle + "”");
+    const dailyReturn = bibleAnchor("Daily return");
     const artistHeading = bibleAnchor("Artist section heading");
     const singleHeading = bibleAnchor("Single of the Day section heading");
     const signoff = bibleAnchor("Presenter sign-off");
@@ -214,8 +212,12 @@ const fs = require("node:fs/promises");
     if (!catalogueScale.toLowerCase().includes("150+ songs")) throw new Error("The artist profile does not contain the 150+ song catalogue statement.");
     if (pressBlocks[0] !== releaseMarker || pressBlocks[2] !== headline || pressBlocks[3] !== songSubhead) throw new Error("Press release headline or exact-song subhead does not match the Bible.");
     if (pressBlocks[4] !== standfirst) throw new Error("The offline press release standfirst does not match the Bible.");
-    if (pressBlocks[5] !== opening || pressBlocks[6] !== intro || pressBlocks[8] !== discovery) throw new Error("The offline press release opening does not match the Bible.");
-    for (const required of [releaseMarker, songSubhead, artistHeading, artistBio, radioReach, ownership, singleHeading, dailySeriesIntro, interpretation, listeningInvitation, signoff, discoverHeading, singleLabel, closing, ownershipFooter, ...destinationUrls]) {
+    if (pressBlocks[5] !== opening || pressBlocks[6] !== intro || pressBlocks[7] !== dailyIntro || pressBlocks[8] !== artistHeading) throw new Error("The offline press release opening does not match the Bible.");
+    const storyParagraphs = pressBlocks.slice(13, 15);
+    const storyWords = (storyParagraphs.join(" ").match(/\\b[\\w’'-]+\\b/g) || []).length;
+    if (storyParagraphs.length !== 2 || storyWords < 90 || storyWords > 120) throw new Error("The offline press release needs a substantive two-paragraph song story of 90-120 words.");
+    if (pressBlocks[15] !== dailyReturn || pressBlocks[16] !== signoff || pressBlocks[17] !== discoverHeading || pressBlocks[18] !== singleLabel) throw new Error("The offline press release daily return, presenter close or destinations do not match the Bible.");
+    for (const required of [releaseMarker, songSubhead, artistHeading, artistBio, radioReach, ownership, singleHeading, dailyIntro, dailyReturn, signoff, discoverHeading, singleLabel, ownershipFooter, ...destinationUrls]) {
       if (!pressText.toLowerCase().includes(required.toLowerCase())) throw new Error("World-standard press release is missing Bible/profile content: " + required);
     }
     if (/^\s*Standfirst\s*:/im.test(pressText)) throw new Error("The visible press release must not print a Standfirst label.");
