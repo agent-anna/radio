@@ -234,11 +234,12 @@ const fs = require("node:fs/promises");
     const storyMin = Number(storyRange[1]), storyMax = Number(storyRange[2]);
     if (storyParagraphs.length !== 2 || storyWords < storyMin || storyWords > storyMax) throw new Error("The offline press release song story is outside the Bible word range.");
     if (storyParagraphs[0] !== fallbackStoryOne || storyParagraphs[1] !== fallbackStoryTwo) throw new Error("The offline fallback story is not using the exact Bible-owned paragraphs.");
-    if (pressBlocks[17] !== titleInterpretation || pressBlocks[18] !== listeningInvitation || pressBlocks[19] !== dailyReturn || pressBlocks[20] !== signoff || pressBlocks[21] !== discoverHeading || pressBlocks[22] !== singleLabel || pressBlocks[25] !== closing) throw new Error("The offline press release closing or daily feature anchors do not match the Bible.");
-    for (const required of [releaseMarker, songSubhead, artistHeading, artistBio, radioReach, ownership, singleHeading, dailyIntro, campaignStatement, singleDayFraming, titleInterpretation, listeningInvitation, dailyReturn, signoff, discoverHeading, singleLabel, closing, ownershipFooter, ...destinationUrls]) {
+    if (pressBlocks[17] !== dailyReturn || pressBlocks[18] !== signoff || pressBlocks[19] !== discoverHeading || pressBlocks[20] !== singleLabel || pressBlocks[23] !== closing) throw new Error("The offline press release closing or daily feature anchors do not match the Bible.");
+    for (const required of [releaseMarker, songSubhead, artistHeading, artistBio, radioReach, ownership, singleHeading, dailyIntro, campaignStatement, singleDayFraming, dailyReturn, signoff, discoverHeading, singleLabel, closing, ownershipFooter, ...destinationUrls]) {
       if (!pressText.toLowerCase().includes(required.toLowerCase())) throw new Error("World-standard press release is missing Bible/profile content: " + required);
     }
     if (/^\s*Standfirst\s*:/im.test(pressText)) throw new Error("The visible press release must not print a Standfirst label.");
+    if (pressText.includes(titleInterpretation) || pressText.includes(listeningInvitation)) throw new Error("The title interpretation or listening invitation is repeated as a separate block instead of being integrated into the song story.");
 
     if (!exactSongTitle.includes("(")) throw new Error("Title-integrity test expected the selected catalogue title to include its parenthetical subtitle.");
     if (![starterCopy, starterExtras].every(value => value.includes(exactSongTitle))) throw new Error("Offline starter copy did not preserve the complete catalogue title.");
