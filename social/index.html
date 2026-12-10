@@ -68,7 +68,7 @@ footer{border-top:1px solid var(--line);padding:22px;color:var(--muted);text-ali
 <script>
 (function(){
 "use strict";
-const BRANCH="stage1-social-rebuild",RAW="https://raw.githubusercontent.com/agent-anna/home/"+BRANCH+"/";
+const BRANCH="main",RAW="https://raw.githubusercontent.com/agent-anna/home/"+BRANCH+"/";
 const MANIFEST_PATH="strayd/campaign-manifest.json",CATALOG_PATH="strayd/core-catalog.json",DAILY_SCHEDULE_PATH="strayd/radio-schedule.json";
 const CACHE_PREFIX="strayd_stage1_source_",DRAFT_KEY="strayd_stage1_campaign_v1";
 const platforms=[
@@ -376,7 +376,7 @@ $("exportJson").addEventListener("click",()=>{if(selected)download("STRAYD-"+sel
 if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
 
 const REPO_API="https://api.github.com/repos/agent-anna/home";
-const BRANCH_NAME="stage1-social-rebuild";
+const BRANCH_NAME="main";
 let edgeVoiceList=[];
 let campaignVoice="";
 let campaignSong=null;
