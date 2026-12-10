@@ -48,7 +48,14 @@ jobs:
             ['direct Neural READ path', 'previewCampaignText(text,"READ",campaignVoice)'],
             ['separate offline DJ intro', 'function buildFallbackDjIntro(song)'],
             ['complete offline press release', 'function buildFallbackPressRelease(song)'],
-            ['offline press reads the Bible rather than hardcoded title heuristics', 'const titleInterpretation=anchor("Title-led interpretation")'],
+            ['offline social fallbacks include Bible-limited hashtags', 'function fallbackHashtags(platformId,song)'],
+            ['fallback hashtags are applied to every social platform', 'withFallbackHashtags(id,drafts[id],song)'],
+            ['fallback press includes exact daily campaign headline', 'const releaseMarker=anchor("Release marker"),campaignHeadline=anchor("Campaign headline")'],
+            ['fallback press includes verified artist biography and radio reach', 'readProfileSection(profile,"Artist biography")'],
+            ['speech omits canonical discovery links', 'DISCOVER STRAYD|SUPPORT & EXPLORE STRAYD'],
+            ['speech uses the Vegch Anna pronunciation', 'Vegch Anna'],
+
+            ['offline press uses the complete Bible-led fallback story', 'function fallbackPressStory(title,songContext)'],
             ['no code-based title interpretation duplicates', 'function readPressAnchor(standard,label)'],
             ['publication-ready two-line release header', 'const releaseMarker=anchor("Release marker")'],
             ['approved daily campaign headline', 'const campaignHeadline=anchor("Campaign headline")'],
@@ -56,7 +63,7 @@ jobs:
             ['song changes rebuild press and DJ copy', '$(\"pressEditor\").value=buildFallbackPressRelease(selected);'],
             ['MP3 download auto-clicks the visible link', 'link.click();'],
             ['visible MP3 download fallback link', 'DOWNLOAD MP3 NOW'],
-            ['saved press template version', 'pressTemplateVersion:4'],
+            ['saved press template version', 'pressTemplateVersion:5'],
             ['legacy press copy preserved separately', 'legacy_press_'],
             ['previous press copy recovery control', 'VIEW PREVIOUS PRESS COPY'],
             ['reset returns to daily standard', 'RESET TO DAILY STANDARD'],
@@ -72,7 +79,8 @@ jobs:
             console.log('PASS ' + label);
           }
           if (html.includes('titleEditorial')) throw new Error('Offline copy still contains duplicated code-based title interpretations.');
-          if (!html.includes('readPressAnchor(standard,"Title-led interpretation")')) throw new Error('Offline social starters are not reading the title interpretation from the Bible.');
+          if (!html.includes('function fallbackPressStory(title,songContext)')) throw new Error('Offline press fallback is missing its safe song-story starter.');
+          if (!html.includes('withFallbackHashtags(id,drafts[id],song)')) throw new Error('Offline social fallback does not append its Bible-limited hashtags.');
           const sw = fs.readFileSync('social/sw.js', 'utf8');
           if (!sw.includes('strayd-stage1-shell-v4')) throw new Error('Service worker cache was not versioned for the Neural READ update');
           if (!sw.includes('if(isAppShell)')) throw new Error('App shell is not network-first; stale browser READ code could remain cached.');
