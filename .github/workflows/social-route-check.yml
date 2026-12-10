@@ -91,7 +91,7 @@ jobs:
           if (!html.includes('withFallbackHashtags(id,drafts[id],song)')) throw new Error('Offline social fallback does not append its Bible-limited hashtags.');
           const sw = fs.readFileSync('social/sw.js', 'utf8');
           if (!sw.includes('strayd-stage1-shell-v5')) throw new Error('Social Maker shell cache was not refreshed for Bible v6 fallback.');
-          if (!sw.includes('strayd-stage1-shell-v4')) throw new Error('Service worker cache was not versioned for the Neural READ update');
+          if (!sw.includes('strayd-stage1-shell-v5')) throw new Error('Service worker cache was not versioned for the Neural READ update');
           if (!sw.includes('if(isAppShell)')) throw new Error('App shell is not network-first; stale browser READ code could remain cached.');
           if (!sw.includes('k.startsWith("strayd-stage1-shell-")')) throw new Error('Service worker cache cleanup is not scoped');
           if (!sw.includes('self.skipWaiting()') || !sw.includes('self.clients.claim()')) throw new Error('Service worker update activation is incomplete');
