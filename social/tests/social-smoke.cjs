@@ -42,7 +42,7 @@ const fs = require("node:fs/promises");
     for (const id of Object.keys(fallbackChecks.limits)) {
       if (fallbackChecks.tags[id] < fallbackChecks.minimums[id] || fallbackChecks.tags[id] > fallbackChecks.limits[id]) throw new Error("Offline fallback hashtag count failed for "+id+": "+JSON.stringify(fallbackChecks));
     }
-    if (fallbackChecks.words < 300 || fallbackChecks.words > 500 || !fallbackChecks.hasArtistHeading || !fallbackChecks.hasSingleHeading || !fallbackChecks.hasRadio || !fallbackChecks.hasPresenter || !fallbackChecks.hasDestinations || !fallbackChecks.hasFooter) throw new Error("Offline fallback press release is incomplete or not publication length: "+JSON.stringify(fallbackChecks));
+    if (fallbackChecks.words < 300 || fallbackChecks.words > 450 || !fallbackChecks.hasArtistHeading || !fallbackChecks.hasSingleHeading || !fallbackChecks.hasRadio || !fallbackChecks.hasPresenter || !fallbackChecks.hasDestinations || !fallbackChecks.hasFooter) throw new Error("Offline fallback press release is incomplete or not publication length: "+JSON.stringify(fallbackChecks));
 
     const secondCard = gallery.nth(1);
     const secondTitle = await secondCard.locator(".record-title").innerText();
