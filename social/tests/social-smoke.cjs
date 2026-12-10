@@ -162,10 +162,10 @@ const fs = require("node:fs/promises");
     const starterCopy = await page.locator("[data-asset]").evaluateAll(nodes => nodes.map(node => node.value).join("\\n"));
     const starterExtras = await page.locator("#djIntro, #pressEditor").evaluateAll(nodes => nodes.map(node => node.value).join("\\n"));
     const pressText = await page.evaluate(() => {
-      $("angle").value = "";
-      if ($("aiAngle")) $("aiAngle").value = "";
+      document.querySelector("#angle").value = "";
+      if (document.querySelector("#aiAngle")) document.querySelector("#aiAngle").value = "";
       const value = buildFallbackPressRelease({ ...selected, description: "" });
-      $("pressEditor").value = value;
+      document.querySelector("#pressEditor").value = value;
       return value;
     });
     const pressBlocks = pressText.split(/\n\s*\n/).filter(Boolean);
