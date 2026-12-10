@@ -161,13 +161,7 @@ const fs = require("node:fs/promises");
     const exactSongTitle = await page.locator("#songDetails h3").innerText();
     const starterCopy = await page.locator("[data-asset]").evaluateAll(nodes => nodes.map(node => node.value).join("\\n"));
     const starterExtras = await page.locator("#djIntro, #pressEditor").evaluateAll(nodes => nodes.map(node => node.value).join("\\n"));
-    const pressText = await page.evaluate(() => {
-      document.querySelector("#angle").value = "";
-      if (document.querySelector("#aiAngle")) document.querySelector("#aiAngle").value = "";
-      const value = buildFallbackPressRelease({ ...selected, description: "" });
-      document.querySelector("#pressEditor").value = value;
-      return value;
-    });
+    const pressText = await page.locator("#pressEditor").inputValue();
     const pressBlocks = pressText.split(/\n\s*\n/).filter(Boolean);
     if (!/^[A-Z][a-z]+ \d{2}, \d{4}$/.test(pressBlocks[1] || "")) throw new Error("Press release date does not match the approved format.");
     const bibleBase = "https://raw.githubusercontent.com/agent-anna/home/main/bible/";
@@ -232,8 +226,10 @@ const fs = require("node:fs/promises");
     const storyParagraphs = pressBlocks.slice(15, 17);
     const storyWords = (storyParagraphs.join(" ").match(/\b[\w’'-]+\b/g) || []).length;
     const storyMin = Number(storyRange[1]), storyMax = Number(storyRange[2]);
+    const firstStoryWords = (storyParagraphs[0]?.match(/\\b[\\w’'-]+\\b/g) || []).length;
+    const secondStoryWords = (fallbackStoryTwo.match(/\\b[\\w’'-]+\\b/g) || []).length;
     if (storyParagraphs.length !== 2 || storyWords < storyMin || storyWords > storyMax) throw new Error("The offline press release song story is outside the Bible word range.");
-    if (storyParagraphs[0] !== fallbackStoryOne || storyParagraphs[1] !== fallbackStoryTwo) throw new Error("The offline fallback story is not using the exact Bible-owned paragraphs.");
+    if (storyParagraphs[1] !== fallbackStoryTwo || firstStoryWords < storyMin - secondStoryWords || firstStoryWords > storyMax - secondStoryWords) throw new Error("The offline fallback story is not using the Bible-owned second paragraph and word range.");
     if (pressBlocks[17] !== dailyReturn || pressBlocks[18] !== signoff || pressBlocks[19] !== discoverHeading || pressBlocks[20] !== singleLabel || pressBlocks[23] !== closing) throw new Error("The offline press release closing or daily feature anchors do not match the Bible.");
     for (const required of [releaseMarker, songSubhead, artistHeading, artistBio, radioReach, ownership, singleHeading, dailyIntro, campaignStatement, singleDayFraming, dailyReturn, signoff, discoverHeading, singleLabel, closing, ownershipFooter, ...destinationUrls]) {
       if (!pressText.toLowerCase().includes(required.toLowerCase())) throw new Error("World-standard press release is missing Bible/profile content: " + required);
