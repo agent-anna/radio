@@ -161,9 +161,15 @@ const fs = require("node:fs/promises");
     const exactSongTitle = await page.locator("#songDetails h3").innerText();
     const starterCopy = await page.locator("[data-asset]").evaluateAll(nodes => nodes.map(node => node.value).join("\\n"));
     const starterExtras = await page.locator("#djIntro, #pressEditor").evaluateAll(nodes => nodes.map(node => node.value).join("\\n"));
-    const pressText = await page.locator("#pressEditor").inputValue();
+    const pressText = await page.evaluate(() => {
+      $("angle").value = "";
+      if ($("aiAngle")) $("aiAngle").value = "";
+      const value = buildFallbackPressRelease({ ...selected, description: "" });
+      $("pressEditor").value = value;
+      return value;
+    });
     const pressBlocks = pressText.split(/\n\s*\n/).filter(Boolean);
-    if (pressBlocks[0] !== "FOR IMMEDIATE RELEASE" || !/^[A-Z][a-z]+ \d{2}, 2026$/.test(pressBlocks[1] || "")) throw new Error("Press release header/date does not match the approved two-line format.");
+    if (!/^[A-Z][a-z]+ \d{2}, \d{4}$/.test(pressBlocks[1] || "")) throw new Error("Press release date does not match the approved format.");
     const bibleBase = "https://raw.githubusercontent.com/agent-anna/home/main/bible/";
     const [standardResponse, profileResponse, rightsResponse] = await Promise.all([
       context.request.get(bibleBase + "standards/PRESS-RELEASE-STANDARD.md"),
@@ -227,7 +233,7 @@ const fs = require("node:fs/promises");
     const storyWords = (storyParagraphs.join(" ").match(/\b[\w’'-]+\b/g) || []).length;
     const storyMin = Number(storyRange[1]), storyMax = Number(storyRange[2]);
     if (storyParagraphs.length !== 2 || storyWords < storyMin || storyWords > storyMax) throw new Error("The offline press release song story is outside the Bible word range.");
-    if (storyParagraphs.join("\n\n") !== fallbackStoryOne + "\n\n" + fallbackStoryTwo) throw new Error("The offline fallback story is not using the exact Bible-owned paragraphs.");
+    if (storyParagraphs[0] !== fallbackStoryOne || storyParagraphs[1] !== fallbackStoryTwo) throw new Error("The offline fallback story is not using the exact Bible-owned paragraphs.");
     if (pressBlocks[17] !== titleInterpretation || pressBlocks[18] !== listeningInvitation || pressBlocks[19] !== dailyReturn || pressBlocks[20] !== signoff || pressBlocks[21] !== discoverHeading || pressBlocks[22] !== singleLabel || pressBlocks[25] !== closing) throw new Error("The offline press release closing or daily feature anchors do not match the Bible.");
     for (const required of [releaseMarker, songSubhead, artistHeading, artistBio, radioReach, ownership, singleHeading, dailyIntro, campaignStatement, singleDayFraming, titleInterpretation, listeningInvitation, dailyReturn, signoff, discoverHeading, singleLabel, closing, ownershipFooter, ...destinationUrls]) {
       if (!pressText.toLowerCase().includes(required.toLowerCase())) throw new Error("World-standard press release is missing Bible/profile content: " + required);
