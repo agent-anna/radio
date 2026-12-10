@@ -148,7 +148,7 @@ const fs = require("node:fs/promises");
     if (await page.locator("[data-platform-usecase]").count() !== 7) throw new Error("Each editable platform card must display its Bible-defined use case.");
     if (!(await page.locator("#singleMp3Asset").count()) || await page.locator("#tabProduce #ttsDownloadLink").count() !== 1 || await page.locator("#tabConfigure #ttsDownloadLink").count() !== 0 || !(await page.locator("#ttsDownloadStatus").count())) throw new Error("The explicit voiceover selector or visible production download/status area is missing.");
     const swScript = await page.evaluate(async () => await (await fetch("./sw.js?smoke-test=1", {cache:"no-store"})).text());
-    if (!swScript.includes("strayd-stage1-shell-v4") || !swScript.includes("if(isAppShell)") || !swScript.includes("fetch(event.request)")) throw new Error("The app shell service worker is not refreshed with network-first behaviour.");
+    if (!swScript.includes("strayd-stage1-shell-v5") || !swScript.includes("if(isAppShell)") || !swScript.includes("fetch(event.request)")) throw new Error("The app shell service worker is not refreshed with network-first behaviour.");
     await page.locator("#loadStarter").click();
     const useCases = await page.locator("[data-platform-usecase]").evaluateAll(nodes => nodes.map(node => node.innerText));
     if (useCases.some(value => !value.includes("PLATFORM USE CASE / WRITING LAW") || value.length < 100)) throw new Error("A platform's Bible use-case guidance is missing or too short.");
