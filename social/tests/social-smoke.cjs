@@ -27,6 +27,23 @@ const fs = require("node:fs/promises");
     const firstPressCopy = await page.locator("#pressEditor").inputValue();
     const firstDjCopy = await page.locator("#djIntro").inputValue();
     if (!firstPressCopy.includes(firstTitle) || !firstDjCopy.includes(firstTitle)) throw new Error("Selecting a new song did not rebuild the press release and DJ intro for that exact song.");
+    const fallbackChecks = await page.evaluate(() => {
+      const ids = ["tiktok","instagram","x","facebook","reels","shorts","youtube"];
+      const limits = {tiktok:5,instagram:5,x:2,facebook:5,reels:5,shorts:5,youtube:5};
+      const minimums = {tiktok:3,instagram:3,x:2,facebook:3,reels:3,shorts:3,youtube:3};
+      const tags = Object.fromEntries(ids.map(id => {
+        const text = document.querySelector("#asset_"+id)?.value || "";
+        return [id, (text.match(/#[A-Za-z0-9_]+/g) || []).length];
+      }));
+      const press = document.querySelector("#pressEditor")?.value || "";
+      const words = (press.match(/\\b[\\w’'-]+\\b/g) || []).length;
+      return {tags,limits,minimums,words,hasArtistHeading:press.includes("FOUR DECADES OF MUSIC. ONE INDEPENDENT ARTIST."),hasSingleHeading:press.includes("THE SINGLE OF THE DAY: A DAILY REASON TO LISTEN"),hasRadio:press.includes("more than 10 global radio stations"),hasPresenter:press.includes("Presented by Veg Anna, The Daily Very Show. See you tomorrow. Stay tuned."),hasDestinations:press.includes("DISCOVER STRAYD"),hasFooter:press.includes("© Martin Strayd - All music written and owned by the artist.")};
+    });
+    for (const id of Object.keys(fallbackChecks.limits)) {
+      if (fallbackChecks.tags[id] < fallbackChecks.minimums[id] || fallbackChecks.tags[id] > fallbackChecks.limits[id]) throw new Error("Offline fallback hashtag count failed for "+id+": "+JSON.stringify(fallbackChecks));
+    }
+    if (fallbackChecks.words < 300 || fallbackChecks.words > 500 || !fallbackChecks.hasArtistHeading || !fallbackChecks.hasSingleHeading || !fallbackChecks.hasRadio || !fallbackChecks.hasPresenter || !fallbackChecks.hasDestinations || !fallbackChecks.hasFooter) throw new Error("Offline fallback press release is incomplete or not publication length: "+JSON.stringify(fallbackChecks));
+
     const secondCard = gallery.nth(1);
     const secondTitle = await secondCard.locator(".record-title").innerText();
     await secondCard.locator(".record-title").click();
