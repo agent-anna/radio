@@ -148,7 +148,7 @@ const fs = require("node:fs/promises");
     if (await page.locator("[data-platform-usecase]").count() !== 7) throw new Error("Each editable platform card must display its Bible-defined use case.");
     if (!(await page.locator("#singleMp3Asset").count()) || await page.locator("#tabProduce #ttsDownloadLink").count() !== 1 || await page.locator("#tabConfigure #ttsDownloadLink").count() !== 0 || !(await page.locator("#ttsDownloadStatus").count())) throw new Error("The explicit voiceover selector or visible production download/status area is missing.");
     const swScript = await page.evaluate(async () => await (await fetch("./sw.js?smoke-test=1", {cache:"no-store"})).text());
-    if (!swScript.includes("strayd-stage1-shell-v4") || !swScript.includes("if(isAppShell)") || !swScript.includes("fetch(event.request)")) throw new Error("The app shell service worker is not refreshed with network-first behaviour.");
+    if (!swScript.includes("strayd-stage1-shell-v5") || !swScript.includes("if(isAppShell)") || !swScript.includes("fetch(event.request)")) throw new Error("The app shell service worker is not refreshed with network-first behaviour.");
     await page.locator("#loadStarter").click();
     const useCases = await page.locator("[data-platform-usecase]").evaluateAll(nodes => nodes.map(node => node.innerText));
     if (useCases.some(value => !value.includes("PLATFORM USE CASE / WRITING LAW") || value.length < 100)) throw new Error("A platform's Bible use-case guidance is missing or too short.");
@@ -163,7 +163,7 @@ const fs = require("node:fs/promises");
     const starterExtras = await page.locator("#djIntro, #pressEditor").evaluateAll(nodes => nodes.map(node => node.value).join("\\n"));
     const pressText = await page.locator("#pressEditor").inputValue();
     const pressBlocks = pressText.split(/\n\s*\n/).filter(Boolean);
-    if (pressBlocks[0] !== "FOR IMMEDIATE RELEASE" || !/^[A-Z][a-z]+ \d{2}, 2026$/.test(pressBlocks[1] || "")) throw new Error("Press release header/date does not match the approved two-line format.");
+    if (!/^[A-Z][a-z]+ \d{2}, \d{4}$/.test(pressBlocks[1] || "")) throw new Error("Press release date does not match the approved format.");
     const bibleBase = "https://raw.githubusercontent.com/agent-anna/home/main/bible/";
     const [standardResponse, profileResponse, rightsResponse] = await Promise.all([
       context.request.get(bibleBase + "standards/PRESS-RELEASE-STANDARD.md"),
@@ -196,11 +196,19 @@ const fs = require("node:fs/promises");
     const opening = bibleAnchor("Opening question");
     const intro = bibleAnchor("STRAYD introduction");
     const dailyIntro = bibleAnchor("Daily feature intro").replace("[exact complete title]", "“" + exactSongTitle + "”");
+    const campaignStatement = bibleAnchor("Campaign statement");
+    const singleDayFraming = bibleAnchor("Single of the Day framing");
+    const titleInterpretation = bibleAnchor("Title-led interpretation");
+    const listeningInvitation = bibleAnchor("Listening invitation");
+    const fallbackStoryOne = bibleAnchor("Offline story paragraph one").replace("[exact complete title]", "“" + exactSongTitle + "”");
+    const fallbackStoryTwo = bibleAnchor("Offline story paragraph two");
     const dailyReturn = bibleAnchor("Daily return");
     const artistHeading = bibleAnchor("Artist section heading");
     const singleHeading = bibleAnchor("Single of the Day section heading");
     const signoff = bibleAnchor("Presenter sign-off");
     const closing = bibleAnchor("Daily closing invitation");
+    const storyRange = standard.match(/song-specific editorial story should normally be two concise, substantial paragraphs totalling approximately (\d+)[–-](\d+) words/i);
+    if (!storyRange) throw new Error("The Bible does not define the approved song-story word range.");
     const discoverHeading = bibleAnchor("Discovery destinations heading");
     const singleLabel = bibleAnchor("Today's Single label");
     const artistBio = bibleSection(profile, "Artist biography");
@@ -213,15 +221,21 @@ const fs = require("node:fs/promises");
     if (!catalogueScale.toLowerCase().includes("150+ songs")) throw new Error("The artist profile does not contain the 150+ song catalogue statement.");
     if (pressBlocks[0] !== releaseMarker || pressBlocks[2] !== headline || pressBlocks[3] !== songSubhead) throw new Error("Press release headline or exact-song subhead does not match the Bible.");
     if (pressBlocks[4] !== standfirst) throw new Error("The offline press release standfirst does not match the Bible.");
-    if (pressBlocks[5] !== opening || pressBlocks[6] !== intro || pressBlocks[7] !== dailyIntro || pressBlocks[8] !== artistHeading) throw new Error("The offline press release opening does not match the Bible.");
-    const storyParagraphs = pressBlocks.slice(13, 15);
+    if (pressBlocks[5] !== opening || pressBlocks[6] !== intro || pressBlocks[7] !== dailyIntro || pressBlocks[8] !== campaignStatement || pressBlocks[9] !== artistHeading) throw new Error("The offline press release opening or artist section does not match the Bible.");
+    if (pressBlocks[13] !== singleHeading || pressBlocks[14] !== singleDayFraming) throw new Error("The offline press release Single of the Day framing does not match the Bible.");
+    const storyParagraphs = pressBlocks.slice(15, 17);
     const storyWords = (storyParagraphs.join(" ").match(/\b[\w’'-]+\b/g) || []).length;
-    if (storyParagraphs.length !== 2 || storyWords < 90 || storyWords > 120) throw new Error("The offline press release needs a substantive two-paragraph song story of 90-120 words.");
-    if (pressBlocks[15] !== dailyReturn || pressBlocks[16] !== signoff || pressBlocks[17] !== discoverHeading || pressBlocks[18] !== singleLabel) throw new Error("The offline press release daily return, presenter close or destinations do not match the Bible.");
-    for (const required of [releaseMarker, songSubhead, artistHeading, artistBio, radioReach, ownership, singleHeading, dailyIntro, dailyReturn, signoff, discoverHeading, singleLabel, ownershipFooter, ...destinationUrls]) {
+    const storyMin = Number(storyRange[1]), storyMax = Number(storyRange[2]);
+    const firstStoryWords = (storyParagraphs[0]?.match(/\b[\w’'-]+\b/g) || []).length;
+    const secondStoryWords = (fallbackStoryTwo.match(/\b[\w’'-]+\b/g) || []).length;
+    if (storyParagraphs.length !== 2 || storyWords < storyMin || storyWords > storyMax) throw new Error("The offline press release song story is outside the Bible word range.");
+    if (storyParagraphs[1] !== fallbackStoryTwo || firstStoryWords < storyMin - secondStoryWords || firstStoryWords > storyMax - secondStoryWords) throw new Error("The offline fallback story is not using the Bible-owned second paragraph and word range.");
+    if (pressBlocks[17] !== dailyReturn || pressBlocks[18] !== signoff || pressBlocks[19] !== discoverHeading || pressBlocks[20] !== singleLabel || pressBlocks[23] !== closing) throw new Error("The offline press release closing or daily feature anchors do not match the Bible.");
+    for (const required of [releaseMarker, songSubhead, artistHeading, artistBio, radioReach, ownership, singleHeading, dailyIntro, campaignStatement, singleDayFraming, dailyReturn, signoff, discoverHeading, singleLabel, closing, ownershipFooter, ...destinationUrls]) {
       if (!pressText.toLowerCase().includes(required.toLowerCase())) throw new Error("World-standard press release is missing Bible/profile content: " + required);
     }
     if (/^\s*Standfirst\s*:/im.test(pressText)) throw new Error("The visible press release must not print a Standfirst label.");
+    if (pressText.includes(titleInterpretation) || pressText.includes(listeningInvitation)) throw new Error("The title interpretation or listening invitation is repeated as a separate block instead of being integrated into the song story.");
 
     if (!exactSongTitle.includes("(")) throw new Error("Title-integrity test expected the selected catalogue title to include its parenthetical subtitle.");
     if (![starterCopy, starterExtras].every(value => value.includes(exactSongTitle))) throw new Error("Offline starter copy did not preserve the complete catalogue title.");
