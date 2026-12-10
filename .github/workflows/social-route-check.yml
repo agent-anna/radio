@@ -31,7 +31,7 @@ jobs:
           if ((html.split("function downloadBlob(blob,name){").length - 1) !== 1) throw new Error("There must be exactly one active MP3 download helper; duplicate declarations can override the automatic download.");
           if (html.includes('select Save as PDF in the browser print window')) throw new Error('PDF helper copy still describes the removed print-to-PDF workaround.');
           const checks = [
-            ['verified Stage 1 source branch', 'const BRANCH="stage1-social-rebuild"'],
+            ['verified production main source branch', 'const BRANCH="main"'],
             ['master catalogue path', 'strayd/core-catalog.json'],
             ['seven platform starter drafts', 'function buildDrafts(song)'],
             ['Bible-defined platform use cases', 'data-platform-usecase='],
