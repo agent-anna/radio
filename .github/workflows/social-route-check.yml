@@ -58,7 +58,7 @@ jobs:
             ['offline press uses the complete Bible-led fallback story', 'function fallbackPressStory(title,songContext)'],
             ['no code-based title interpretation duplicates', 'function readPressAnchor(standard,label)'],
             ['publication-ready two-line release header', 'const releaseMarker=anchor("Release marker")'],
-            ['approved daily campaign headline', 'const campaignHeadline=anchor("Campaign headline")'],
+            ['approved daily campaign headline', 'campaignHeadline=anchor("Campaign headline")'],
             ['Single of the Day editorial section', 'const singleHeading=anchor("Single of the Day section heading")'],
             ['song changes rebuild press and DJ copy', '$(\"pressEditor\").value=buildFallbackPressRelease(selected);'],
             ['MP3 download auto-clicks the visible link', 'link.click();'],
