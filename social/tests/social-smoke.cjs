@@ -214,7 +214,7 @@ const fs = require("node:fs/promises");
     if (pressBlocks[4] !== standfirst) throw new Error("The offline press release standfirst does not match the Bible.");
     if (pressBlocks[5] !== opening || pressBlocks[6] !== intro || pressBlocks[7] !== dailyIntro || pressBlocks[8] !== artistHeading) throw new Error("The offline press release opening does not match the Bible.");
     const storyParagraphs = pressBlocks.slice(13, 15);
-    const storyWords = (storyParagraphs.join(" ").match(/\\b[\\w’'-]+\\b/g) || []).length;
+    const storyWords = (storyParagraphs.join(" ").match(/\b[\w’'-]+\b/g) || []).length;
     if (storyParagraphs.length !== 2 || storyWords < 90 || storyWords > 120) throw new Error("The offline press release needs a substantive two-paragraph song story of 90-120 words.");
     if (pressBlocks[15] !== dailyReturn || pressBlocks[16] !== signoff || pressBlocks[17] !== discoverHeading || pressBlocks[18] !== singleLabel) throw new Error("The offline press release daily return, presenter close or destinations do not match the Bible.");
     for (const required of [releaseMarker, songSubhead, artistHeading, artistBio, radioReach, ownership, singleHeading, dailyIntro, dailyReturn, signoff, discoverHeading, singleLabel, ownershipFooter, ...destinationUrls]) {
