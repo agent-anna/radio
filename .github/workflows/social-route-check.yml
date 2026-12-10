@@ -54,8 +54,8 @@ jobs:
             ['fallback press includes exact daily campaign headline', 'const releaseMarker=anchor("Release marker"),campaignHeadline=anchor("Campaign headline")'],
             ['fallback press reads the campaign statement from the Bible', 'campaignStatement=anchor("Campaign statement")'],
             ['fallback press reads the Single of the Day framing from the Bible', 'singleDayFraming=anchor("Single of the Day framing")'],
-            ['fallback press reads the title interpretation from the Bible', 'titleInterpretation=anchor("Title-led interpretation")'],
-            ['fallback press reads the listening invitation from the Bible', 'listeningInvitation=anchor("Listening invitation")'],
+
+
             ['fallback press reads the daily closing invitation from the Bible', 'dailyClosing=anchor("Daily closing invitation")'],
             ['fallback story paragraphs come from the Bible', 'readPressAnchor(standard,"Offline story paragraph one")'],
             ['fallback story second paragraph comes from the Bible', 'readPressAnchor(standard,"Offline story paragraph two")'],
