@@ -36,7 +36,7 @@ const fs = require("node:fs/promises");
         return [id, (text.match(/#[A-Za-z0-9_]+/g) || []).length];
       }));
       const press = document.querySelector("#pressEditor")?.value || "";
-      const words = (press.match(/\\b[\\w’'-]+\\b/g) || []).length;
+      const words = (press.match(/\b[\w’'-]+\b/g) || []).length;
       return {tags,limits,minimums,words,hasArtistHeading:press.includes("FOUR DECADES OF MUSIC. ONE INDEPENDENT ARTIST."),hasSingleHeading:press.includes("THE SINGLE OF THE DAY: A DAILY REASON TO LISTEN"),hasRadio:press.includes("more than 10 global radio stations"),hasPresenter:press.includes("Presented by Veg Anna, The Daily Very Show. See you tomorrow. Stay tuned."),hasDestinations:press.includes("DISCOVER STRAYD"),hasFooter:press.includes("© Martin Strayd - All music written and owned by the artist.")};
     });
     for (const id of Object.keys(fallbackChecks.limits)) {
