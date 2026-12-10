@@ -208,8 +208,6 @@ function buildFallbackPressRelease(song){
  const standfirst=anchor("Approved standfirst");
  const campaignStatement=anchor("Campaign statement");
  const singleDayFraming=anchor("Single of the Day framing");
- const titleInterpretation=anchor("Title-led interpretation");
- const listeningInvitation=anchor("Listening invitation");
  const dailyClosing=anchor("Daily closing invitation");
  const framing=anchor("Daily feature intro").replace("[exact complete title]","“"+title+"”");
  const dailyReturn=anchor("Daily return"),artistHeading=anchor("Artist section heading");
@@ -227,13 +225,13 @@ function buildFallbackPressRelease(song){
  const destinationBlock=pressDestinations(rights).replace(/^SUPPORT & EXPLORE STRAYD\s*/,"").trim();
  const verifiedVideo=verifiedVideos[song.id];
  const destinations=[verifiedVideo?.youtubeUrl?"OFFICIAL SINGLE VIDEO: "+verifiedVideo.youtubeUrl:"",destinationBlock].filter(Boolean).join("\n");
- const required=[releaseMarker,campaignHeadline,songSubhead,opening,introduction,standfirst,framing,campaignStatement,dailyReturn,artistHeading,singleHeading,singleDayFraming,titleInterpretation,listeningInvitation,dailyClosing,presenterSignoff,discoveryHeading,singleLabel,bio,reach,ownership,ownershipFooter,readPressAnchor(standard,"Offline story paragraph one"),readPressAnchor(standard,"Offline story paragraph two")];
+ const required=[releaseMarker,campaignHeadline,songSubhead,opening,introduction,standfirst,framing,campaignStatement,dailyReturn,artistHeading,singleHeading,singleDayFraming,dailyClosing,presenterSignoff,discoveryHeading,singleLabel,bio,reach,ownership,ownershipFooter,readPressAnchor(standard,"Offline story paragraph one"),readPressAnchor(standard,"Offline story paragraph two")];
  if(required.some(value=>!String(value||"").trim()))throw Error("The Bible's daily press-release standard or artist profile is incomplete. The offline release was not replaced.");
  const paragraphs=[
   releaseMarker,date,campaignHeadline,songSubhead,standfirst,
   opening,introduction,framing,campaignStatement,
   artistHeading,bio,reach,ownership,
-  singleHeading,singleDayFraming,story,titleInterpretation,listeningInvitation,dailyReturn,presenterSignoff,
+  singleHeading,singleDayFraming,story,dailyReturn,presenterSignoff,
   discoveryHeading,singleLabel,"“"+title+"” - "+artist,
   destinations,dailyClosing,ownershipFooter
  ];
