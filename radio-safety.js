@@ -10,8 +10,8 @@
       ["is_live","is_upcoming","was_live","live","upcoming"].includes(status)||
       liveVideoIds.has(String(entry.youtubeVideoId||""));
   }
-  function isDemo(entry,control){
-    return control.isDemo===true||String(control.trackType||"").toLowerCase()==="demo"||
+  function isDemo(entry,control,song){
+    return song?.isDemo===true||String(song?.sourceType||"").toLowerCase()==="demo"||control.isDemo===true||String(control.trackType||"").toLowerCase()==="demo"||
       String(entry.trackType||"").toLowerCase()==="demo"||
       String(entry.approvalStatus||"").toLowerCase()==="demo";
   }
@@ -21,7 +21,7 @@
     const trusted=(entries||[]).filter(entry=>{
       const control=controls.tracks?.[entry.songId]||{};
       const song=byId.get(entry.songId);
-      const demo=isDemo(entry,control);
+      const demo=isDemo(entry,control,song);
       const demoAllowed=controls.allowDemos===true;
       const official=entry.source==="official-artist-channel-releases"&&
         entry.approvalStatus==="official-release"&&entry.approved===true&&entry.contentVerified===true;
