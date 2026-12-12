@@ -40,5 +40,21 @@
     for(const entry of trusted){if(seen.has(entry.songId))continue;seen.add(entry.songId);unique.push(entry);}
     return unique;
   }
-  return {filterPlayableEntries,isDemo,isLive};
+  function readRule(text,label){
+    const line=String(text||"").split(/\r?\n/).find(value=>value.trim().startsWith("- "+label+":"));
+    return line?line.trim().slice(("- "+label+":").length).trim():"";
+  }
+  function resolveLegacyUrl(value,linksAndRightsText){
+    const url=String(value||"");
+    for(const [legacyLabel,canonicalLabel] of [
+      ["Legacy artwork prefix","Canonical artwork base"],
+      ["Legacy artist portal prefix","Canonical artist portal base"]
+    ]){
+      const legacy=readRule(linksAndRightsText,legacyLabel);
+      const canonical=readRule(linksAndRightsText,canonicalLabel);
+      if(legacy&&canonical&&url.startsWith(legacy))return canonical+url.slice(legacy.length);
+    }
+    return url;
+  }
+  return {filterPlayableEntries,isDemo,isLive,resolveLegacyUrl};
 });
