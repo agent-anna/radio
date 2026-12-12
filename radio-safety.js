@@ -33,7 +33,7 @@
       const held=control.hold===true||entry.hold===true;
       const hidden=control.hidden===true;
       return !!song&&control.enabled===true&&!held&&!hidden&&
-        (demoAllowed||!demo)&&entry.enabled!==false&&(official||selected)&&
+        (demoAllowed||!demo)&&entry.enabled===true&&(official||selected)&&
         durationOK&&!!videoId&&!isLive(entry,liveSet);
     }).sort((a,b)=>(a.source==="artist-confirmed-channel-upload"?0:1)-(b.source==="artist-confirmed-channel-upload"?0:1));
     const unique=[],seen=new Set();
