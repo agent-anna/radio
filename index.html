@@ -372,7 +372,7 @@ const $=id=>document.getElementById(id);
 const REPO="agent-anna/home";
 const promoKeys=[["TikTok","tiktok"],["Instagram","instagram"],["X","x"],["Facebook","facebook"],["Instagram Reels","reels"],["YouTube Shorts","shorts"],["YouTube Video","youtube"]];
 const ROTATION_KEY="strayd_radio_shuffle_v1";
-let catalog,allow,controls,campaign,intake,schedule,voiceCatalogue=[{ShortName:"en-AU-NatashaNeural",FriendlyName:"Microsoft Natasha Neural · English (Australia)",Locale:"en-AU",Gender:"Female"}],deviceVoiceOnly=false,presenterVoicesReady=false,tracks=[],single,openingSong=null,promos=[],promoIndex=0,selectedVoice="",countryRows=[];
+let catalog,allow,controls,campaign,intake,schedule,linksAndRights="",voiceCatalogue=[{ShortName:"en-AU-NatashaNeural",FriendlyName:"Microsoft Natasha Neural · English (Australia)",Locale:"en-AU",Gender:"Female"}],deviceVoiceOnly=false,presenterVoicesReady=false,tracks=[],single,openingSong=null,promos=[],promoIndex=0,selectedVoice="",countryRows=[];
 let supportPlanQueue=[];
 let ytPlayer=null,ytReady=false,ytApiReady=false,active=false,mode="idle",current=null;
 let supportCount=0,pendingVideo=null,media=null,voiceObjectUrl=null,voiceRequest=0,voiceBusy=false,pendingVoiceDone=null,activeRadioSocket=null,voiceRetry=null;
@@ -407,7 +407,7 @@ function startSponsorRotation(){
  rotateSponsorArtwork();
  sponsorRotationTimer=setInterval(rotateSponsorArtwork,12000);
 }
-function art(s){return controls.tracks?.[s.id]?.visualUrl||s.art||"";}
+function art(s){const value=controls.tracks?.[s.id]?.visualUrl||s.art||"";return window.DVSRadioSafety?.resolveLegacyUrl(value,linksAndRights)||value;}
 const countryCodes="AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS YE YT ZA ZM ZW".split(" ");
 const countryNames=new Intl.DisplayNames(["en"],{type:"region"});
 let dialDragging=false,dialPointerId=null,dialLastIndex=-1;
@@ -1298,14 +1298,14 @@ async function init(){
  // Wire the interface before network requests so data failures cannot leave dead controls.
  bindRadioControls();
  try{
-  const urls=["https://raw.githubusercontent.com/agent-anna/home/main/strayd/core-catalog.json","https://raw.githubusercontent.com/agent-anna/home/main/strayd/radio-allowlist.json","https://raw.githubusercontent.com/agent-anna/home/main/strayd/radio-controls.json","https://raw.githubusercontent.com/agent-anna/home/main/strayd/last-dahl-dispatch.json","https://raw.githubusercontent.com/agent-anna/home/main/strayd/radio-schedule.json"];
+  const urls=["https://raw.githubusercontent.com/agent-anna/home/main/strayd/core-catalog.json","https://raw.githubusercontent.com/agent-anna/home/main/strayd/radio-allowlist.json","https://raw.githubusercontent.com/agent-anna/home/main/strayd/radio-controls.json","https://raw.githubusercontent.com/agent-anna/home/main/strayd/last-dahl-dispatch.json","https://raw.githubusercontent.com/agent-anna/home/main/strayd/radio-schedule.json","https://raw.githubusercontent.com/agent-anna/home/main/bible/references/STRAYD-LINKS-AND-RIGHTS.md"];
   const controllers=urls.map(()=>new AbortController());
   const timers=controllers.map(c=>setTimeout(()=>c.abort(),12000));
   let rs;
   try{
    rs=await Promise.all(urls.map((u,i)=>fetch(u+"?"+Date.now(),{cache:"no-store",signal:controllers[i].signal})));
    if(rs.some(r=>!r.ok))throw Error("A required Radio data file returned an HTTP error.");
-   [catalog,allow,controls,campaign,schedule]=await Promise.all(rs.map(r=>r.json()));
+   [catalog,allow,controls,campaign,schedule,linksAndRights]=await Promise.all(rs.map((r,i)=>i===5?r.text():r.json()));
   }finally{timers.forEach(clearTimeout);}
   // The large YouTube discovery intake is supplemental. Never make it a startup dependency.
   intake={discoveredVideos:[],candidates:[]};
