@@ -1,4 +1,4 @@
-name: Social Maker route check
+name: Social Maker canonical route check
 on:
   pull_request:
     paths:
@@ -12,6 +12,11 @@ on:
       - "social/index.html"
       - "social/sw.js"
       - "social/tests/**"
+      - ".github/workflows/social-route-check.yml"
+
+permissions:
+  contents: read
+
 jobs:
   check:
     runs-on: ubuntu-latest
@@ -20,96 +25,5 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Check Social Maker JavaScript and required fallback assets
-        run: |
-          node <<'NODE'
-          const fs = require('fs');
-          const html = fs.readFileSync('social/index.html', 'utf8');
-          const scripts = [...html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/gi)];
-          if (!scripts.length) throw new Error('No application script found');
-          new Function(scripts[scripts.length - 1][1]);
-          if ((html.split("function downloadBlob(blob,name){").length - 1) !== 1) throw new Error("There must be exactly one active MP3 download helper; duplicate declarations can override the automatic download.");
-          if (html.includes('select Save as PDF in the browser print window')) throw new Error('PDF helper copy still describes the removed print-to-PDF workaround.');
-          const checks = [
-            ['verified production main source branch', 'const BRANCH="main"'],
-            ['campaign and MP3 workflows dispatch to production main', 'const BRANCH_NAME="main"'],
-            ['master catalogue path', 'strayd/core-catalog.json'],
-            ['seven platform starter drafts', 'function buildDrafts(song)'],
-            ['Bible-defined platform use cases', 'data-platform-usecase='],
-            ['whole-title editorial starter logic', 'readPressAnchor(standard,"Title-led interpretation")'],
-            ['explicit campaign voiceover selector', 'id="singleMp3Asset"'],
-            ['song and voice lock for audio exports', 'function campaignAudioIdentity()'],
-            ['selected-song lock required for Groq requests', 'if(campaignSong.id!==selected.id)throw Error'],
-            ['Groq result must match locked catalogue ID and title', 'result.catalog_id||\"\")!==expectedSongId'],
-            ['spoken-only Vegch Anna pronunciation', 'replace(/\\bVeg\\s+Anna\\b/gi,\"Vegch Anna\")'],
-            ['manual audio download link', 'id="ttsDownloadLink"'],
-            ['direct Neural MP3 export without Actions runner', 'async function saveCampaignMp3'],
-            ['client-side real PDF generator', 'function makePdfBlob(title,text)'],
-            ['platform and press SAVE PDF actions', 'function savePdf(title,text,kind)'],
-            ['direct Neural READ path', 'previewCampaignText(text,"READ",campaignVoice)'],
-            ['separate offline DJ intro', 'function buildFallbackDjIntro(song)'],
-            ['complete offline press release', 'function buildFallbackPressRelease(song)'],
-            ['offline social fallbacks include Bible-limited hashtags', 'function fallbackHashtags(platformId,song)'],
-            ['fallback hashtags are applied to every social platform', 'withFallbackHashtags(id,drafts[id],song)'],
-            ['fallback press includes exact daily campaign headline', 'const releaseMarker=anchor("Release marker"),campaignHeadline=anchor("Campaign headline")'],
-            ['fallback press reads the campaign statement from the Bible', 'campaignStatement=anchor("Campaign statement")'],
-            ['fallback press reads the Single of the Day framing from the Bible', 'singleDayFraming=anchor("Single of the Day framing")'],
-
-
-            ['fallback press reads the daily closing invitation from the Bible', 'dailyClosing=anchor("Daily closing invitation")'],
-            ['fallback story paragraphs come from the Bible', 'readPressAnchor(standard,"Offline story paragraph one")'],
-            ['fallback story second paragraph comes from the Bible', 'readPressAnchor(standard,"Offline story paragraph two")'],
-            ['fallback press includes verified artist biography and radio reach', 'readProfileSection(profile,"Artist biography")'],
-            ['speech omits canonical discovery links', 'DISCOVER STRAYD|SUPPORT & EXPLORE STRAYD'],
-            ['speech uses the Vegch Anna pronunciation', 'Vegch Anna'],
-
-            ['offline press uses the complete Bible-led fallback story', 'function fallbackPressStory(title,songContext,standard)'],
-            ['no code-based title interpretation duplicates', 'function readPressAnchor(standard,label)'],
-            ['publication-ready two-line release header', 'const releaseMarker=anchor("Release marker")'],
-            ['approved daily campaign headline', 'campaignHeadline=anchor("Campaign headline")'],
-            ['Single of the Day editorial section', 'const singleHeading=anchor("Single of the Day section heading")'],
-            ['song changes rebuild press and DJ copy', '$(\"pressEditor\").value=buildFallbackPressRelease(selected);'],
-            ['MP3 download auto-clicks the visible link', 'link.click();'],
-            ['visible MP3 download fallback link', 'DOWNLOAD MP3 NOW'],
-            ['saved press template version', 'pressTemplateVersion:6'],
-            ['legacy press copy preserved separately', 'legacy_press_'],
-            ['previous press copy recovery control', 'VIEW PREVIOUS PRESS COPY'],
-            ['reset returns to daily standard', 'RESET TO DAILY STANDARD'],
-            ['single MP3 needs no GitHub PAT', 'Single-asset Neural MP3 downloads and voice previews connect directly and do not need this token.'],
-            ['required presenter sign-off', 'const presenterSignoff=anchor("Presenter sign-off")'],
-            ['approved press destinations', '## Press release destinations'],
-            ['artwork error fallback', 'function artworkPlaceholder(title)'],
-            ['manual-only publishing', 'publishing:"manual only"'],
-            ['service worker registration', 'navigator.serviceWorker.register("./sw.js")']
-          ];
-          for (const [label, needle] of checks) {
-            if (!html.includes(needle)) throw new Error('Missing: ' + label);
-            console.log('PASS ' + label);
-          }
-          if (html.includes('titleEditorial')) throw new Error('Offline copy still contains duplicated code-based title interpretations.');
-          if (!html.includes('function fallbackPressStory(title,songContext,standard)')) throw new Error('Offline press fallback is missing its safe song-story starter.');
-          if (!html.includes('withFallbackHashtags(id,drafts[id],song)')) throw new Error('Offline social fallback does not append its Bible-limited hashtags.');
-          const sw = fs.readFileSync('social/sw.js', 'utf8');
-          if (!sw.includes('strayd-stage1-shell-v5')) throw new Error('Social Maker shell cache was not refreshed for Bible v6 fallback.');
-          if (!sw.includes('strayd-stage1-shell-v5')) throw new Error('Service worker cache was not versioned for the Neural READ update');
-          if (!sw.includes('if(isAppShell)')) throw new Error('App shell is not network-first; stale browser READ code could remain cached.');
-          if (!sw.includes('k.startsWith("strayd-stage1-shell-")')) throw new Error('Service worker cache cleanup is not scoped');
-          if (!sw.includes('self.skipWaiting()') || !sw.includes('self.clients.claim()')) throw new Error('Service worker update activation is incomplete');
-          console.log('PASS scoped service worker update');
-          console.log('PASS application JavaScript syntax');
-          NODE
-      - name: Install browser test dependency
-        run: npm install --no-save playwright
-      - name: Install Chromium
-        run: npx playwright install --with-deps chromium
-      - name: Start local site
-        run: |
-          python3 -m http.server 8000 --bind 127.0.0.1 >/tmp/social-http.log 2>&1 &
-          for i in {1..30}; do
-            if curl -fsS http://127.0.0.1:8000/social/ >/dev/null; then exit 0; fi
-            sleep 1
-          done
-          cat /tmp/social-http.log
-          exit 1
-      - name: Browser test catalogue, artwork, offline copy and mobile layout
+      - name: Verify the route redirects to the one canonical Social Maker
         run: node social/tests/social-smoke.cjs

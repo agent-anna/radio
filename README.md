@@ -8,7 +8,7 @@ GitHub Pages staging URL: https://agent-anna.github.io/radio/
 
 The custom domain radio.strayd.com is **not** connected yet. Do not add a CNAME or change DNS until the complete handshake passes and Martin explicitly approves cutover.
 
-## Pages
+## Social Maker route\n\n`social/` redirects to the single canonical Social Campaign Studio in `agent-anna/home/social/`. It does not contain a second app or a second set of press/social rules.\n\n## Pages
 
 - `index.html` — public DVS Radio player
 - `radio-review.html` — review YouTube intake
