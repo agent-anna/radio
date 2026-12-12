@@ -71,8 +71,8 @@ let catalog={},controls={},intake={},allow={},published={};
 const clone=x=>JSON.parse(JSON.stringify(x));
 const live=v=>v.isLive||v.wasLive||["is_live","is_upcoming","was_live","live","upcoming"].includes(String(v.liveStatus||"").toLowerCase());
 const songId=v=>v.matchedSongId||v.songId||"";
-function blockedReason(control){
- if(controls.allowDemos!==true&&(control.isDemo===true||String(control.trackType||"").toLowerCase()==="demo"))return "DEMO - BLOCKED";
+function blockedReason(control,song){
+ if(controls.allowDemos!==true&&(song?.isDemo===true||String(song?.sourceType||"").toLowerCase()==="demo"||control.isDemo===true||String(control.trackType||"").toLowerCase()==="demo"))return "DEMO - BLOCKED";
  if(control.hold===true)return "ON HOLD - BLOCKED";
  if(control.hidden===true)return "HIDDEN - BLOCKED";
  return "";
