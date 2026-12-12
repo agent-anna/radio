@@ -71,11 +71,17 @@ let catalog={},controls={},intake={},allow={},published={};
 const clone=x=>JSON.parse(JSON.stringify(x));
 const live=v=>v.isLive||v.wasLive||["is_live","is_upcoming","was_live","live","upcoming"].includes(String(v.liveStatus||"").toLowerCase());
 const songId=v=>v.matchedSongId||v.songId||"";
+function blockedReason(control){
+ if(controls.allowDemos!==true&&(control.isDemo===true||String(control.trackType||"").toLowerCase()==="demo"))return "DEMO - BLOCKED";
+ if(control.hold===true)return "ON HOLD - BLOCKED";
+ if(control.hidden===true)return "HIDDEN - BLOCKED";
+ return "";
+}
 const videoRows=()=>{
  const seen=new Set(),allowed=new Set((allow.entries||[]).map(e=>e.youtubeVideoId));
  return [...(intake.candidates||[]),...(intake.discoveredVideos||[])].filter(v=>{
-  const id=v.youtubeVideoId,sid=songId(v),duration=Number(v.durationSeconds);
-  if(!id||seen.has(id)||allowed.has(id)||!sid||!(catalog.songs||[]).some(s=>s.id===sid)||!(duration>60&&duration<480)||live(v))return false;
+  const id=v.youtubeVideoId,sid=songId(v),duration=Number(v.durationSeconds),control=controls.tracks?.[sid]||{};
+  if(!id||seen.has(id)||allowed.has(id)||!sid||!(catalog.songs||[]).some(s=>s.id===sid)||!(duration>60&&duration<480)||live(v)||blockedReason(control))return false;
   seen.add(id);return true;
  });
 };
@@ -90,18 +96,25 @@ function makeSwitch(checked,label,onChange){
 function renderSongs(){
  const term=$("songSearch").value.trim().toLowerCase(),root=$("songs");root.replaceChildren();
  const songs=(catalog.songs||[]).filter(s=>(s.title+" "+s.id).toLowerCase().includes(term));
- const on=(catalog.songs||[]).filter(s=>controls.tracks?.[s.id]?.enabled===true).length;
- $("songStats").textContent=on+" ON · "+((catalog.songs||[]).length-on)+" OFF · "+(catalog.songs||[]).length+" songs";
+ const all=(catalog.songs||[]).map(s=>({song:s,control:controls.tracks?.[s.id]||{}}));
+ const on=all.filter(x=>x.control.enabled===true&&!blockedReason(x.control)).length;
+ const blocked=all.filter(x=>!!blockedReason(x.control)).length;
+ $("songStats").textContent=on+" ON · "+(all.length-on-blocked)+" OFF · "+blocked+" BLOCKED · "+all.length+" songs";
  songs.forEach(s=>{
-  const c=controls.tracks[s.id]||(controls.tracks[s.id]={enabled:false});
+  const control=controls.tracks[s.id]||(controls.tracks[s.id]={enabled:false});
+  const blocked=blockedReason(control);
   const row=document.createElement("div");row.className="song";
-  const info=document.createElement("div"),name=document.createElement("div"),id=document.createElement("div");
-  name.className="songname";name.textContent=s.title;id.className="songid";id.textContent=s.id;info.append(name,id);
-  const sw=makeSwitch(c.enabled===true,"Use "+s.title+" in radio",v=>{
-   c.enabled=v;
+  const info=document.createElement("div"),name=document.createElement("div"),id=document.createElement("div"),status=document.createElement("div");
+  name.className="songname";name.textContent=s.title;id.className="songid";id.textContent=s.id;
+  status.className="songid";status.textContent=blocked||"Radio permission switch";
+  info.append(name,id,status);
+  const sw=makeSwitch(control.enabled===true&&!blocked,"Use "+s.title+" in radio",v=>{
+   if(blocked)return;
+   control.enabled=v;
    if(!v)Object.values(controls.youtubeVideos||{}).forEach(x=>{if(x.songId===s.id)x.enabled=false;});
    saveDraft();renderSongs();renderVideos();
   });
+  if(blocked)sw.querySelector("input").disabled=true;
   row.append(info,sw);root.append(row);
  });
 }
@@ -109,7 +122,7 @@ function renderVideos(){
  const term=$("videoSearch").value.trim().toLowerCase(),root=$("videos");root.replaceChildren();
  const rows=videoRows().filter(v=>String(v.discoveredTitle||v.title||"").toLowerCase().includes(term));
  const chosen=rows.filter(v=>controls.youtubeVideos?.[v.youtubeVideoId]?.enabled===true).length;
- $("videoStats").textContent=chosen+" ON · "+(rows.length-chosen)+" OFF · "+rows.length+" videos shown";
+ $("videoStats").textContent=chosen+" ON · "+(rows.length-chosen)+" OFF · "+rows.length+" approved candidates shown";
  rows.forEach(v=>{
   const vid=v.youtubeVideoId,sid=songId(v),saved=controls.youtubeVideos[vid]||{enabled:false};
   const row=document.createElement("div");row.className="song";
