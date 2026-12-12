@@ -1,7 +1,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
-const { filterPlayableEntries } = require("../../radio-safety.js");
+const { filterPlayableEntries, resolveLegacyUrl } = require("../../radio-safety.js");
 
 const song = { id: "STRAYD-ID-001", title: "Approved Song" };
 const official = {
@@ -113,6 +113,27 @@ test("duplicate sources for the same song produce one playlist entry", () => {
     controls: { allowDemos: false, tracks: { [song.id]: control } }
   });
   assert.equal(result.length, 1);
+});
+
+test("legacy catalogue artwork and portal links resolve through the shared Links and Rights Bible", () => {
+  const links = [
+    "- Legacy artist portal prefix: https://martinstrayd.github.io/artist/",
+    "- Canonical artist portal base: https://strayd.com/",
+    "- Legacy artwork prefix: https://martinstrayd.github.io/artist/store-art/",
+    "- Canonical artwork base: https://raw.githubusercontent.com/martinstrayd/artist/main/store-art/"
+  ].join("\n");
+  assert.equal(
+    resolveLegacyUrl("https://martinstrayd.github.io/artist/store-art/cover.jpg", links),
+    "https://raw.githubusercontent.com/martinstrayd/artist/main/store-art/cover.jpg"
+  );
+  assert.equal(
+    resolveLegacyUrl("https://martinstrayd.github.io/artist/song.html", links),
+    "https://strayd.com/song.html"
+  );
+  assert.equal(resolveLegacyUrl("https://example.test/cover.jpg", links), "https://example.test/cover.jpg");
+  const html = fs.readFileSync("index.html", "utf8");
+  assert.ok(html.includes("bible/references/STRAYD-LINKS-AND-RIGHTS.md"));
+  assert.ok(html.includes("resolveLegacyUrl(value,linksAndRights)"));
 });
 
 test("public player loads the safety filter and has no direct audio/video fallback", () => {
