@@ -97,7 +97,7 @@ const scheduleSource=await loadText(DAILY_SCHEDULE_PATH).catch(()=>null);
 if(scheduleSource){sources[DAILY_SCHEDULE_PATH]=scheduleSource;try{const schedule=JSON.parse(scheduleSource.text);const localDate=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Bangkok",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());const current=schedule.current||{},dayPlan=(schedule.days||{})[localDate]||{};dailySongId=(current.campaignDateISO===localDate&&current.singleOfTheDaySongId)?current.singleOfTheDaySongId:(dayPlan.singleOfTheDaySongId||"");if(!catalogue.songs.some(song=>(song.id||song.catalogCode)===dailySongId))dailySongId="";}catch(e){dailySongId="";}}
 $("dailyStatus").textContent=dailySongId?"Scheduled single found for Thailand date.":"No verified scheduled single - choose manually.";dailyStatus=dailySongId?"Scheduled single found.":"Schedule unavailable or no valid entry.";
 const rights=sources["bible/references/STRAYD-LINKS-AND-RIGHTS.md"].text;
-const radioLine=rights.split("\n").find(line=>line.trim().startsWith("- STRAYD Radio / Scene:"));
+const radioLine=rights.split("\n").find(line=>line.trim().startsWith("- DVS RADIO / STRAYD SCENE:"));
 if(radioLine)radioUrl=radioLine.slice(radioLine.indexOf(":")+1).trim();
 renderSongList();$("catalogueCount").textContent="Catalogue: "+catalogue.songs.length+" songs";const videoEntries=Object.values(verifiedVideos);$("videoCount").textContent="YouTube: "+videoEntries.length+" verified videos · "+videoEntries.filter(v=>v.trackType==="official-release").length+" official releases";
 const offline=loaded.some(x=>x.source==="saved offline")||m.source==="saved offline";
@@ -433,7 +433,7 @@ function campaignRequest(){
  const rights=sources["bible/references/STRAYD-LINKS-AND-RIGHTS.md"].text;
  const profile=sources["bible/references/ARTIST-AND-RADIO-PROFILE.md"].text;
  const readSection=(txt,heading)=>{const lines=txt.split("\n");let on=false,out=[];for(const line of lines){const h=line.match(/^##\s+(.+)/);if(h){if(on)break;on=h[1].trim()===heading;continue;}if(on&&line.trim())out.push(line.trim());}return out.join(" ");};
- const linkLine=rights.split("\n").find(x=>x.trim().startsWith("- STRAYD Radio / Scene:"));
+ const linkLine=rights.split("\n").find(x=>x.trim().startsWith("- DVS RADIO / STRAYD SCENE:"));
  const socialBible=sources["social/SOCIAL-BIBLE.md"]?.text||"";
  const laws={};
  for(const line of socialBible.split("\n")){
