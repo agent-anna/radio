@@ -42,6 +42,12 @@ test("approved, verified official YouTube release is playable", () => {
 test("demo classification in radio controls blocks even a mismatched official allowlist entry", () => {
   assert.equal(playable({}, { trackType: "demo" }).length, 0);
   assert.equal(playable({}, { isDemo: true }).length, 0);
+  const masterDemo = filterPlayableEntries({
+    songs: [{ ...song, sourceType: "demo" }],
+    entries: [official],
+    controls: { allowDemos: false, tracks: { [song.id]: control } }
+  });
+  assert.equal(masterDemo.length, 0);
 });
 
 test("demo classification in the allowlist blocks playback", () => {
