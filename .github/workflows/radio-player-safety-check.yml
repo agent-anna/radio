@@ -1,0 +1,33 @@
+name: DVS Radio playback safety
+on:
+  push:
+    branches: [main]
+    paths:
+      - "index.html"
+      - "radio-safety.js"
+      - "radio-admin-advanced.html"
+      - "radio/tests/**"
+      - ".github/workflows/radio-player-safety-check.yml"
+  pull_request:
+    paths:
+      - "index.html"
+      - "radio-safety.js"
+      - "radio-admin-advanced.html"
+      - "radio/tests/**"
+      - ".github/workflows/radio-player-safety-check.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  radio-safety:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check radio safety filter syntax
+        run: node --check radio-safety.js
+      - name: Test approved YouTube-only playback rules
+        run: node --test radio/tests/radio-player-safety.test.cjs
