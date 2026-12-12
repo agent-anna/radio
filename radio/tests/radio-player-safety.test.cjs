@@ -1,7 +1,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
-const { filterPlayableEntries } = require("../radio-safety.js");
+const { filterPlayableEntries } = require("../../radio-safety.js");
 
 const song = { id: "STRAYD-ID-001", title: "Approved Song" };
 const official = {
