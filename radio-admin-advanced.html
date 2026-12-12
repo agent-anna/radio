@@ -81,7 +81,7 @@ const videoRows=()=>{
  const seen=new Set(),allowed=new Set((allow.entries||[]).map(e=>e.youtubeVideoId));
  return [...(intake.candidates||[]),...(intake.discoveredVideos||[])].filter(v=>{
   const id=v.youtubeVideoId,sid=songId(v),duration=Number(v.durationSeconds),control=controls.tracks?.[sid]||{};
-  if(!id||seen.has(id)||allowed.has(id)||!sid||!(catalog.songs||[]).some(s=>s.id===sid)||!(duration>60&&duration<480)||live(v)||blockedReason(control))return false;
+  if(!id||seen.has(id)||allowed.has(id)||!sid||!(catalog.songs||[]).some(s=>s.id===sid)||!(duration>60&&duration<480)||live(v)||blockedReason(control,(catalog.songs||[]).find(s=>s.id===sid)))return false;
   seen.add(id);return true;
  });
 };
@@ -97,12 +97,12 @@ function renderSongs(){
  const term=$("songSearch").value.trim().toLowerCase(),root=$("songs");root.replaceChildren();
  const songs=(catalog.songs||[]).filter(s=>(s.title+" "+s.id).toLowerCase().includes(term));
  const all=(catalog.songs||[]).map(s=>({song:s,control:controls.tracks?.[s.id]||{}}));
- const on=all.filter(x=>x.control.enabled===true&&!blockedReason(x.control)).length;
- const blocked=all.filter(x=>!!blockedReason(x.control)).length;
+ const on=all.filter(x=>x.control.enabled===true&&!blockedReason(x.control,x.song)).length;
+ const blocked=all.filter(x=>!!blockedReason(x.control,x.song)).length;
  $("songStats").textContent=on+" ON · "+(all.length-on-blocked)+" OFF · "+blocked+" BLOCKED · "+all.length+" songs";
  songs.forEach(s=>{
   const control=controls.tracks[s.id]||(controls.tracks[s.id]={enabled:false});
-  const blocked=blockedReason(control);
+  const blocked=blockedReason(control,s);
   const row=document.createElement("div");row.className="song";
   const info=document.createElement("div"),name=document.createElement("div"),id=document.createElement("div"),status=document.createElement("div");
   name.className="songname";name.textContent=s.title;id.className="songid";id.textContent=s.id;
