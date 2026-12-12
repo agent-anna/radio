@@ -364,6 +364,7 @@ STEREO HIFI EXPERIENCE</div></div><div class="header-actions"><div class="header
  </aside></main>
 <footer class="foot"><span>© Martin Strayd — All music written and owned by the artist.</span></footer>
 <audio id="voiceAudio" preload="none"></audio>
+<script src="./radio-safety.js"></script>
 <script>
 (function(){
 "use strict";
@@ -623,18 +624,13 @@ function setArtwork(img,song){
 function buildTracks(){
  const byId=new Map((catalog.songs||[]).map((s,i)=>[s.id,{...s,_i:i}]));
  const liveVideoIds=new Set([...(intake.discoveredVideos||[]),...(intake.candidates||[])].filter(v=>v.isLive||v.wasLive||["is_live","is_upcoming","was_live","live","upcoming"].includes(String(v.liveStatus||"").toLowerCase())).map(v=>v.youtubeVideoId));
- const chosenVideos=Object.entries(controls.youtubeVideos||{}).filter(([videoId,v])=>v&&v.enabled===true&&v.songId).map(([videoId,v])=>({songId:v.songId,youtubeVideoId:videoId,source:"artist-confirmed-channel-upload",approvalStatus:"artist-selected",approved:true,contentVerified:true,durationSeconds:Number(v.durationSeconds)}));
+ const chosenVideos=Object.entries(controls.youtubeVideos||{}).filter(([videoId,v])=>v&&v.enabled===true&&v.songId).map(([videoId,v])=>({songId:v.songId,youtubeVideoId:videoId,source:"artist-confirmed-channel-upload",approvalStatus:"artist-selected",approved:true,contentVerified:true,enabled:true,trackType:"artist-confirmed-channel-upload",durationSeconds:Number(v.durationSeconds)}));
  const entries=[...(allow.entries||[]),...chosenVideos];
- const trusted=entries.filter(e=>{
-  const c=controls.tracks?.[e.songId]||{},s=byId.get(e.songId),direct=c.mediaUrl||c.audioUrl;
-  const official=e.source==="official-artist-channel-releases"&&e.approvalStatus==="official-release"&&e.approved===true;
-  const selected=e.source==="artist-confirmed-channel-upload"&&e.approvalStatus==="artist-selected"&&e.approved===true&&e.contentVerified===true;
-  const duration=Number(e.durationSeconds),durationOK=duration>60&&duration<480;
-  return s&&e.enabled!==false&&(official||selected)&&durationOK&&(e.youtubeVideoId||direct)&&!e.isLive&&!e.wasLive&&!["is_live","is_upcoming","was_live","live","upcoming"].includes(String(e.liveStatus||"").toLowerCase())&&!liveVideoIds.has(e.youtubeVideoId)&&c.enabled===true;
- }).sort((a,b)=>(a.source==="artist-confirmed-channel-upload"?0:1)-(b.source==="artist-confirmed-channel-upload"?0:1));
- const unique=[],seen=new Set();
- for(const e of trusted){if(seen.has(e.songId))continue;seen.add(e.songId);unique.push(e);}
- tracks=unique.map(e=>({...byId.get(e.songId),youtubeVideoId:e.youtubeVideoId,mediaUrl:controls.tracks?.[e.songId]?.mediaUrl||controls.tracks?.[e.songId]?.audioUrl||""})).sort((a,b)=>a._i-b._i);
+ if(!window.DVSRadioSafety||typeof window.DVSRadioSafety.filterPlayableEntries!=="function"){
+  tracks=[];openingSong=null;setMessage("RADIO SAFETY FILTER UNAVAILABLE. Playback is disabled.");return;
+ }
+ const trusted=window.DVSRadioSafety.filterPlayableEntries({songs:catalog.songs||[],entries,controls,liveVideoIds});
+ tracks=trusted.map(e=>({...byId.get(e.songId),youtubeVideoId:e.youtubeVideoId})).sort((a,b)=>a._i-b._i);
  openingSong=tracks[0]||null;
 }
 function buildPromos(){
@@ -1037,12 +1033,6 @@ function playSong(song,label){
  $("trackCount").textContent=String(tracks.findIndex(x=>x.id===song.id)+1).padStart(2,"0")+" / "+tracks.length;
  const root=$("visual");root.replaceChildren();
  if(ytPlayer){try{ytPlayer.destroy();}catch{}ytPlayer=null;ytReady=false;}
- if(song.mediaUrl){
-  const ext=song.mediaUrl.split("?")[0].split(".").pop().toLowerCase();
-  if(["mp4","m4v","webm"].includes(ext)){media=document.createElement("video");media.controls=true;media.playsInline=true;}
-  else{const img=document.createElement("img");img.src=art(song)||"";img.alt=song.title+" artwork";img.onerror=()=>{img.style.display="none";};img.style.maxHeight="70%";img.style.objectFit="contain";root.append(img);media=document.createElement("audio");media.controls=true;media.style.width="92%";root.append(media);}
-  media.src=song.mediaUrl;media.onended=onSongEnd;media.onerror=onSongError;if(media.tagName==="VIDEO")root.append(media);setVolume($("volume").value);media.play().catch(()=>setMessage("Press PLAY in the media controls if autoplay is blocked."));setStatus("ON AIR · "+label);return;
- }
  if(!song.youtubeVideoId){showImage(song);setStatus("NO VIDEO / PLACEHOLDER");setMessage("This release has no playable video source.");return;}
  root.innerHTML='<div id="ytplayer" style="width:100%;height:100%"></div>';
  if(ytApiReady){ytPlayer=new YT.Player("ytplayer",{width:"100%",height:"100%",videoId:song.youtubeVideoId,playerVars:{autoplay:1,controls:1,rel:0,playsinline:1,iv_load_policy:3},events:{onReady:e=>{ytReady=true;setVolume($("volume").value);e.target.playVideo();},onStateChange:e=>{if(e.data===1)setStatus("ON AIR · "+label);if(e.data===2&&active){setStatus("PLAYBACK PAUSED");setMessage("If a YouTube advert is playing, let it finish. If the song does not resume, press PLAY in the video window.");}if(e.data===0)onSongEnd();},onError:e=>onSongError(e.data),onAutoplayBlocked:()=>{setStatus("YOUTUBE PLAY BUTTON REQUIRED");setMessage("The browser blocked automatic YouTube playback. Press PLAY inside the video window once to authorize audio.");}}});}
