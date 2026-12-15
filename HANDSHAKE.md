@@ -56,11 +56,11 @@ A syntax check is not a mobile playback test. Mark each device only after listen
 ## E. 1/10 ↔ 2/10 data handshake
 
 - [ ] Radio reads the master catalogue from the existing `agent-anna/home` URL.
-- [ ] Radio reads the current 1/10 dispatch from the existing `agent-anna/home` URL.
+- [ ] Radio reads the current 1/10 dispatch directly from `agent-anna/social/campaign-output/manual-groq-preview.json` (draft feed during integration testing).
 - [ ] Radio reads controls and allowlist from the existing `agent-anna/home` URLs.
 - [ ] Radio reads the schedule from the existing `agent-anna/home` URL.
-- [ ] Radio reads the shared voice catalogue from the existing Social URL.
-- [ ] A fresh 1/10 dispatch update is visible to Radio without copying the dispatch file.
+- [ ] Radio reads the shared voice catalogue directly from `agent-anna/social/voice-data/edge-tts-voices.json`.
+- [ ] A fresh 1/10 dispatch update is visible to Radio without copying the dispatch file or maintaining a duplicate in Radio.
 - [ ] The `dahl-dispatch.yml` workflow still reads and writes `strayd/radio-schedule.json` in `agent-anna/home`.
 - [ ] The Radio admin controls page reads the canonical controls/catalogue/intake/allowlist files from `agent-anna/home`.
 - [ ] The schedule manager reads the canonical schedule/catalogue/allowlist/controls files from `agent-anna/home`.

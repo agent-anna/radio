@@ -1210,7 +1210,7 @@ async function loadVoices(){
  try{
   const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),8000);
   try{
-   const r=await fetch("https://raw.githubusercontent.com/agent-anna/home/main/social/voice-data/edge-tts-voices.json?"+Date.now(),{cache:"no-store",signal:controller.signal});
+   const r=await fetch("https://raw.githubusercontent.com/agent-anna/social/fix/groq-prompt-budget/voice-data/edge-tts-voices.json?"+Date.now(),{cache:"no-store",signal:controller.signal});
    if(!r.ok)throw Error("The Microsoft Neural voice catalogue returned HTTP "+r.status+".");
    const data=await r.json();
    if(!Array.isArray(data)||!data.length)throw Error("The Microsoft Neural voice catalogue is empty.");
@@ -1298,7 +1298,7 @@ async function init(){
  // Wire the interface before network requests so data failures cannot leave dead controls.
  bindRadioControls();
  try{
-  const urls=["https://raw.githubusercontent.com/agent-anna/home/main/strayd/core-catalog.json","https://raw.githubusercontent.com/agent-anna/home/main/strayd/radio-allowlist.json","https://raw.githubusercontent.com/agent-anna/home/main/strayd/radio-controls.json","https://raw.githubusercontent.com/agent-anna/home/main/strayd/last-dahl-dispatch.json","https://raw.githubusercontent.com/agent-anna/home/main/strayd/radio-schedule.json","https://raw.githubusercontent.com/agent-anna/home/main/bible/references/STRAYD-LINKS-AND-RIGHTS.md"];
+  const urls=["https://raw.githubusercontent.com/agent-anna/home/main/strayd/core-catalog.json","https://raw.githubusercontent.com/agent-anna/home/main/strayd/radio-allowlist.json","https://raw.githubusercontent.com/agent-anna/home/main/strayd/radio-controls.json","https://raw.githubusercontent.com/agent-anna/social/fix/groq-prompt-budget/campaign-output/manual-groq-preview.json","https://raw.githubusercontent.com/agent-anna/home/main/strayd/radio-schedule.json","https://raw.githubusercontent.com/agent-anna/home/main/bible/references/STRAYD-LINKS-AND-RIGHTS.md"];
   const controllers=urls.map(()=>new AbortController());
   const timers=controllers.map(c=>setTimeout(()=>c.abort(),12000));
   let rs;
