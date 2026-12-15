@@ -57,17 +57,17 @@
     },
     {
       "sourceOfTruth": "1/10 Social Campaign dispatch feed",
-      "url": "https://raw.githubusercontent.com/agent-anna/home/main/strayd/last-dahl-dispatch.json",
+      "url": "https://raw.githubusercontent.com/agent-anna/social/fix/groq-prompt-budget/campaign-output/manual-groq-preview.json",
       "requiredInTarget": true,
       "copy": false,
-      "reason": "This is the upstream campaign output consumed by 2/10. The 1/10 system remains its owner."
+      "reason": "This is the upstream 1/10 campaign output consumed by 2/10 directly from the separate Social repository. Radio never copies or owns this file. The branch URL is temporary for integration testing; switch to Social main only after owner-approved release."
     },
     {
       "sourceOfTruth": "Shared Microsoft Neural voice catalogue",
-      "url": "https://raw.githubusercontent.com/agent-anna/home/main/social/voice-data/edge-tts-voices.json",
+      "url": "https://raw.githubusercontent.com/agent-anna/social/fix/groq-prompt-budget/voice-data/edge-tts-voices.json",
       "requiredInTarget": true,
       "copy": false,
-      "reason": "Shared voice catalogue remains with Social. Radio reads it by absolute URL."
+      "reason": "The canonical voice catalogue is owned by the separate Social repository. Radio reads it by absolute URL and never maintains a duplicate."
     },
     {
       "sourceOfTruth": "Radio controls",
