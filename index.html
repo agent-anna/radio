@@ -688,7 +688,7 @@ function setCountry(){
 }
 function radioLocalDateKey(){return new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Bangkok",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());}
 function radioLocalDateLabel(){return new Date().toLocaleDateString("en-US",{timeZone:"Asia/Bangkok",month:"long",day:"2-digit",year:"numeric"});}
-function getDailyPlan(){const key=radioLocalDateKey(),day=schedule?.days?.[key]||{};let id=day.singleOfTheDaySongId||"";if(!id&&schedule?.current?.campaignDate===radioLocalDateLabel())id=schedule.current.singleOfTheDaySongId||"";if(!id&&campaign?.date===radioLocalDateLabel())id=campaign.catalog_id||"";return {key,day,id};}
+function getDailyPlan(){const key=radioLocalDateKey(),day=schedule?.days?.[key]||{};let id=day.singleOfTheDaySongId||"";if(!id&&schedule?.current?.campaignDate===radioLocalDateLabel())id=schedule.current.singleOfTheDaySongId||"";if(!id&&campaign?.date===radioLocalDateLabel())id=campaign.catalog_id||"";if(!id&&tracks.length){const idx=Math.floor(Date.now()/86400000)%tracks.length;id=tracks[idx].id;}return {key,day,id};}
 function refreshBroadcastTicker(){const title=String(single?.title||$("welcomeTitle")?.textContent||"Single of the Day").replace(/\s+/g," ").trim();const press=String(campaign?.dispatch?.press||campaign?.dispatch?.djIntro||"").replace(/https?:\/\/\S+/g,"").replace(/\s+/g," ").trim();const excerpt=press?(press.length>260?press.slice(0,257)+"…":press):"New music from the Martin Strayd artist-owned catalogue";const line="DVS LIVE · WORLDWIDE TRANSMISSION · SINGLE OF THE DAY: "+title+" · "+excerpt+" · MARTIN STRAYD · DAILY VERY SHOW";$("tickerMessage").textContent=line;$("tickerRepeat").textContent=line;}
 function renderWelcome(){
  const plan=getDailyPlan();
